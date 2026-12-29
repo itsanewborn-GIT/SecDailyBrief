@@ -21,10 +21,11 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   `c7a71236620364a5aa230df8fc1043c43e322f86`, sur le commit applicatif
   `b9312ab456811e2be4bc8baaf84da4e24fadc92b`, antérieur aux HEAD courants.
 - Version locale : **1.0.1**, non publiée. La numérotation repart de zéro et suit **1.0.0 → 1.0.1 → 1.0.2** ; seul le dernier chiffre monte, **uniquement à la demande explicite du propriétaire**. Le travail local ordinaire (commits, tests, CI, corrections) ne change pas la version et ne crée pas de release. `updates.plus_recente` compare les trois nombres sans restriction de lignée ; toute version strictement supérieure est proposée.
-- Code de référence au 29 décembre après la clôture SOC-04 à SOC-08 : application `main` au
-  moins **`947cbed`** (le PR de clôture documentaire et PEP 639 suit sans changement
-  fonctionnel ; `git rev-parse HEAD` donne le sommet courant), moteur **`5dba4f8`**, social
-  **`0464971`** (tous poussés).
+- Code de référence au 29 décembre après la clôture et l’ouverture publique : application
+  publique `main` au-dessus du commit racine **`b324b954455372e6dbe3efb5af6365a23f66bfe5`**
+  (`git rev-parse HEAD` donne le sommet courant), moteur public racine
+  **`57c40ca7c0bcc17f71ef8d9536a51e9893ef6fbe`**, social public racine
+  **`eb7dc8ad3be13faaa0ebdb8ddf345cdeb363adb2`**.
 - Après le lancement manuel par le propriétaire le 26 décembre, les tâches sont **Ready** pour
   SecDailyBrief, SecDailyBrief-Alerte et SecDailyBrief-VulDB. SecDailyBrief-AuditInputs-Sync,
   SecDailyBrief-social-Alerte et SecDailyBrief-social-Jour sont **Disabled**. Ne pas changer
@@ -46,6 +47,11 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   l’état final du 29 décembre 2026, avec l’identité GitHub noreply
   `320090015+itsanewborn-GIT@users.noreply.github.com` ; aucun ancien commit, tag, release ou
   PR n’y est publié.
+- **Ré-épinglage du moteur.** Le moteur public a été ouvert le premier ; l’application a été
+  ré-épinglée sur son commit racine public par
+  `tools/fetch_engine.py --sha 57c40ca7c0bcc17f71ef8d9536a51e9893ef6fbe --expect 79b9be1df12d4b8f42699dc29fb55981419d084a99271bdc2a320551dffc9f99`.
+  Le fichier `vendor/veille.py` reste identique (542 746 octets), seul le commit enregistré
+  change ; le lien `SOURCES.md` du README suit. Aucun ancien commit n’est publié pour autant.
 - **Scan avant ouverture** : gitleaks 8.30.1 a scanné l’historique complet des trois dépôts
   historiques (358, 468 et 54 commits) sans trouver de secret. Le scan des fichiers suivis a
   trouvé aucun chemin utilisateur, aucune adresse IP privée et, hors contacts publics ou
