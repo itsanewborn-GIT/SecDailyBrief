@@ -6,8 +6,8 @@
 > journaux chronologiques, eux, ne sont plus dans l’arbre actif ; voir [AUDITS.md](AUDITS.md).
 
 This page lists the situations the project treats as **adversarial**: the ones where the obvious
-path fails, and, for each, the test that fixes it. It is not a map of the suite (912 tests:
-886 passed and 26 skipped on Windows; 903 passed and 9 skipped under Linux); it is the short list
+path fails, and, for each, the test that fixes it. It is not a map of the suite (941 tests:
+916 passed and 25 skipped on Windows; 932 passed and 9 skipped under Linux); it is the short list
 of cases someone decided were worth a test, plus what is deliberately not covered.
 
 A case that is not written down is a case nobody tested. The list itself was the second half of

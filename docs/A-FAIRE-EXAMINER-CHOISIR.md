@@ -1,8 +1,8 @@
 # À faire / à examiner / à choisir — état au 29 décembre 2026
 
 Liste de reprise après la clôture SOC-04 à SOC-08 et l’ouverture publique du 29 décembre 2026.
-Version locale **1.0.1**, publiée le 29 décembre 2026 ; la prochaine release, quand elle sera
-demandée, sera en **1.0.2**. Dépôts publics `itsanewborn-GIT` à historique propre ; les anciens dépôts privés,
+Version candidate **1.0.2**, autorisée le 29 décembre 2026 ; tag, archives et publication en
+attente de la porte de release. Dépôts publics `itsanewborn-GIT` à historique propre ; les anciens dépôts privés,
   leur historique et leurs PR restent dans les archives privées. CI réelle verte, CodeQL sans
   alerte ouverte sur l’application et le moteur. Trois tâches planifiées Ready (quotidien, alertes, VulDB),
 trois Disabled ; ne pas changer leur état sans accord explicite.
@@ -106,8 +106,8 @@ trois Disabled ; ne pas changer leur état sans accord explicite.
   proposée, y compris une future version mineure ou majeure autorisée par le propriétaire.
 - [x] **Version et release — 29 décembre 2026** : release **1.0.1** publiée après accord
   explicite ; tag annoté, workflow, archives, SBOM, empreintes et attestations vérifiés.
-- [ ] Moment et contenu de la prochaine release (**1.0.2**) : tag, build figé, attestations,
-  publication, uniquement sur demande explicite.
+- [ ] Release **1.0.2** : autorisée le 29 décembre 2026 ; tag, build figé, attestations et
+  publication en attente de la porte de release.
 - [x] **CVEListV5 — décidé le 26 décembre 2026** : garder le code, désactivé par défaut
   (`CVE_LIST_V5_ENABLED`) et **hors interface pour le moment**, le bénéfice mesuré restant faible.
 - [x] **CERT@VDE écarté comme source le 26 décembre 2026** : flux publics existants, mais
