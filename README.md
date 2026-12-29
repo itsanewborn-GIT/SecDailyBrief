@@ -90,7 +90,7 @@
 
 The engine itself lives in [`Sec_Daily_report-`](https://github.com/itsanewborn-GIT/Sec_Daily_report-)
 and is used here **without modifying it**: fetched at a pinned commit, checksummed, and
-configured from the outside. [`SOURCES.md`](https://github.com/itsanewborn-GIT/Sec_Daily_report-/blob/29d3f3ae7def4a17fc0317e6e577c20ef27dbfca/SOURCES.md)
+configured from the outside. [`SOURCES.md`](https://github.com/itsanewborn-GIT/Sec_Daily_report-/blob/d171eef51f3ae939d1b66f1d8f6ffe4481f3c5db/SOURCES.md)
 lists every source, and every candidate examined and refused with its measurements.
 
 The program does not run continuously: it wakes up, works for three to six minutes, then
