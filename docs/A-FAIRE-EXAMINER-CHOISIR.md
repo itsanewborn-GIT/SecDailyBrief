@@ -3,8 +3,8 @@
 Liste de reprise après la clôture SOC-04 à SOC-08 et l’ouverture publique du 29 décembre 2026.
 Version locale **1.0.1**, non publiée ; la prochaine release, quand elle sera demandée, sera en
 **1.0.1**. Dépôts publics `itsanewborn-GIT` à historique propre ; les anciens dépôts privés,
-leur historique et leurs PR restent dans les archives privées. CI réelle verte, CodeQL actif
-sur l’application et le moteur. Trois tâches planifiées Ready (quotidien, alertes, VulDB),
+  leur historique et leurs PR restent dans les archives privées. CI réelle verte, CodeQL sans
+  alerte ouverte sur l’application et le moteur. Trois tâches planifiées Ready (quotidien, alertes, VulDB),
 trois Disabled ; ne pas changer leur état sans accord explicite.
 
 ## Décisions du propriétaire du 29 décembre 2026
@@ -40,7 +40,7 @@ trois Disabled ; ne pas changer leur état sans accord explicite.
   1.0.1 se construit sans l’avertissement de licence et a passé le smoke test dans un
   environnement virtuel propre le 29 décembre 2026.
 - [x] SOC-04 à SOC-08 fusionnés et CI verte ; 287 tests sociaux, 912 tests application
-  (886 passed, 26 skipped) et 562 tests moteur (558 passed, 4 skipped) rejoués ou confirmés le
+  (886 passed, 26 skipped) et 565 tests moteur (561 passed, 4 skipped) rejoués ou confirmés le
   29 décembre 2026 ; Ruff et politique des dépendances verts.
 - [x] Reconstruction de toutes les pages du social (19 au 29 décembre) et de `exemples/` avec
   le code courant, vérification CSP/assainissement/logos/conservation, puis republication sur
@@ -74,8 +74,8 @@ trois Disabled ; ne pas changer leur état sans accord explicite.
   pages historiques du social et de l’exemple, vérification CSP/assainissement/logos/
   conservation, republication sur `gh-pages`. Le nouveau site ne sert que des pages
   reconstruites ; le clone local de publication pointe sur le nouveau dépôt.
-- [ ] Corriger les alertes CodeQL de qualité (3 dans l’application, 5 dans le moteur),
-  documentées dans le handover, avec un test dédié — différé (3A).
+- [x] Corriger les alertes CodeQL de qualité (3 dans l’application, 5 dans le moteur), avec
+  trois tests dédiés ; aucune alerte ouverte après les runs du 29 décembre 2026.
 - [x] Décider de rendre les dépôts publics après le travail local : **oui, les trois**, décidé
   le 29 décembre 2026 ; la bascule est la dernière étape du lot.
 
@@ -109,15 +109,15 @@ trois Disabled ; ne pas changer leur état sans accord explicite.
 
 ## D. Non testé ou non prouvé à ce jour
 
-- [x] Suites locales du 29 décembre 2026 : application 912 (886 passed, 26 skipped), moteur 562
-  (558 passed, 4 skipped), social 287 passed ; Ruff vert. Wheel 1.0.1 construite, PEP 639
+- [x] Suites locales du 29 décembre 2026 : application 912 (886 passed, 26 skipped), moteur 565
+  (561 passed, 4 skipped), social 287 passed ; Ruff vert. Wheel 1.0.1 construite, PEP 639
   vérifié, installation propre et `--help` code 0.
 - [ ] Workflow de release, build figé, attestations, empreintes et envois réels de release :
   non rejoués depuis la migration ; aucune release n’est demandée aujourd’hui. Le déploiement
   Pages a été rejoué et vérifié le 29 décembre 2026.
 - [x] CodeQL exécuté sur les dépôts publics de l’application et du moteur : runs verts,
-  3 et 5 alertes de qualité ouvertes, sans sévérité de sécurité, différées (3A) et listées
-  dans le handover. Le social n’a pas de workflow CodeQL.
+  3 et 5 alertes de qualité corrigées, aucune alerte ouverte. Le social n’a pas de workflow
+  CodeQL.
 - [ ] Protection de branche et required checks : les trois `main` publics répondent « Branch
   not protected » ; aucun réglage de sécurité n’a été modifié. À décider par le propriétaire.
 - [ ] Reproductibilité Linux non mesurée ; signatures/Authenticode/OCI et cache HTTP différés.

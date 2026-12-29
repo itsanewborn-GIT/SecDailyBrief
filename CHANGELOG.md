@@ -2,7 +2,7 @@
 
 ## 1.0.1, 25 December 2026
 
-Version locale non publiée : elle n'a été ni poussée, ni étiquetée, ni publiée sur GitHub. Elle succède à la version unifiée 1.0.0. Complétée le 29 décembre 2026 par la clôture SOC-04 à SOC-08 et les métadonnées PEP 639.
+Version non publiée au sens release : aucun tag ni release n'a été créé ; le code est public depuis le 29 décembre 2026. Elle succède à la version unifiée 1.0.0. Complétée le 29 décembre 2026 par la clôture SOC-04 à SOC-08, les métadonnées PEP 639 et la correction des alertes CodeQL de qualité.
 
 ### Added
 
@@ -38,6 +38,7 @@ Version locale non publiée : elle n'a été ni poussée, ni étiquetée, ni pub
 
 ### Fixed
 
+- **Alertes CodeQL de qualité (29 décembre 2026).** L'adaptateur de mesure HTTP signale en debug un `Content-Length` illisible au lieu d'un `except` vide ; le cache CVEListV5 illisible est journalisé avant recalcul ; `CirclStats` compare aussi les CVE d'exploitation confirmées ; deux lambdas de test inutiles sont remplacées par `object`. Moteur `29d3f3a` : 3 tests ajoutés, 565 tests (561 passed/4 skipped), CodeQL sans alerte ouverte. L'application est ré-épinglée sur `29d3f3a` (`vendor/veille.py` 543 409 octets, SHA-256 `caf172e21aaff4ee8ea72bda09ee4da035f88221a5662e3c3832dd136077c348`), lien SOURCES mis à jour.
 
 - **HTML : TTP sur la ligne du détail.** Le bloc `<small>TTP …</small>` n’est plus précédé d’un `<br>` dans les entrées de la liste normale ni dans les top priorities ; il suit le résumé avec une simple espace, ce qui supprime une ligne et trois caractères HTML par entrée concernée. Le texte brut reste inchangé. Moteur ré-épinglé `72f18e0` (528 556 octets, SHA-256 `ac1bd28fcdac896f26a42b1aaa2b449647fa6f91d1d4cc6e4e6e879a5f16309c`) ; moteur **555** tests (Windows 551 passed/4 skipped).
 
@@ -54,7 +55,7 @@ Version locale non publiée : elle n'a été ni poussée, ni étiquetée, ni pub
 
 ### Tests
 
-- 912 app tests: 886 passed and 26 skipped on Windows; 903 passed and 9 skipped under Linux. Moteur **562** tests : Windows 558 passed/4 skipped ; social **287** tests passés (CI du 29 décembre 2026). Rejeu local du 29 décembre 2026 : application 886 passed/26 skipped, moteur 558 passed/4 skipped ; smoke test de la wheel 1.0.1 réussi dans un venv propre.
+- 912 app tests: 886 passed and 26 skipped on Windows; 903 passed and 9 skipped under Linux. Moteur **565** tests : Windows 561 passed/4 skipped ; social **287** tests passés (CI du 29 décembre 2026). Rejeu local du 29 décembre 2026 : application 886 passed/26 skipped, moteur 561 passed/4 skipped ; smoke test de la wheel 1.0.1 réussi dans un venv propre.
 
 ## 1.0.0, 25 December 2026
 

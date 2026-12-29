@@ -22,10 +22,10 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   `b9312ab456811e2be4bc8baaf84da4e24fadc92b`, antérieur aux HEAD courants.
 - Version locale : **1.0.1**, non publiée. La numérotation repart de zéro et suit **1.0.0 → 1.0.1 → 1.0.2** ; seul le dernier chiffre monte, **uniquement à la demande explicite du propriétaire**. Le travail local ordinaire (commits, tests, CI, corrections) ne change pas la version et ne crée pas de release. `updates.plus_recente` compare les trois nombres sans restriction de lignée ; toute version strictement supérieure est proposée.
 - Code de référence au 29 décembre après la clôture et l’ouverture publique : application
-  publique `main` (dernier commit fonctionnel/CI **`2e2be3c`**, le commit de clôture
+  publique `main` (dernier commit fonctionnel/CI **`65c40bf`**, le commit de clôture
   documentaire suit ; `git rev-parse HEAD` donne le sommet), moteur public `main`
-  **`7bef07c`** (l’application épingle le commit racine `57c40ca7c0bcc17f71ef8d9536a51e9893ef6fbe`),
-  social public `main` **`eb7dc8a`**.
+  **`29d3f3a`** (l’application épingle ce même commit dans `vendor/engine.json`), social
+  public `main` **`eb7dc8a`**.
 - Après le lancement manuel par le propriétaire le 26 décembre, les tâches sont **Ready** pour
   SecDailyBrief, SecDailyBrief-Alerte et SecDailyBrief-VulDB. SecDailyBrief-AuditInputs-Sync,
   SecDailyBrief-social-Alerte et SecDailyBrief-social-Jour sont **Disabled**. Ne pas changer
@@ -48,10 +48,12 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   `320090015+itsanewborn-GIT@users.noreply.github.com` ; aucun ancien commit, tag, release ou
   PR n’y est publié.
 - **Ré-épinglage du moteur.** Le moteur public a été ouvert le premier ; l’application a été
-  ré-épinglée sur son commit racine public par
-  `tools/fetch_engine.py --sha 57c40ca7c0bcc17f71ef8d9536a51e9893ef6fbe --expect 79b9be1df12d4b8f42699dc29fb55981419d084a99271bdc2a320551dffc9f99`.
-  Le fichier `vendor/veille.py` reste identique (542 746 octets), seul le commit enregistré
-  change ; le lien `SOURCES.md` du README suit. Aucun ancien commit n’est publié pour autant.
+  d’abord épinglée sur son commit racine `57c40ca` à l’ouverture, puis sur
+  `29d3f3ae7def4a17fc0317e6e577c20ef27dbfca` après la correction des alertes CodeQL, par
+  `tools/fetch_engine.py --sha 29d3f3ae7def4a17fc0317e6e577c20ef27dbfca`.
+  `vendor/veille.py` fait désormais 543 409 octets (SHA-256
+  `caf172e21aaff4ee8ea72bda09ee4da035f88221a5662e3c3832dd136077c348`) ; le lien `SOURCES.md`
+  du README suit. Aucun ancien commit n’est publié pour autant.
 - **Scan avant ouverture** : gitleaks 8.30.1 a scanné l’historique complet des trois dépôts
   historiques (358, 468 et 54 commits) sans trouver de secret. Le scan des fichiers suivis a
   trouvé aucun chemin utilisateur, aucune adresse IP privée et, hors contacts publics ou
@@ -85,12 +87,13 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
 
 ## CI GitHub réellement exécutée
 
-- Application publique : `tests` **vert** sur `2e2be3c` (run 52527354491) — jobs
+- Application publique : `tests` **vert** sur `65c40bf` (run 52541512965) — jobs
   `dependances`, `secrets` (gitleaks), `pytest` Windows et Linux. `CodeQL` **vert** sur le
-  même commit (run 52527354439). Le job `dependances` installe OSV-Scanner v2.8.1 par binaire
+  même commit (run 52541512946). Le job `dependances` installe OSV-Scanner v2.8.1 par binaire
   épinglé et SHA-256 vérifié.
-- Moteur public : `Vérifier` **vert** sur `7bef07c` (run 52527365310) — 562 tests, Ruff,
-  gitleaks et OSV. `CodeQL` **vert** sur le même commit (run 52527365246).
+- Moteur public : `Vérifier` **vert** sur `29d3f3a` (run 52540743713) — 565 tests (561
+  passed/4 skipped), Ruff, gitleaks et OSV. `CodeQL` **vert** sur le même commit (run
+  52540743719).
 - Social public : `tests` **vert** sur `eb7dc8a` (run 52526547945) — tests Linux et Windows,
   outils de sécurité Linux.
 - **Premier push et gitleaks.** Les premiers runs publics de l’application
@@ -100,13 +103,13 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   vide non ancêtre de `main`, de sorte que l’intervalle balayé couvre tout l’historique au
   premier push. Les reruns ci-dessus sont verts. Le scan gitleaks local des trois historiques
   publics et des archives n’a trouvé aucun secret.
-- **CodeQL actif sur les dépôts publics.** Application : 3 alertes ouvertes dans la copie
-  vendue du moteur (`vendor/veille.py:3484` et `:6488`, `py/empty-except` ; `:6610`,
-  `py/missing-equals`). Moteur : les 3 mêmes dans `veille.py` plus 2
-  `py/unnecessary-lambda` dans `tests/test_api_pool.py:28,65`. Aucune sévérité de sécurité
-  n’est renseignée : ce sont des constats de qualité préexistants, sans capacité nouvelle.
-  **Décision de clôture 3A : différés et documentés ; aucun test ni contrôle supprimé.** Le
-  social n’a pas de workflow CodeQL (l’API Code Scanning répond « no analysis found »).
+- **CodeQL actif sur les dépôts publics, aucune alerte ouverte.** Les 3 alertes de la copie
+  vendue du moteur et les 5 alertes du moteur ont été corrigées le 29 décembre : journalisation
+  des replis `Content-Length` et cache CVEListV5, égalité de `CirclStats` incluant les CVE
+  d’exploitation confirmées, remplacement de deux lambdas de test par `object`. Trois tests
+  moteur ajoutés (565 tests, 561 passed/4 skipped) ; l’application est ré-épinglée sur
+  `29d3f3a`. Le social n’a pas de workflow CodeQL (l’API Code Scanning répond « no analysis
+  found »).
 - Aucune protection de branche ni required check n’est appliquée sur les trois `main` publics
   (API « Branch not protected »). Ce réglage n’a pas été modifié ; il reste à décider par le
   propriétaire.
@@ -137,8 +140,8 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   les tests.
 - Ne pas publier de tag ni lancer de release sans accord explicite. La version, les numéros et
   la comparaison des mises à jour restent des décisions du propriétaire.
-- Tests application : **912** (Windows 886 réussis/26 ignorés ; 903/9 sous Linux) ; moteur **562**
-  (Windows 558/4) ; social **287**. Ruff vert. La wheel application 1.0.1 se construit avec
+- Tests application : **912** (Windows 886 réussis/26 ignorés ; 903/9 sous Linux) ; moteur **565**
+  (Windows 561/4) ; social **287**. Ruff vert. La wheel application 1.0.1 se construit avec
   les métadonnées PEP 639 (licence SPDX et fichiers LICENSE/NOTICE) et a passé le 29 décembre
   2026 un smoke test dans un environnement virtuel propre (`version 1.0.1`, `--help` code 0).
   Le contrat SQLite réel moteur épinglé → `tendances.charger` est couvert par `tests/test_contrat_sqlite.py`. Le chantier 3 a commencé par la mesure HTTP passive (`http_metrics.json`, par hôte, sans URL complète) ; limites et cache restent à décider sur ces mesures. Les boutons « Tester Slack/Discord/Telegram » ont été validés en conditions réelles par le propriétaire le 27 décembre 2026 (message de test explicite, sans consommation d'état). Les tests documentaires vérifient les renvois,
@@ -394,9 +397,10 @@ Les cinq sujets d'audit sont fusionnés et la CI de `main` est verte :
 La clôture a utilisé une Passe 1 allégée à quatre regards pour SOC-05 et SOC-05b, sans Passe 2
 systématique ; les constats mineurs ont été corrigés, ou acceptés autrement avec motif dans
 les décisions du lead. La suite sociale finale compte **287 tests**. Les suites application
-et moteur ont été rejouées le 29 décembre : **912** tests application (886 passed, 26 skipped)
-et **562** tests moteur (558 passed, 4 skipped). La wheel 1.0.1 se construit avec les
-métadonnées PEP 639 et a passé le smoke test dans un environnement virtuel propre.
+et moteur ont été rejouées le 29 décembre : **912** tests application (886 passed, 26 skipped) ;
+la correction CodeQL porte le moteur à **565** tests (561 passed, 4 skipped). La wheel 1.0.1
+se construit avec les métadonnées PEP 639 et a passé le smoke test dans un environnement
+virtuel propre.
 
 **Ouverture publique — décidée le 29 décembre 2026** : les trois dépôts sont ouverts publics
 après la clôture locale, le scan complet des secrets et des données privées (fichiers suivis
@@ -421,9 +425,9 @@ comme protégées avant leur republication sur `gh-pages`.
 - Le dernier paquet d’audit complet est antérieur à la migration et à ReportLab 5.2.0 : il ne
   représente pas le HEAD courant. En reconstruire un seulement après stabilisation, sans le
   présenter comme un audit externe réussi.
-- CodeQL a tourné après l’ouverture publique : 3 alertes qualité dans l’application (copie
-  du moteur) et 5 dans le moteur, détaillées dans la section CI et différées par la décision
-  3A. Le social n’a pas de workflow CodeQL ; l’analyse n’y est pas disponible.
+- CodeQL a tourné sur l’application et le moteur publics : les 8 alertes de qualité sont
+  corrigées et aucune alerte n’est ouverte. Le social n’a pas de workflow CodeQL ; l’analyse
+  n’y est pas disponible.
 - Le backlog de fond non réalisé le 29 décembre est explicitement différé (source_runs et
   seuils sur deux semaines, sémaphores par hôte, cache HTTP, manifeste de source/typage/fuzzing,
   manifeste de mise à jour signé, préflight/rollback, reproductibilité Linux,

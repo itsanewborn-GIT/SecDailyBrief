@@ -218,12 +218,14 @@ formes non conformes (étiquette, ellipse, fragment séparé, mélange de fichie
   `subagent` n'expose pas `maxSteps`/`maxTurns`. Le prompt caching n'a pas été mesuré et n'est
   pas présenté comme un gain acquis.
 - Les tests application et moteur ont été rejoués le 29 décembre : 912 tests application
-  (886 passed, 26 skipped) et 562 tests moteur (558 passed, 4 skipped). La suite sociale
-  finale compte 287 tests.
-- Points encore ouverts : ouverture publique après clôture locale, scan des données privées
-  et reconstruction des pages/exemple du social ; CodeQL reste skippé tant que les dépôts
-  sont privés ; backlog de fond explicitement différé (3A) ; limites X/états legacy de SOC-05b
-  documentées et non corrigées automatiquement.
+  (886 passed, 26 skipped) et 565 tests moteur (561 passed, 4 skipped) après correction des
+  alertes CodeQL de qualité. La suite sociale finale compte 287 tests.
+- Suivi du même jour : ouverture publique des trois dépôts à historique propre, scan des
+  données privées, reconstruction et republication des pages/exemple du social effectués.
+  CodeQL est actif sur l'application et le moteur ; les 3 et 5 alertes de qualité sont
+  corrigées, aucune alerte n'est ouverte. Restent ouverts : backlog de fond explicitement
+  différé (3A) et limites X/états legacy de SOC-05b documentées et non corrigées
+  automatiquement.
 - Le backlog de fond reporté comprend notamment : mesures sur deux semaines des sources
   silencieuses et du cache HTTP, sémaphores par hôte, manifeste de source strict et harnais de
   fixtures, typage/fuzzing, manifeste de mise à jour signé et téléchargement vérifié, préflight
