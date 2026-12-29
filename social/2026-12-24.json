@@ -1,0 +1,80 @@
+{
+ "date": "2026-12-24",
+ "compteurs": {
+  "total": 652,
+  "critiques": 73,
+  "importants": 257,
+  "cves": 192
+ },
+ "retenus": [
+  {
+   "nom": "Microsoft .net Framework",
+   "titre": "CVE-2026-142748 .NET Framework Remote Code Execution Vulnerability",
+   "cvss": 9.8,
+   "epss": 1.0,
+   "sources": null,
+   "exploitation_active": true,
+   "automatable": true,
+   "kev": true,
+   "ransomware": true,
+   "cves": [
+    "CVE-2026-142748"
+   ],
+   "lien": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748",
+   "ttps": [
+    "T1190"
+   ]
+  },
+  {
+   "nom": "Metasploit module published",
+   "titre": "CVE-2026-123903: Metasploit module published",
+   "cvss": 9.8,
+   "epss": 0.86,
+   "sources": null,
+   "exploitation_active": true,
+   "automatable": true,
+   "kev": true,
+   "ransomware": false,
+   "cves": [
+    "CVE-2026-123903",
+    "CVE-2026-142383"
+   ],
+   "lien": "https://nvd.nist.gov/vuln/detail/CVE-2026-123903",
+   "ttps": []
+  },
+  {
+   "nom": "A vulnerability was found",
+   "titre": "CVE-2026-136823: A vulnerability was found",
+   "cvss": 10.0,
+   "epss": 0.04,
+   "sources": null,
+   "exploitation_active": false,
+   "automatable": true,
+   "kev": false,
+   "ransomware": false,
+   "cves": [
+    "CVE-2026-136823"
+   ],
+   "lien": "https://nvd.nist.gov/vuln/detail/CVE-2026-136823",
+   "ttps": []
+  }
+ ],
+ "textes": {
+  "x": {
+   "texte": "Today: 73 critical alerts / 652. Infra risk:\n- Microsoft .net Framework: automatable RCE, ransomware\n- Metasploit module published: actively exploited, automatable\n- A vulnerability was found: automatable\nDetails: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-24.html\nCode: github.com/itsanewborn-GIT/SecDailyBrief",
+   "poids": 267,
+   "limite": 280,
+   "nb_elements": 3,
+   "avec_cvss": false,
+   "variante": "3/3 éléments, sans CVSS"
+  },
+  "bluesky": {
+   "texte": "Today: 73 critical alerts / 652. Infra risk:\n- Microsoft .net Framework: automatable RCE, ransomware\n- Metasploit module published: actively exploited, automatable\nDetails: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-24.html\nCode: github.com/itsanewborn-GIT/SecDailyBrief",
+   "poids": 290,
+   "limite": 300,
+   "nb_elements": 2,
+   "avec_cvss": false,
+   "variante": "2/3 éléments, sans CVSS"
+  }
+ }
+}

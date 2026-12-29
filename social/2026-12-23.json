@@ -1,0 +1,78 @@
+{
+ "date": "2026-12-23",
+ "compteurs": {
+  "total": 801,
+  "critiques": 65,
+  "importants": 342,
+  "cves": 286
+ },
+ "retenus": [
+  {
+   "nom": "Microsoft Windows",
+   "titre": "Australia’s Cyber Incidents: Lessons in Exposure Management and Risk Reduction",
+   "cvss": 9.8,
+   "epss": 1.0,
+   "sources": null,
+   "exploitation_active": true,
+   "automatable": true,
+   "kev": true,
+   "ransomware": false,
+   "cves": [
+    "CVE-2026-105519"
+   ],
+   "lien": "https://blog.qualys.com/category/qualys-insights",
+   "ttps": []
+  },
+  {
+   "nom": "Google Brotli",
+   "titre": "CVE-2026-111497 Portfolio Status: Impact of Brotli Vulnerability (CVE-2026-111497) on Palo Alto Networks Products (Severity: CRITICAL)",
+   "cvss": 9.8,
+   "epss": 1.0,
+   "sources": null,
+   "exploitation_active": true,
+   "automatable": false,
+   "kev": true,
+   "ransomware": false,
+   "cves": [
+    "CVE-2026-111497"
+   ],
+   "lien": "https://security.paloaltonetworks.com/CVE-2026-111497",
+   "ttps": []
+  },
+  {
+   "nom": "Php Php",
+   "titre": "CVE-2026-109618 Impact of Critical Vulnerabilities in PHP (CVE-2026-109618, CVE-2026-109619) on Palo Alto Networks Products (Severity: CRITICAL)",
+   "cvss": 9.8,
+   "epss": 1.0,
+   "sources": null,
+   "exploitation_active": true,
+   "automatable": false,
+   "kev": true,
+   "ransomware": false,
+   "cves": [
+    "CVE-2026-109618",
+    "CVE-2026-109619"
+   ],
+   "lien": "https://security.paloaltonetworks.com/CVE-2026-109618",
+   "ttps": []
+  }
+ ],
+ "textes": {
+  "x": {
+   "texte": "Today: 65 critical alerts / 801. Infra risk:\n- Microsoft Windows: actively exploited, automatable (CVSS 9.8)\n- Google Brotli: actively exploited (CVSS 9.8)\n- Php Php: actively exploited (CVSS 9.8)\nDetails: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-23.html\nCode: github.com/itsanewborn-GIT/SecDailyBrief",
+   "poids": 259,
+   "limite": 280,
+   "nb_elements": 3,
+   "avec_cvss": true,
+   "variante": "complet"
+  },
+  "bluesky": {
+   "texte": "Today: 65 critical alerts / 801. Infra risk:\n- Microsoft Windows: actively exploited, automatable\n- Google Brotli: actively exploited\n- Php Php: actively exploited\nDetails: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-23.html\nCode: github.com/itsanewborn-GIT/SecDailyBrief",
+   "poids": 290,
+   "limite": 300,
+   "nb_elements": 3,
+   "avec_cvss": false,
+   "variante": "3/3 éléments, sans CVSS"
+  }
+ }
+}

@@ -1,0 +1,5 @@
+Today: 73 critical alerts / 652. Infra risk:
+- Microsoft .net Framework: automatable RCE, ransomware
+- Metasploit module published: actively exploited, automatable
+Details: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-24.html
+Code: github.com/itsanewborn-GIT/SecDailyBrief

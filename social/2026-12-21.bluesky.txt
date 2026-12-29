@@ -1,0 +1,6 @@
+Today: 54 critical alerts / 209. Infra risk:
+- SECURITY AFFAIRS MALWARE…: actively exploited, automatable
+- Craft: automatable RCE
+- moghtech Komodo: automatable
+Details: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-21.html
+Code: github.com/itsanewborn-GIT/SecDailyBrief

@@ -1,0 +1,79 @@
+{
+ "date": "2026-12-28",
+ "compteurs": {
+  "total": 433,
+  "critiques": 36,
+  "importants": 228,
+  "cves": 147
+ },
+ "retenus": [
+  {
+   "nom": "Google Android",
+   "titre": "w204 Android CVE-2019-2215 Binder UAF Root Exploit",
+   "cvss": 7.8,
+   "epss": 0.55,
+   "sources": null,
+   "exploitation_active": true,
+   "automatable": false,
+   "kev": true,
+   "ransomware": false,
+   "cves": [
+    "CVE-2019-2215"
+   ],
+   "lien": "https://sploitus.com/exploit?id=3D876C94-958D-51CB-82AC-8609CF4E2934&utm_source=rss&utm_medium=rss",
+   "ttps": []
+  },
+  {
+   "nom": "Tenda rx3_firmware",
+   "titre": "CVE-2026-136549: Tenda rx3_firmware",
+   "cvss": 10.0,
+   "epss": 0.03,
+   "sources": null,
+   "exploitation_active": false,
+   "automatable": true,
+   "kev": false,
+   "ransomware": false,
+   "cves": [
+    "CVE-2026-136549"
+   ],
+   "lien": "https://nvd.nist.gov/vuln/detail/CVE-2026-136549",
+   "ttps": []
+  },
+  {
+   "nom": "ilias ilias",
+   "titre": "CVE-2026-80428: ilias ilias",
+   "cvss": 9.8,
+   "epss": 0.05,
+   "sources": null,
+   "exploitation_active": false,
+   "automatable": true,
+   "kev": false,
+   "ransomware": false,
+   "cves": [
+    "CVE-2026-80428"
+   ],
+   "lien": "https://nvd.nist.gov/vuln/detail/CVE-2026-80428",
+   "ttps": [
+    "T1190"
+   ]
+  }
+ ],
+ "textes": {
+  "x": {
+   "texte": "Today: 36 critical alerts / 433. Infra risk:\n- Google Android: actively exploited (CVSS 7.8)\n- Tenda rx3_firmware: automatable (CVSS 10.0)\n- ilias ilias: automatable (CVSS 9.8)\nDetails: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-28.html\nCode: github.com/itsanewborn-GIT/SecDailyBrief",
+   "poids": 239,
+   "limite": 280,
+   "nb_elements": 3,
+   "avec_cvss": true,
+   "variante": "complet"
+  },
+  "bluesky": {
+   "texte": "Today: 36 critical alerts / 433. Infra risk:\n- Google Android: actively exploited\n- Tenda rx3_firmware: automatable\n- ilias ilias: automatable\nDetails: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-28.html\nCode: github.com/itsanewborn-GIT/SecDailyBrief",
+   "poids": 269,
+   "limite": 300,
+   "nb_elements": 3,
+   "avec_cvss": false,
+   "variante": "3/3 éléments, sans CVSS"
+  }
+ }
+}

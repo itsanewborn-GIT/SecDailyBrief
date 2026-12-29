@@ -1,0 +1,77 @@
+{
+ "date": "2026-12-27",
+ "compteurs": {
+  "total": 494,
+  "critiques": 70,
+  "importants": 210,
+  "cves": 142
+ },
+ "retenus": [
+  {
+   "nom": "Microsoft Windows",
+   "titre": "Aktívne zneužívané vulnerabilities in Microsoft .NET Framework",
+   "cvss": 9.8,
+   "epss": 1.0,
+   "sources": null,
+   "exploitation_active": true,
+   "automatable": true,
+   "kev": true,
+   "ransomware": false,
+   "cves": [
+    "CVE-2026-105519"
+   ],
+   "lien": "https://www.sk-cert.sk/sk/aktivne-zneuzivana-zranitelnost-v-microsoft-net-framework/",
+   "ttps": []
+  },
+  {
+   "nom": "SonicWall",
+   "titre": "SonicWall SMA1000 wsproxy SSRF and Erlang RPC Exploit Tool",
+   "cvss": null,
+   "epss": 0.91,
+   "sources": null,
+   "exploitation_active": true,
+   "automatable": true,
+   "kev": true,
+   "ransomware": true,
+   "cves": [
+    "CVE-2026-15409"
+   ],
+   "lien": "https://sploitus.com/exploit?id=7116F7D8-084A-5C51-9142-DBDDC906177D&utm_source=rss&utm_medium=rss",
+   "ttps": []
+  },
+  {
+   "nom": "Authentication",
+   "titre": "cp41940 CVE-2026-41940 cPanel WHM Authentication Bypass Tool exploit",
+   "cvss": null,
+   "epss": 0.99,
+   "sources": null,
+   "exploitation_active": true,
+   "automatable": true,
+   "kev": true,
+   "ransomware": true,
+   "cves": [
+    "CVE-2026-41940"
+   ],
+   "lien": "https://sploitus.com/exploit?id=BBEB729F-2D88-5B25-B66E-FC93D816F5C0&utm_source=rss&utm_medium=rss",
+   "ttps": []
+  }
+ ],
+ "textes": {
+  "x": {
+   "texte": "Today: 70 critical alerts / 494. Infra risk:\n- Microsoft Windows: actively exploited, automatable (CVSS 9.8)\n- SonicWall: actively exploited, ransomware, automatable\nDetails: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-27.html\nCode: github.com/itsanewborn-GIT/SecDailyBrief",
+   "poids": 228,
+   "limite": 280,
+   "nb_elements": 2,
+   "avec_cvss": true,
+   "variante": "2/3 éléments"
+  },
+  "bluesky": {
+   "texte": "Today: 70 critical alerts / 494. Infra risk:\n- Microsoft Windows: actively exploited, automatable (CVSS 9.8)\n- SonicWall: actively exploited, ransomware, automatable\nDetails: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-27.html\nCode: github.com/itsanewborn-GIT/SecDailyBrief",
+   "poids": 292,
+   "limite": 300,
+   "nb_elements": 2,
+   "avec_cvss": true,
+   "variante": "2/3 éléments"
+  }
+ }
+}

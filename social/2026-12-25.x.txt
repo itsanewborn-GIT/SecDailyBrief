@@ -1,0 +1,6 @@
+Today: 31 critical alerts / 349. Infra risk:
+- Linux Linux Kernel: actively exploited (CVSS 7.8)
+- Six Apart Movable Type: known exploited (KEV), automatable (CVSS 9.3)
+- Trellix: automatable (CVSS 9.2)
+Details: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-25.html
+Code: github.com/itsanewborn-GIT/SecDailyBrief

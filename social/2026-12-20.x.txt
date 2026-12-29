@@ -1,0 +1,6 @@
+Today: 49 critical alerts / 148. Infra risk:
+- Mitel MiCollab/MiVoice: actively exploited (CVSS 9.9)
+- Adobe ColdFusion: automatable (CVSS 9.8)
+- Komodo through 2.3.4: automatable (CVSS 9.8)
+Details: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-20.html
+Code: github.com/itsanewborn-GIT/SecDailyBrief

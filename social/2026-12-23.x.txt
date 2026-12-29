@@ -1,0 +1,6 @@
+Today: 65 critical alerts / 801. Infra risk:
+- Microsoft Windows: actively exploited, automatable (CVSS 9.8)
+- Google Brotli: actively exploited (CVSS 9.8)
+- Php Php: actively exploited (CVSS 9.8)
+Details: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-23.html
+Code: github.com/itsanewborn-GIT/SecDailyBrief

@@ -1,0 +1,6 @@
+Today: 36 critical alerts / 433. Infra risk:
+- Google Android: actively exploited
+- Tenda rx3_firmware: automatable
+- ilias ilias: automatable
+Details: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-28.html
+Code: github.com/itsanewborn-GIT/SecDailyBrief

@@ -1,0 +1,79 @@
+{
+ "date": "2026-12-26",
+ "compteurs": {
+  "total": 412,
+  "critiques": 62,
+  "importants": 179,
+  "cves": 124
+ },
+ "retenus": [
+  {
+   "nom": "Microsoft .net Framework",
+   "titre": "NemesIIS - CVE-2026-142748 ASP.NET/IIS Pre-Auth RCE Exploitation Tool",
+   "cvss": 9.8,
+   "epss": 1.0,
+   "sources": null,
+   "exploitation_active": true,
+   "automatable": true,
+   "kev": true,
+   "ransomware": true,
+   "cves": [
+    "CVE-2026-142748"
+   ],
+   "lien": "https://sploitus.com/exploit?id=8B696A74-B3FB-5566-87FE-30D06B55ABDF&utm_source=rss&utm_medium=rss",
+   "ttps": [
+    "T1190"
+   ]
+  },
+  {
+   "nom": "Tenda rx3_firmware",
+   "titre": "CVE-2026-136549: Tenda rx3_firmware",
+   "cvss": 10.0,
+   "epss": 0.02,
+   "sources": null,
+   "exploitation_active": false,
+   "automatable": true,
+   "kev": false,
+   "ransomware": false,
+   "cves": [
+    "CVE-2026-136549"
+   ],
+   "lien": "https://nvd.nist.gov/vuln/detail/CVE-2026-136549",
+   "ttps": []
+  },
+  {
+   "nom": "D-Link R32",
+   "titre": "CVE-2026-136823: D-Link R32",
+   "cvss": 10.0,
+   "epss": 0.04,
+   "sources": null,
+   "exploitation_active": false,
+   "automatable": true,
+   "kev": false,
+   "ransomware": false,
+   "cves": [
+    "CVE-2026-136823"
+   ],
+   "lien": "https://nvd.nist.gov/vuln/detail/CVE-2026-136823",
+   "ttps": []
+  }
+ ],
+ "textes": {
+  "x": {
+   "texte": "Today: 62 critical alerts / 412. Infra risk:\n- Microsoft .net Framework: automatable RCE, ransomware (CVSS 9.8)\n- Tenda rx3_firmware: automatable (CVSS 10.0)\n- D-Link R32: automatable (CVSS 10.0)\nDetails: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-26.html\nCode: github.com/itsanewborn-GIT/SecDailyBrief",
+   "poids": 258,
+   "limite": 280,
+   "nb_elements": 3,
+   "avec_cvss": true,
+   "variante": "complet"
+  },
+  "bluesky": {
+   "texte": "Today: 62 critical alerts / 412. Infra risk:\n- Microsoft .net Framework: automatable RCE, ransomware\n- Tenda rx3_firmware: automatable\n- D-Link R32: automatable\nDetails: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-26.html\nCode: github.com/itsanewborn-GIT/SecDailyBrief",
+   "poids": 287,
+   "limite": 300,
+   "nb_elements": 3,
+   "avec_cvss": false,
+   "variante": "3/3 éléments, sans CVSS"
+  }
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "date": "2026-12-22",
+ "compteurs": {
+  "total": 507,
+  "critiques": 68,
+  "importants": 241,
+  "cves": 185
+ },
+ "retenus": [
+  {
+   "nom": "GPUStack",
+   "titre": "GPUStack CVE-2026-102895 Authentication Bypass and RCE Exploit",
+   "cvss": null,
+   "epss": 0.2,
+   "sources": null,
+   "exploitation_active": true,
+   "automatable": true,
+   "kev": true,
+   "ransomware": false,
+   "cves": [
+    "CVE-2026-102895"
+   ],
+   "lien": "https://sploitus.com/exploit?id=3FDBE57C-36FC-55C9-960C-BC829EEC507F&utm_source=rss&utm_medium=rss",
+   "ttps": [
+    "T1190"
+   ]
+  },
+  {
+   "nom": "The WooCommerce Live Preview WordPress plugin before 3.0.0 does not validate the type or...",
+   "titre": "CVE-2026-87751: The WooCommerce Live Preview WordPress plugin before 3.0.0 does not validate the type or...",
+   "cvss": 9.8,
+   "epss": 0.0,
+   "sources": null,
+   "exploitation_active": false,
+   "automatable": true,
+   "kev": false,
+   "ransomware": false,
+   "cves": [
+    "CVE-2026-87751"
+   ],
+   "lien": "https://github.com/advisories/GHSA-5x49-qp4p-7phr",
+   "ttps": []
+  },
+  {
+   "nom": "The PasswordFree WordPress plugin before 1.1.8 does not correctly verify the login code on one of...",
+   "titre": "CVE-2026-86704: The PasswordFree WordPress plugin before 1.1.8 does not correctly verify the login code on one of...",
+   "cvss": 9.8,
+   "epss": 0.0,
+   "sources": null,
+   "exploitation_active": false,
+   "automatable": true,
+   "kev": false,
+   "ransomware": false,
+   "cves": [
+    "CVE-2026-86704"
+   ],
+   "lien": "https://github.com/advisories/GHSA-pg3v-fh82-j25j",
+   "ttps": []
+  }
+ ],
+ "textes": {
+  "x": {
+   "texte": "Today: 68 critical alerts / 507. Infra risk:\n- GPUStack: automatable RCE, authentication bypass\n- The WooCommerce Live Preview WordPress plugin before 3.0.0 does not validate the type or...: automatable (CVSS 9.8)\nDetails: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-22.html\nCode: github.com/itsanewborn-GIT/SecDailyBrief",
+   "poids": 276,
+   "limite": 280,
+   "nb_elements": 2,
+   "avec_cvss": true,
+   "variante": "2/3 éléments"
+  },
+  "bluesky": {
+   "texte": "Today: 68 critical alerts / 507. Infra risk:\n- GPUStack: automatable RCE, authentication bypass\nDetails: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-22.html\nCode: github.com/itsanewborn-GIT/SecDailyBrief",
+   "poids": 222,
+   "limite": 300,
+   "nb_elements": 1,
+   "avec_cvss": true,
+   "variante": "1/3 éléments"
+  }
+ }
+}

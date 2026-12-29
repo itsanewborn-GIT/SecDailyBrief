@@ -1,0 +1,6 @@
+Today: 58 critical alerts / 544. Infra risk:
+- Paramiko: actively exploited, authentication bypass
+- SonicWall SMA1000 Appliances: known exploited (KEV), automatable (CVSS 9.8)
+- Langflow Langflow: critical flaw (CVSS 9.9)
+Details: https://is.gd/FfwNSB
+Code: github.com/itsanewborn-GIT/SecDailyBrief

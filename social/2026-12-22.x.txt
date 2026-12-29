@@ -1,0 +1,5 @@
+Today: 68 critical alerts / 507. Infra risk:
+- GPUStack: automatable RCE, authentication bypass
+- The WooCommerce Live Preview WordPress plugin before 3.0.0 does not validate the type or...: automatable (CVSS 9.8)
+Details: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-22.html
+Code: github.com/itsanewborn-GIT/SecDailyBrief

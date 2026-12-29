@@ -1,0 +1,6 @@
+Today: 62 critical alerts / 412. Infra risk:
+- Microsoft .net Framework: automatable RCE, ransomware (CVSS 9.8)
+- Tenda rx3_firmware: automatable (CVSS 10.0)
+- D-Link R32: automatable (CVSS 10.0)
+Details: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-26.html
+Code: github.com/itsanewborn-GIT/SecDailyBrief

@@ -1,0 +1,5 @@
+Today: 70 critical alerts / 494. Infra risk:
+- Microsoft Windows: actively exploited, automatable (CVSS 9.8)
+- SonicWall: actively exploited, ransomware, automatable
+Details: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-27.html
+Code: github.com/itsanewborn-GIT/SecDailyBrief

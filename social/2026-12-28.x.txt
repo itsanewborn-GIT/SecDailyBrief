@@ -1,0 +1,6 @@
+Today: 36 critical alerts / 433. Infra risk:
+- Google Android: actively exploited (CVSS 7.8)
+- Tenda rx3_firmware: automatable (CVSS 10.0)
+- ilias ilias: automatable (CVSS 9.8)
+Details: https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-28.html
+Code: github.com/itsanewborn-GIT/SecDailyBrief
