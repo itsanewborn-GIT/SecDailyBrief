@@ -231,15 +231,16 @@ password.
 BlueSky needs **two** values: the account identifier and an **app password** dedicated to
 SecDailyBrief.
 
-1. Open Bluesky, then **Settings → App Passwords → Add App Password**. Name it
-   `SecDailyBrief` and copy the generated password: Bluesky shows it only once. Never use
-   your main account password.
+1. Open Bluesky, then **Settings → Privacy & security → App passwords → Add App Password**.
+   In the French interface: **Paramètres → Confidentialité et sécurité → Mots de passe
+   d'application → Ajouter un mot de passe d'application**. Name it `SecDailyBrief` and copy
+   the generated password: Bluesky shows it only once. Never use your main account password.
 2. The identifier is the account handle, for example `name.bsky.social` (a leading `@` is
    accepted) or a DID. This channel targets accounts hosted on `bsky.social`; identifiers on
    another personal data server are not resolved.
 3. Paste the identifier into the first box and the app password into the second, masked box.
-4. To revoke it later: **Settings → App Passwords**, delete that entry. Publishing stops on the
-   next alert.
+4. To revoke it later: **Settings → Privacy & security → App passwords**, delete that entry.
+   Publishing stops on the next alert.
 
 Alerts are posted through the AT Protocol (`https://bsky.social`) with a conservative local
 count of 300 units (NFC, combining marks excluded; extended grapheme clusters such as ZWJ
@@ -313,7 +314,8 @@ post and never consumes the alert state.
 
 Delete it at the source: **Discord** → Integrations → Webhooks → your entry → *Delete*;
 **Slack** → your app → Incoming Webhooks → *Remove*; **Telegram** → @BotFather → `/revoke`;
-**BlueSky** → Settings → App Passwords → your entry → delete.
+**BlueSky** → Settings → Privacy & security → App passwords → your entry → delete (French:
+**Paramètres → Confidentialité et sécurité → Mots de passe d'application**).
 For a webhook URL or a Telegram bot token, the old credential stops working immediately. For
 BlueSky, deleting the app password immediately prevents new sessions and publications. In each
 case the application reports the channel as failing on the next report.
