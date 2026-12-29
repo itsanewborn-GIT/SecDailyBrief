@@ -226,11 +226,11 @@ def test_chaque_dependance_de_requirements_est_hachee_dans_le_verrou():
 def test_les_compteurs_de_tests_de_tests_md_suivent_le_changelog():
     """m-4 (audit du 20 décembre) : le compteur daté du CHANGELOG et TESTS.md concordent."""
     changelog = " ".join((RACINE / "CHANGELOG.md").read_text(encoding="utf-8").split())
-    courant = changelog.split("## 1.0.1", 1)[1]
+    courant = changelog.split("## 1.0.2", 1)[1]
     chiffres = re.search(
         r"(\d+) app tests: (\d+) passed and (\d+) skipped on Windows; "
         r"(\d+) passed and (\d+) skipped under Linux", courant)
-    assert chiffres, "la section 1.0.1 doit publier les compteurs de la suite"
+    assert chiffres, "la section 1.0.2 doit publier les compteurs de la suite"
 
     page = " ".join((RACINE / "docs" / "TESTS.md").read_text(encoding="utf-8").split())
     declares = re.search(
@@ -242,8 +242,9 @@ def test_les_compteurs_de_tests_de_tests_md_suivent_le_changelog():
     assert int(declares.group(1)) == int(declares.group(4)) + int(declares.group(5))
 
 
-def test_le_changelog_courant_porte_la_version_1_0_1_et_conserve_la_1_0_0():
+def test_le_changelog_courant_porte_la_version_1_0_2_et_conserve_les_versions_publiees():
     courant = (RACINE / "CHANGELOG.md").read_text(encoding="utf-8")
 
     assert re.findall(r"^## (.+)$", courant, re.MULTILINE) == [
-        "Unreleased", "1.0.1, 25 December 2026", "1.0.0, 25 December 2026"]
+        "1.0.2, 29 December 2026", "1.0.1, 25 December 2026",
+        "1.0.0, 25 December 2026"]

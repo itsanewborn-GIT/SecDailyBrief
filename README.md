@@ -405,8 +405,8 @@ READMEs.
 ### Versioning
 
 The numbering starts from a clean base and follows **`1.0.0` → `1.0.1` → `1.0.2`**, then
-the same last-digit progression. The local work currently lives on `1.0.1`, which is not
-published; the old chronological notes are archived outside the active tree.
+the same last-digit progression. The current version is **`1.0.2`**; the old chronological
+notes are archived outside the active tree.
 
 **Version numbers change only on the owner's explicit request.** Ordinary local work —
 commits, tests, reviews, CI runs and fixes — never bumps the version and never creates a

@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.0.2, 29 December 2026
+
+Version publiée le 29 décembre 2026 sous le tag `v1.0.2` et la release GitHub du même jour,
+après accord explicite du propriétaire. Elle succède à la version 1.0.1.
 
 ### Added
 
@@ -58,6 +61,13 @@
   passwords → Add App Password** (French: **Paramètres → Confidentialité et sécurité → Mots
   de passe d'application → Ajouter un mot de passe d'application**). The previous
   "Settings → App Passwords" shortcut did not match the interface shown by the owner.
+
+### Tests
+
+- 941 app tests: 916 passed and 25 skipped on Windows; 932 passed and 9 skipped under Linux
+  in the release candidate CI (Windows local: 915 passed and 26 skipped). Moteur **591 passed,
+  4 skipped**, Ruff vert ; Social **341** tests. Les quatre regards ont clos les audits des
+  canaux, du plafond d'alertes, du garde-fou de migration et du candidat de release.
 
 ## 1.0.1, 25 December 2026
 
