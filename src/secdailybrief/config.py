@@ -577,7 +577,7 @@ def canaux_invalides(actifs: dict[str, bool], valeurs: dict[str, str],
             return ("telegram", "jeton")
         # L'identifiant de conversation : un nombre (toi), un nombre negatif (un groupe) ou
         # @nom_de_canal. On verifie la forme, pas l'existence : un identifiant bien forme mais
-        # inconnu ne se detecte qu'a l'envoi, faute d'un bouton pour tester le canal.
+        # inconnu se detecte par le bouton de test ou au premier envoi.
         chat = (valeurs.get("telegram_chat") or "").strip()
         if not chat:
             return ("telegram", "vide")
