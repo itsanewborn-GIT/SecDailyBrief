@@ -398,3 +398,43 @@ formes non conformes (étiquette, ellipse, fragment séparé, mélange de fichie
   demandé ; cinq divulgations officielles ou plus dans un passage peuvent remplir
   `ALERT_MAX`. Aucun build n'embarque encore `dd321b8` : les tâches planifiées restent sur
   l'ancien moteur tant que le propriétaire ne demande pas un build et un repointage.
+
+## 11. Plafond d'alertes à dix et build local (29 décembre 2026)
+
+- **Demande du propriétaire.** Après le canal des divulgations officielles, cinq
+  divulgations pouvaient remplir les cinq places de `ALERT_MAX`. Le propriétaire a demandé
+  de monter à 10 et de retenir l'idée d'un canal « presse/incident » pour plus tard.
+  `ALERT_MAX` passe de 5 à 10 par défaut et `.github/workflows/alerte.yml` passe à 10 ;
+  le même plafond borne les alertes ordinaires et Orca.
+- **Audit.** Run `2026-12-29-engine-alert-max-dix` (`dd321b8..d543df2`) : 2 constats
+  mineurs (Logique 1, Qualité 1) : le test du défaut `ALERT_MAX == 10` échoue si
+  `ALERT_MAX`/`ALERTE_MAX` est défini dans l'environnement. Corrigé par `ea1d52e` : le
+  défaut est lu dans un sous-processus sans ces variables, et les surcharges
+  `ALERT_MAX=7` / `ALERTE_MAX=8` sont couvertes séparément. Sécurité 0, Adversaire 0.
+  Moteur PR #6, merge `5fb0b28` ; application PR #13, merge `0e82bff`. Moteur :
+  **591 passed, 4 skipped** ; Ruff vert ; CI et CodeQL verts, 0 alerte. Application :
+  **892 passed, 26 skipped**, Ruff vert, `relire_tests.py` 101/0, `bump_version --check`
+  cohérent (1.0.1).
+- **Note de test.** La suite applicative a d'abord échoué avec un dossier temporaire
+  `app-alertmax` : le test `test_le_lanceur_travaille_dans_l_etat_propre_a_l_edition`
+  passe le mot de passe factice `x`, et `_masquer` masque toute ligne qui contient `x`
+  (dont le chemin courant). Rejouée avec un dossier sans `x` : 892 passed, 26 skipped.
+  Fragilité préexistante, hors du lot fonctionnel ; à durcir séparément.
+- **Build local non publié.** Construit depuis l'application `0e82bff` (moteur `5fb0b28`)
+  et déposé dans
+  `D:\SecDailyBrief\SecDailyBrief-1.0.1-non-publie-2026-12-29-divulgations-incident`
+  (1 578 fichiers, 0 écart avec la sortie de build ; exe SHA-256
+  `07feba270fdec2046c0fa7a0e190a1867668fe8f48103c671a99c0bb591e759d`). Moteur embarqué
+  vérifié (SHA-256 `9d4a3f...`, `ALERT_MAX=10`). `--preview` CLI avec
+  `SECDailyBrief_DATA=D:\SecDailyBrief-data` : code 0, mode preview, 206 tentées,
+  205 ok, 1 erreur (SEC EDGAR bloqué), 2 désactivées, `deliveries: []`, journal
+  `nothing sent, state untouched`. L'ouverture graphique CUA a réussi ; le clic
+  « Voir un aperçu » n'a pas produit d'aperçu visible (le processus CUA n'hérite pas de
+  `SECDailyBrief_DATA`). Cette ouverture a aussi déclenché la migration automatique des
+  trois tâches Ready vers le nouvel exécutable (XML modifiés à 21:49:56–57) ; elles ont
+  été rétablies aussitôt vers le premier build. Aucun tag, aucune release ; les tâches
+  planifiées restent sur l'ancien build dans l'attente de la décision du propriétaire.
+- **Idée retenue.** Canal presse/incident distinct pour The Hacker News, BleepingComputer
+  et Krebs on Security (déjà catalogués au rapport quotidien), avec une classification
+  séparée du filtrage stack/CVE. Noté pour plus tard dans
+  [A-FAIRE-EXAMINER-CHOISIR.md](A-FAIRE-EXAMINER-CHOISIR.md), non intégré en alerte.

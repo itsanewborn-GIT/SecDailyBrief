@@ -541,6 +541,21 @@ shape itself, not only the six questions above.
   reviewer's misquoted line is corrected with its author or rejected, never silently
   repaired. False negatives in official detection are functional defects even when no
   attacker controls the input; the residual keyword limits stay documented.
+- **A default is read at import, in the caller's environment.** Asserting
+  `ALERT_MAX == 10` in-process failed as soon as `ALERT_MAX` or `ALERTE_MAX` was set: the
+  value is read when `veille` is imported. Test the default in a subprocess with both
+  variables removed, and test the overrides separately. A default and an override are two
+  contracts. Likewise, do not use a one-character dummy password in a launcher test:
+  `_masquer` masks the whole line when a short secret occurs anywhere in it, including
+  the temporary directory path.
+- **Opening a pending build is not read-only for the host's scheduled tasks.** On 29
+  December 2026, opening the newly deposited unpublished build through CUA triggered
+  `Application._migrer_taches`: the three Ready tasks were silently reinstalled to the new
+  executable (their XML timestamps changed within seconds), while the owner had said the
+  repointing decision would come later. They were restored to the previous build
+  immediately. The migration is intentional and also covers profile tasks; verify or
+  restore the task actions whenever a pending build is opened without a repointing
+  decision, and do not open a build you do not intend to make the active one.
 - **A blocking step before the timeout is still a missing timeout.** A write to a child that
   did not read its stdin blocked before `wait(timeout=...)` started (A15-L1); the subprocess
   wrappers had no deadline (15 December M-5); two NVD callers read and wrote the same
