@@ -1,4 +1,4 @@
-# Journal opérationnel des audits locaux — état au 27 décembre 2026
+# Journal opérationnel des audits locaux — état au 29 décembre 2026
 
 Ce journal accompagne [AUDIT-LOCAL-V2.md](AUDIT-LOCAL-V2.md), ses
 [prompts](audit-local-v2/PROMPTS.md) et son [schéma](audit-local-v2/constat-v2.schema.json).
@@ -45,6 +45,7 @@ indépendants.
 | Claude Sonnet 5.5 | **Retiré du profil** | Un arbitrage SOC-01 coûte environ 0,73 $ (338 137 entrées, 5 537 sorties). Le propriétaire l'a retiré pour cause de coût puis supprimé du profil. Ne pas l'utiliser. |
 | `anthropic` hors route payante | Retiré | Aucun fournisseur direct Anthropic n'est configuré ; la définition de Claude Sonnet a été retirée du profil. Claude Haiku 5.5 reste accessible uniquement via `openrouter-paid`. |
 | Qwen 3.8 Flash, GLM 5.3 Flash, GPT-6 Luna, Muse Ember 1.1, gpt-oss-20b, Hy4 Flash | Configurés payants, **non testés, non qualifiés, autorisés comme sous-agents** | Ajoutés dans `openrouter-paid` avec les mêmes plafonds de contexte/sortie ; restaurés dans `allowedModels` le 27 décembre car jamais testés. Ne pas lancer de dépense sans accord budgétaire. GPT-6 Luna retenu car moins cher que Sol ; Hy4 reste sur le routeur générique OpenRouter, pas Pearl Research (non épinglable dans le profil et moins cher). |
+| `openai/gpt-oss-20b` | **Retiré du profil le 29 décembre 2026** | Réponse vide (`EMPTY_RESPONSE`) sur la revue Qualité du run social Discord/Telegram. Retiré de `allowedModels` et de sa définition fournisseur, sauvegarde `cordis.patch.yml.bak-gpt-oss-20261229`. Les revues Qualité concernées ont été refaites avec Mistral 5 Flash. |
 
 Le catalogue gratuit public comptait 18 modèles au 27 décembre : 12 présents ont été testés au
 moins en sonde texte et 6 ne l’ont pas été. Sur ces 6, trois sont des modèles audio Google
@@ -81,6 +82,10 @@ Claude Haiku 5.5 et les six payants non testés.
    un JSON non conforme en preuve.
 7. Un modèle payant n'est utilisé qu'avec une enveloppe explicite du propriétaire. Un test
    réussi ne vaut qualification que pour le rôle et le type de cas testés.
+8. Un regard doit venir d'un modèle distinct de celui des autres rôles. Un alias ou une
+   variante de la même famille ne compte pas comme un œil indépendant : le 29 décembre 2026,
+   le propriétaire a refusé Hy4 Flash pour la Qualité parce que Hy4.1 Flash était déjà le
+   Logique. Mistral 5 Flash a remplacé gpt-oss-20b pour les deux revues du jour.
 
 ## 3. Historique réellement exécuté
 
@@ -259,3 +264,45 @@ formes non conformes (étiquette, ellipse, fragment séparé, mélange de fichie
 - Leçon : la porte à quatre regards s'applique aussi aux corrections de qualité et de
   CodeQL ; un test vert et une analyse statique propre ne remplacent pas la relecture
   indépendante. La porte doit précéder le push.
+
+## 8. Clôture de la release 1.0.1, Social et aide README (29 décembre 2026)
+
+- **Release 1.0.1.** Run de revue `2026-12-29-release-1.0.1-app`, validé avec 3 constats
+  (Sécurité 0, Logique 1 `minor`, Qualité 1 `info`, Adversaire 1 `minor`), sans `critical` ni
+  `major`. Le tag annoté `v1.0.1` a été poussé et le workflow `release` (run 52551395319) a
+  publié la release le 29 décembre 2026 à 15:26:53 UTC. Le premier essai a échoué sur le job
+  `linux` (504 de l'API GitHub en vérifiant l'origine du moteur), puis la relance des jobs en
+  échec a été verte : `revue`, `sbom`, `windows`, `linux`, `publier`. Les quatre archives, le
+  SBOM et `SHA256SUMS` sont publiés ; les six attestations Sigstore ont été vérifiées.
+- **Procédure de vérification locale de la release.** Télécharger l'archive dans le dossier de
+  vérification dédié, extraire le zip, le supprimer, conserver seulement le dossier
+  applicatif. Pour 1.0.1, le dossier `D:\SecDailyBrief-1.0.1-win64` a été comparé au zip :
+  1 626 fichiers, 0 écart ; l'exécutable porte le SHA-256
+  `70c6398b585b06ad50f8176da1cb087b253a1a1fdd9f4cb4dcd79ac972968fd4`. Le run de contrôle
+  `SecDailyBrief.exe --preview`, avec les données réelles, s'est terminé avec le code 0 :
+  mode `preview`, statut `preview_written`, 204 sources tentées, 204 réussies, 0 erreur,
+  0 livraison ; le journal confirme `nothing sent, state untouched`. Les avertissements de
+  flux ont été suivis de reprises automatiques. Les archives téléchargées ont ensuite été
+  supprimées. Rapport local : `.tmp/release-verification/verification-1.0.1.md`.
+- **Social — Discord et Telegram.** Run `2026-12-29-social-discord-telegram`, revue sur
+  `eb7dc8a..70d94c7`, validée avec 5 constats (Sécurité 0, Logique 0, Qualité 3, Adversaire
+  2). Corrections : `b82f7ff` (identifiant Discord borné, exceptions de transport brutes) et
+  `f65c151` (configuration Telegram partielle refusée avant écriture, couverture du digest,
+  métadonnées du paquet). Le premier rapport Qualité, produit par Hy4 Flash, a été remplacé
+  par celui de Mistral 5 Flash à la demande du propriétaire, car Hy4.1 Flash était déjà le
+  Logique ; ce rapport remplacé est conservé hors `round1`. Suite sociale complète :
+  **341 passed**, Ruff vert. La CI de branche (run 52560044537) et les contrôles de la PR
+  #1 sont verts ; la PR est fusionnée dans `main` par le merge `4a3a0cf` et la CI
+  post-fusion (run 52560722557) est verte.
+- **Aide des canaux dans le README.** Run `2026-12-29-app-aide-readme-canaux`, revue sur
+  `5533e47..3dcaf96`, validée avec 7 constats (Sécurité 0, Logique 1, Qualité 3, Adversaire
+  3). Corrections : `83ecb56` (libellés réels « Tester … », cinq anciennes ancres conservées,
+  test de documentation renforcé) et `9b46366` (commentaire Telegram devenu faux). Suite
+  applicative : **913 tests** (local Windows 887 passed/26 skipped ; CI Windows 888/25,
+  Linux 904/9), Ruff vert. CI `tests` run 52560188800 et CodeQL run 52560188829 verts sur
+  `9b46366`, zéro alerte ouverte. La branche d'aide a été fusionnée par avance rapide sans
+  PR après CI de branche verte, puis la CI/CodeQL de `main` a été vérifiée : c'est un écart
+  au rituel PR, à ne pas répéter.
+- **Modèle.** `openai/gpt-oss-20b` a été retiré du profil après une réponse vide ; Mistral 5
+  Flash a effectué les deux revues Qualité. Le propriétaire a rappelé qu'un modèle de la
+  même famille que celui d'un autre rôle ne constitue pas un regard distinct.

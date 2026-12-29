@@ -25,7 +25,7 @@ indépendants. Un accord de modèles ne remplace jamais une preuve.
 |---|---|
 | Sécurité, passe gratuite | `nvidia/nemotron-3.5-super-vl:free`, sous contrôle du second tour |
 | Logique / Correction | Sous-agent externe `tencent/hy4.1-flash` (payant, 1 M de contexte) ; sonde de lecture outillée du 28 décembre réussie |
-| Qualité / Maintenabilité | Depuis le 29 décembre 2026 : sous-agent externe `openai/gpt-oss-20b` (payant, 0,03/0,13 $ par million de tokens), qui remplace Copilot et Mistral 5 Flash. Si gpt-oss-20b ne rend pas un JSON conforme ou ne produit pas de constat exploitable, prendre le payant non encore utilisé le moins cher du profil. |
+| Qualité / Maintenabilité | Depuis le 29 décembre 2026 : `openrouter-paid/mistralai/mistral-5-flash`, distinct de Hy4.1 Flash, Nemotron et Muse. `openai/gpt-oss-20b` a été retiré du profil après une réponse vide (`EMPTY_RESPONSE`) ; GLM Flash Latest et Mistral 5 Nano restent des alternatives payantes distinctes autorisées. |
 | Adversaire | `meta/muse-ember-1.1` (payant), remplace Flint 1.1 ; sonde de lecture outillée du 28 décembre réussie |
 | Lead / arbitrage / intégration | DeepSeek, contexte de la session principale |
 
@@ -48,9 +48,11 @@ DeepSeek n’est pas une voix indépendante. Détail complet et règles de retra
   tranchés par le lead ; un delta propre s'arrête après la Passe 1.
 - **Contexte préchargé** : diff figé, baseline et résultats de tests sont fournis aux
   relecteurs ; budget indicatif de 4 à 6 appels d'outils ; le lead rejoue les tests complets.
-- **Modèles** : Sécurité Nemotron 3.5 Super VL, Logique Hy4.1 Flash, Qualité gpt-oss-20b,
+- **Modèles** : Sécurité Nemotron 3.5 Super VL, Logique Hy4.1 Flash, Qualité Mistral 5 Flash,
   Adversaire et contrôle décisif Muse Ember 1.1. Copilot n'est plus le relecteur Qualité ; il
-  reste un sous-agent ponctuel possible. Mistral 5 Flash n'est plus affecté à la Qualité.
+  reste un sous-agent ponctuel possible. `gpt-oss-20b` est retiré du profil ; le propriétaire a
+  demandé un relecteur distinct de celui du Logique, GLM Flash Latest et Mistral 5 Nano restant
+  disponibles.
 - **Limites d'outillage** : les routes OpenRouter configurées n'acceptent pas `reasoning_effort`
   et `maxSteps`/`maxTurns` n'est pas exposé par le tool `subagent`. Le prompt caching n'a pas
   été mesuré ; il n'est pas présenté comme acquis.
@@ -67,8 +69,12 @@ modèles suivants (prix OpenRouter du 27 décembre en dollars par million de tok
 | `z-ai/glm-5.3-flash` | 0,075 / 0,25 | 1 M |
 | `openai/gpt-6-luna` | 0,10 / 0,50 | 1,05 M |
 | `meta/muse-ember-1.1` | 0,07 / 0,35 | 1 M |
-| `openai/gpt-oss-20b` | 0,03 / 0,13 | 131 K |
 | `tencent/hy4-flash` | 0,035 / 0,1405 (routeur générique) | 1 M |
+
+`openai/gpt-oss-20b` (0,03/0,13 $, 131 K) a été retiré du profil le 29 décembre 2026 après
+une réponse vide (`EMPTY_RESPONSE`). Mistral 5 Flash, déjà présent dans `allowedModels`, a
+effectué les deux revues Qualité de la journée à sa place. Les prix des modèles ajoutés
+depuis le 27 décembre ne sont pas recopiés ici : `allowedModels` du profil fait foi.
 
 GPT-6 Luna a été retenu plutôt que GPT-6 Sol (2 $ / 10 $). Pour tous ces modèles, le profil
 Harness force `contextWindow: 80000`, `maxTokens: 8192`, et le fournisseur payant a
