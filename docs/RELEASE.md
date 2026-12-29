@@ -553,9 +553,17 @@ shape itself, not only the six questions above.
   `Application._migrer_taches`: the three Ready tasks were silently reinstalled to the new
   executable (their XML timestamps changed within seconds), while the owner had said the
   repointing decision would come later. They were restored to the previous build
-  immediately. The migration is intentional and also covers profile tasks; verify or
-  restore the task actions whenever a pending build is opened without a repointing
-  decision, and do not open a build you do not intend to make the active one.
+  immediately. Opening the same pending build again later that evening repointed them a
+  second time. The migration was then narrowed by PR #15 (merge `4ff43b5`): only a legacy
+  console-Python or `--moteur` task, or one whose executable is missing, migrates without
+  asking. Every other valid executable triggers an explicit confirmation listing the old
+  path, the new path and the tasks concerned; refusal changes nothing, and acceptance
+  migrates only the announced tasks after re-reading their command. No absent task is
+  created, and the write changes only `Command`/`Arguments` or the unit's `ExecStart`,
+  preserving triggers and timer. Treat opening a pending build as a mutation of host task
+  state, verify the scheduled actions before and after, do not open a build you do not
+  intend to make active, and test refusal, acceptance, stale snapshots, unreadable status,
+  PATH-resolved executables and failed-reload restoration.
 - **A blocking step before the timeout is still a missing timeout.** A write to a child that
   did not read its stdin blocked before `wait(timeout=...)` started (A15-L1); the subprocess
   wrappers had no deadline (15 December M-5); two NVD callers read and wrote the same

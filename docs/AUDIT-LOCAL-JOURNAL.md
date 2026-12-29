@@ -438,3 +438,61 @@ formes non conformes (étiquette, ellipse, fragment séparé, mélange de fichie
   et Krebs on Security (déjà catalogués au rapport quotidien), avec une classification
   séparée du filtrage stack/CVE. Noté pour plus tard dans
   [A-FAIRE-EXAMINER-CHOISIR.md](A-FAIRE-EXAMINER-CHOISIR.md), non intégré en alerte.
+
+## 12. Garde-fou de migration des tâches planifiées (29 décembre 2026)
+
+- **Déclencheur.** Ouvrir le build local non publié `...divulgations-incident` a de nouveau
+  repointé les trois tâches Ready vers son exécutable, après la consigne du propriétaire
+  de décider plus tard du repointage. Le comportement venait de l'appel global à
+  `_programmer` dans `_migrer_taches`. Le propriétaire a validé le plan de garde-fou et
+  les tests avant le code.
+- **Livraison.** Branche `garde-taches-planifiees`, commits `7b7b716`, `3923a6a`,
+  `c1cc142`, `24fc8ac` ; PR #15 fusionnée par merge commit `4ff43b5`. Migration silencieuse
+  réservée aux tâches legacy (interpréteur console Windows ou `--moteur`) et aux
+  exécutables absents ; confirmation explicite en neuf langues pour un autre exécutable
+  valide, avec ancien chemin, nouveau chemin et tâches. Refus sans effet ; acceptation
+  limitée aux tâches annoncées après relecture de leur commande. Plus de création de tâche
+  absente, plus d'appel à `_programmer`, plus de nettoyage des éditions orphelines au
+  démarrage. XML Windows limité à `Command`/`Arguments` avec une seule action `Exec` ;
+  unité Linux limitée à l'`ExecStart` avec un seul `ExecStart` ; déclencheurs et timer
+  conservés. État `incertain` sur erreur de statut, résolution `PATH`, restauration
+  systemd en cas d'échec de rechargement.
+- **Runs validés (quatre regards à chaque tour).** Sécurité Nemotron 3.5 Super VL,
+  Logique Hy4.1 Flash, Qualité Mistral 5 Flash, Adversaire Muse Ember 1.1 ; lead DeepSeek.
+  1. `2026-12-29-app-garde-taches` (`4bf3ea2..7b7b716`) : 7 constats (Sécurité 0, Logique 2,
+     Qualité 2, Adversaire 3), dont 1 majeur QUA-001-GT (OSError de stat assimilée à une
+     disparition). Preuve de QUA-002-GT corrigée par son auteur après rejet du validateur.
+     Corrigé dans `3923a6a`.
+  2. `2026-12-29-app-garde-taches-passe2` (`7b7b716..3923a6a`, Passe 2 du majeur) :
+     7 constats (Sécurité 0, Logique 2, Qualité 2, Adversaire 3) ; le majeur précédent est
+     confirmé corrigé. Trois défauts mineurs réels corrigés dans `c1cc142` : une exception
+     du premier `daemon-reload` échappait à la restauration, l'erreur d'écriture n'était
+     pas reprise dans le message, les chiffres Unicode étaient acceptés dans le suffixe
+     Python. LOG-1167-GT2 refusé comme défaut fonctionnel (la reconnaissance des noms
+     console `.exe` est indépendante de la plateforme ; la baseline était imprécise sur
+     `python3.12.exe` sous Linux). ADV-02-GT2 accepté autrement : la relecture précède
+     immédiatement l'écriture, sans comparaison-échange atomique disponible dans les API
+     du planificateur ; la fenêtre étroite résiduelle est documentée.
+  3. `2026-12-29-app-garde-taches-final` (`3923a6a..c1cc142`) : 2 constats mineurs
+     (Logique 1, Qualité 1), même cause : l'assertion « refus » était déjà satisfaite par
+     le texte « rechargement refuse ». Corrigé dans `24fc8ac` par le marqueur disjoint
+     « ecriture interdite ». Sécurité et Adversaire : aucun constat. Le dernier commit ne
+     change qu'une assertion de test, non rejouée par un quatrième tour.
+- **Contrôles et CI.** Local Windows sur `24fc8ac` : **915 passed, 26 skipped** (chemin
+  temporaire sans `x`), Ruff vert, `relire_tests.py --exceptions` 103/103 et 0 nouveau,
+  `bump_version.py --check` cohérent (1.0.1), gitleaks sur les quatre commits sans secret.
+  PR #15 verte : tests Windows/Linux, dépendances, secrets et CodeQL. Après fusion :
+  `tests` run 52624850299 (Windows 916/25, Linux 932/9) et `CodeQL` run 52624850258 verts
+  sur `4ff43b5`, 0 alerte Code Scanning ouverte. Non vérifié : planificateurs réels,
+  boîte Tk, permissions réelles et `daemon-reload` réel en erreur.
+- **Build local non publié.** Construit depuis `main` `4ff43b5` (moteur `5fb0b28`) et
+  déposé dans
+  `D:\SecDailyBrief\SecDailyBrief-1.0.1-non-publie-2026-12-29-divulgations-incident-garde-taches`
+  (1 578 fichiers, 0 écart). Exe 7 461 475 octets, SHA-256
+  `2cd842517bf303941c3bbf12266cb8e80b83acf8f01f778668e16ddbcda3157a` ; archive `win64`
+  SHA-256 `8f49e9eb3506c74c718dc9cc06aa72c5e627c1dfd4d952db31ff62e664b94f68` ; moteur
+  embarqué SHA-256 `9d4a3f...` identique à l'épingle. `--preview` CLI avec le dossier de
+  données réel : code 0, mode `preview`, 206 tentées, 205 OK, 1 erreur EDGAR connue,
+  2 désactivées, 0 livraison, journal `nothing sent, state untouched`. L'interface
+  graphique n'a pas été ouverte. Les tâches restent sur l'ancien build local ; le
+  repointage n'est pas décidé.
