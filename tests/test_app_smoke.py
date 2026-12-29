@@ -1742,6 +1742,7 @@ def test_l_apercu_est_ouvert_quand_il_est_le_plus_recent(application, monkeypatc
 
 @pytest.mark.parametrize("installee", [
     ("python.exe", "-m secdailybrief --run --planifie"),
+    ("python3.12.exe", "-m secdailybrief --run --planifie"),
     ("pythonw.exe", "-m secdailybrief --moteur --planifie"),
 ])
 def test_une_tache_ancienne_est_migree_au_demarrage(application, monkeypatch, installee):
@@ -1909,6 +1910,121 @@ def test_une_tache_dont_l_executable_manque_est_migree_sans_confirmation(
     assert pending == []
     assert migrations == [(app.schedule.NOM_TACHE, str(Path(commande[0])),
                            " ".join(commande[1:] + ["--planifie"]))]
+
+
+@pytest.mark.parametrize("nom", ["python-analyse.exe", "pythonw.exe"])
+def test_un_python_tiers_valide_exige_une_confirmation(
+        application, monkeypatch, tmp_path, nom):
+    executable = tmp_path / nom
+    executable.write_bytes(b"MZ")
+    installee = (str(executable), "--run --planifie")
+    monkeypatch.setattr(app.schedule, "commande_installee",
+                        lambda n: installee if n == app.schedule.NOM_TACHE else None)
+    monkeypatch.setattr(app.schedule, "meme_commande", lambda installee, attendue: False)
+    migrations = []
+    monkeypatch.setattr(app.schedule, "remplacer_commande",
+                        lambda *a: migrations.append(a))
+
+    pending = application._migrer_taches()
+
+    assert [tache["nom"] for tache in pending] == [app.schedule.NOM_TACHE]
+    assert migrations == []
+
+
+def test_un_interpreteur_python_linux_valide_exige_une_confirmation(
+        application, monkeypatch, tmp_path):
+    executable = tmp_path / "python3"
+    executable.write_bytes(b"#!/bin/sh\n")
+    installee = (str(executable), "-m secdailybrief --run --planifie")
+    monkeypatch.setattr(app.schedule, "commande_installee",
+                        lambda nom: installee if nom == app.schedule.NOM_TACHE else None)
+    monkeypatch.setattr(app.schedule, "meme_commande", lambda installee, attendue: False)
+    migrations = []
+    monkeypatch.setattr(app.schedule, "remplacer_commande",
+                        lambda *a: migrations.append(a))
+
+    pending = application._migrer_taches()
+
+    assert [tache["nom"] for tache in pending] == [app.schedule.NOM_TACHE]
+    assert migrations == []
+
+
+def test_une_commande_resolue_par_path_exige_une_confirmation(
+        application, monkeypatch, tmp_path):
+    executable = tmp_path / "SecDailyBrief.exe"
+    executable.write_bytes(b"MZ")
+    executable.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ.get("PATH", ""))
+    installee = ("SecDailyBrief.exe", "--run --planifie")
+    monkeypatch.setattr(app.schedule, "commande_installee",
+                        lambda nom: installee if nom == app.schedule.NOM_TACHE else None)
+    monkeypatch.setattr(app.schedule, "meme_commande", lambda installee, attendue: False)
+    migrations = []
+    monkeypatch.setattr(app.schedule, "remplacer_commande",
+                        lambda *a: migrations.append(a))
+
+    pending = application._migrer_taches()
+
+    assert [tache["nom"] for tache in pending] == [app.schedule.NOM_TACHE]
+    assert migrations == []
+
+
+def test_un_etat_incertain_de_l_executable_exige_une_confirmation(
+        application, monkeypatch, tmp_path):
+    executable = tmp_path / "SecDailyBrief.exe"
+    executable.write_bytes(b"MZ")
+    installee = (str(executable), "--run --planifie")
+    monkeypatch.setattr(app.schedule, "commande_installee",
+                        lambda nom: installee if nom == app.schedule.NOM_TACHE else None)
+    monkeypatch.setattr(app.schedule, "meme_commande", lambda installee, attendue: False)
+    migrations = []
+    monkeypatch.setattr(app.schedule, "remplacer_commande",
+                        lambda *a: migrations.append(a))
+    original = Path.stat
+
+    def stat_bloque(chemin, *arguments, **options):
+        if str(chemin) == str(executable):
+            raise PermissionError("refus de lecture")
+        return original(chemin, *arguments, **options)
+
+    monkeypatch.setattr(Path, "stat", stat_bloque)
+
+    pending = application._migrer_taches()
+
+    assert [tache["nom"] for tache in pending] == [app.schedule.NOM_TACHE]
+    assert migrations == []
+    journal = paths.chemin_journal().read_text(encoding="utf-8")
+    assert "incertain" in journal
+
+
+@pytest.mark.parametrize("changement", ["autre", "supprimee"])
+def test_la_confirmation_ne_migre_pas_une_tache_modifiee_apres_le_dialogue(
+        application, monkeypatch, tmp_path, changement):
+    ancien = tmp_path / "ancien" / "SecDailyBrief.exe"
+    ancien.parent.mkdir()
+    ancien.write_bytes(b"MZ")
+    installees = {app.schedule.NOM_TACHE: (str(ancien), "--run --planifie")}
+    monkeypatch.setattr(app.schedule, "commande_installee",
+                        lambda nom: installees.get(nom))
+    monkeypatch.setattr(app.schedule, "meme_commande", lambda installee, attendue: False)
+    migrations = []
+    monkeypatch.setattr(app.schedule, "remplacer_commande",
+                        lambda *a: migrations.append(a))
+    monkeypatch.setattr(app.messagebox, "askyesno", lambda *a, **k: True)
+
+    pending = application._migrer_taches()
+    if changement == "autre":
+        autre = tmp_path / "autre" / "SecDailyBrief.exe"
+        autre.parent.mkdir()
+        autre.write_bytes(b"MZ")
+        installees[app.schedule.NOM_TACHE] = (str(autre), "--run --planifie")
+    else:
+        installees[app.schedule.NOM_TACHE] = None
+    application._traiter_migration_taches(pending)
+
+    assert migrations == []
+    journal = paths.chemin_journal().read_text(encoding="utf-8")
+    assert "commande installee modifiee depuis la confirmation" in journal
 
 
 def test_la_migration_echoue_sans_ouvrir_de_boite(application, monkeypatch):

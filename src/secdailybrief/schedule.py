@@ -372,9 +372,10 @@ def remplacer_commande(nom: str, executable: Path, arguments: str) -> None:
         racine = ElementTree.fromstring(resultat.stdout)
     except ElementTree.ParseError as exc:
         raise OSError(f"XML de la tache installee illisible : {nom}") from exc
-    execution = racine.find(f"{{{NS}}}Actions/{{{NS}}}Exec")
-    if execution is None:
-        raise OSError(f"action de la tache absente : {nom}")
+    executions = racine.findall(f"{{{NS}}}Actions/{{{NS}}}Exec")
+    if len(executions) != 1:
+        raise OSError(f"une seule action Exec attendue dans la tache : {nom}")
+    execution = executions[0]
     commande = execution.find(f"{{{NS}}}Command")
     if commande is None:
         raise OSError(f"commande de la tache absente : {nom}")

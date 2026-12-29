@@ -4,6 +4,8 @@ Il ne fait que construire les pages et écrire les réglages : le panneau et les
 from __future__ import annotations
 
 import logging
+import shutil
+import stat
 import webbrowser
 import tkinter as tk
 import tkinter.messagebox as messagebox
@@ -1158,25 +1160,47 @@ class AssistantMixin:
         return a_confirmer
 
     @staticmethod
-    def _tache_legacy(installee: tuple[str, str]) -> bool:
+    def _interpreteur_python_console(nom: str) -> bool:
+        """Reconnait python.exe / python3.exe / python3.12.exe, jamais python-analyse.exe."""
+        if (not nom.startswith("python") or nom.startswith("pythonw")
+                or not nom.endswith(".exe")):
+            return False
+        suffixe = nom[len("python"):]
+        suffixe = suffixe[:-4]
+        return suffixe == "" or all(morceau.isdigit() for morceau in suffixe.split("."))
+
+    def _tache_legacy(self, installee: tuple[str, str]) -> bool:
         """Une tache de l'ancien format console ou `--moteur`, qui ne doit pas etre une source."""
         commande, arguments = installee
         nom = Path(commande.replace("\\", "/")).name.lower()
         return ("--moteur" in arguments.split()
-                or (nom.startswith("python") and not nom.startswith("pythonw")))
+                or self._interpreteur_python_console(nom))
 
     @staticmethod
-    def _executable_installe_existe(installee: tuple[str, str]) -> bool:
+    def _etat_executable_installe(installee: tuple[str, str]) -> str:
+        """present, absent (y compris introuvable dans PATH) ou incertain."""
         try:
-            return Path(installee[0]).is_file()
+            information = Path(installee[0]).stat()
+        except (FileNotFoundError, NotADirectoryError):
+            if shutil.which(installee[0]):
+                return "present"
+            return "absent"
         except OSError:
-            return False
+            return "incertain"
+        if not stat.S_ISREG(information.st_mode):
+            return "incertain"
+        return "present"
 
     def _migrer_ou_proposer(self, nom: str, installee: tuple[str, str],
                             executable: Path, arguments: str,
                             a_confirmer: list[dict], journal) -> None:
-        if (self._tache_legacy(installee)
-                or not self._executable_installe_existe(installee)):
+        legacy = self._tache_legacy(installee)
+        etat = "present" if legacy else self._etat_executable_installe(installee)
+        if etat == "incertain":
+            journal.warning(
+                "Etat de l'executable installe incertain pour la tache %s : %s ; "
+                "confirmation demandee", nom, installee[0])
+        if legacy or etat == "absent":
             try:
                 self._appliquer_migration_tache(nom, executable, arguments)
                 journal.info("Tache %s migree de %s vers %s",
@@ -1217,6 +1241,13 @@ class AssistantMixin:
                      ", ".join(noms), " | ".join(anciens), " | ".join(nouveaux))
         for tache in a_confirmer:
             try:
+                actuelle = schedule.commande_installee(tache["nom"])
+                if actuelle != tache["installee"]:
+                    journal.warning(
+                        "Migration de la tache %s annulee : commande installee modifiee "
+                        "depuis la confirmation (%s au lieu de %s)",
+                        tache["nom"], actuelle, tache["installee"])
+                    continue
                 self._appliquer_migration_tache(
                     tache["nom"], tache["executable"], tache["arguments"])
                 journal.info("Tache %s migree de %s vers %s", tache["nom"],

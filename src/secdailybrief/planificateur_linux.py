@@ -118,24 +118,42 @@ def remplacer_commande(nom: str, executable: Path, arguments: str) -> None:
     noms.verifier_nom(nom)
     service = _dossier_unites() / f"{nom}.service"
     try:
-        lignes = service.read_text(encoding="utf-8").splitlines()
+        contenu_original = service.read_text(encoding="utf-8")
     except OSError as exc:
         raise OSError(f"unite installee illisible : {nom}") from exc
-    remplacee = False
-    for position, ligne in enumerate(lignes):
-        if ligne.startswith("ExecStart="):
-            lignes[position] = (
-                f'ExecStart="{_echapper_systemd(str(executable))}" '
-                f"{_echapper_systemd(arguments)}")
-            remplacee = True
-            break
-    if not remplacee:
-        raise OSError(f"ExecStart absent de l'unite : {nom}")
+    lignes = contenu_original.splitlines()
+    positions = [position for position, ligne in enumerate(lignes)
+                 if ligne.startswith("ExecStart=")]
+    if len(positions) != 1:
+        raise OSError(
+            f"un seul ExecStart attendu dans l'unite : {nom} "
+            f"({len(positions)} trouve(s))")
+    lignes[positions[0]] = (
+        f'ExecStart="{_echapper_systemd(str(executable))}" '
+        f"{_echapper_systemd(arguments)}")
     service.write_text("\n".join(lignes) + "\n", encoding="utf-8")
     resultat = _systemctl("daemon-reload")
     if resultat.returncode != 0:
+        try:
+            service.write_text(contenu_original, encoding="utf-8")
+        except OSError as erreur:
+            raise OSError(
+                "rechargement de systemd impossible ; restauration de l'unite impossible : "
+                f"{resultat.stderr or resultat.stdout}") from erreur
+        try:
+            retour = _systemctl("daemon-reload")
+        except (OSError, subprocess.SubprocessError) as erreur:
+            raise OSError(
+                "rechargement de systemd impossible ; l'unite a ete restauree mais "
+                "systemd n'a pas pu recharger la version restauree") from erreur
+        if retour.returncode != 0:
+            raise OSError(
+                "rechargement de systemd impossible ; l'unite a ete restauree mais "
+                "systemd a refuse de la recharger : "
+                f"{retour.stderr or retour.stdout}")
         raise OSError(
-            f"rechargement de systemd impossible : {resultat.stderr or resultat.stdout}")
+            "rechargement de systemd impossible ; l'unite a ete restauree : "
+            f"{resultat.stderr or resultat.stdout}")
 
 
 def existe(nom: str) -> bool:

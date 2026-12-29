@@ -105,3 +105,5 @@ test_engine_compat.py	item 1.05	rubrique 8-K suivie par le canal, contrat de fil
 test_engine_compat.py	items 1.05	variante plurielle de la rubrique 8-K, contrat de filtrage
 test_engine_compat.py	material cybersecurity incident	formulation officielle suivie, contrat de filtrage
 test_engine_compat.py	type=8-K	type de formulaire SEC dans l'URL de la source, contrat de source
+test_app_smoke.py	python3.12.exe	variante chiffrée de python.exe reconnue comme interpréteur console legacy
+test_app_smoke.py	python3	nom d'interpréteur Python Linux, contrat de distinction legacy/valide
