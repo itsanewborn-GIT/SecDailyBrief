@@ -63,12 +63,15 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   `decision-lead.md`. **Écart de porte** : la PR moteur #2 avait été fusionnée avant l'audit ;
   à ne pas répéter. Après corrections : moteur **583 tests** (local 579/4, CI 581/2), app
   **917 tests** (local 891/26, CI Windows 892/25, Linux 908/9), Social 341. Ruff vert.
-- **Décisions BlueSky en attente.** L'identifiant fourni est
-  `@curiosuscurans.bsky.social` ; aucun mot de passe n'a été lu, demandé ni enregistré.
-  Il faut encore saisir le mot de passe d'application dans l'application, choisir UN SEUL
-  émetteur actif pour éviter les doublons (Social ou application), et décider du rattrapage
-  Social des 159 clés en attente (dont 76 CVE) avant toute réactivation. Les tâches Social
-  restent Disabled et aucun envoi n'a été fait par nos soins.
+- **Décisions BlueSky.** L'identifiant fourni est `@curiosuscurans.bsky.social` ; aucun mot
+  de passe n'a été lu, demandé ni enregistré. Le 29 décembre, le propriétaire a confirmé la
+  mémorisation de l'état Social courant : `alertes_vues` passe de **686 à 845** clés
+  (159 ajoutées, dont 76 CVE), **0 nouvelle alerte restante**, 139 entrées `journees`
+  toujours `publie`, aucun réseau appelé. Sauvegarde antérieure :
+  `.tmp/social-bootstrap-2026-12-29/publications.json.avant-amorcage-20261229T181843Z.bak`.
+  Il reste à saisir le mot de passe d'application dans l'application et à choisir UN SEUL
+  émetteur actif pour éviter les doublons (Social ou application). Les tâches Social restent
+  Disabled et aucun envoi n'a été fait par nos soins.
 - **Règle de dépôt (demande du 29 décembre 2026).** Toute version publiée ou pré-release est
   déposée décompressée dans `D:\SecDailyBrief\<dossier-au-nom-distinct>`, puis on ouvre le
   programme, on lance un aperçu (dernière page) et on lit le journal. Toute version non
