@@ -378,7 +378,8 @@ files and `AGENTS.md`, not from model memory.
    than being simulated.
 - **Share logos restored to alerts and Discord added (21–22 December 2026).** On the
   owner's explicit choice, the daily HTML footer again shows the real X, Bluesky, Telegram
-  and Discord logos (20×20, GitHub Pages) after “Partager sur”; the ordinary and AI/Orca
+  and Telegram logos (20×20, GitHub Pages) plus a plain-text Discord link after “Partager sur”;
+  the ordinary and AI/Orca
   alert emails use the same `_partage_bloc_html` and the same logo markup. Plain-text email
   alternatives get the same share URLs as the daily text version; chat alert posts are
   unchanged. This is a deliberate, scoped exception to the phase-1 removal of remote
