@@ -529,6 +529,18 @@ shape itself, not only the six questions above.
   added symmetry, mapping and state tests. Run the four-regards pass before pushing any code
   change, including a cleanup presented as quality-only; green tests and a clean CodeQL run do
   not replace it.
+- **A threshold bypass is not a delivery.** The official-incident channel first let a
+  disclosure pass `preselect` and `choose_alerts`, but it could still be cut by
+  `majors[:ALERT_MAX]`; a later version even lost it when a duplicate link kept a
+  third-party copy. Test the full alert path, including cap ordering and both merge
+  branches (link and CVE), and require the official copy to remain the representative in
+  alert mode. A trailing `|` in a regex is an empty alternative that matches everything;
+  test positive and negative titles for every branch. EDGAR keywords must be contextual
+  (`item 1.05`, not `1.05`), whitespace-normalised on both filter and predicate, and
+  negation attached to the relevant occurrence. Audit evidence is checked literally: a
+  reviewer's misquoted line is corrected with its author or rejected, never silently
+  repaired. False negatives in official detection are functional defects even when no
+  attacker controls the input; the residual keyword limits stay documented.
 - **A blocking step before the timeout is still a missing timeout.** A write to a child that
   did not read its stdin blocked before `wait(timeout=...)` started (A15-L1); the subprocess
   wrappers had no deadline (15 December M-5); two NVD callers read and wrote the same

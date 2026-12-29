@@ -28,10 +28,11 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   `c7a71236620364a5aa230df8fc1043c43e322f86`, sur
   `b9312ab456811e2be4bc8baaf84da4e24fadc92b`.
 - Version locale : **1.0.1**, publiée. La numérotation repart de zéro et suit **1.0.0 → 1.0.1 → 1.0.2** ; seul le dernier chiffre monte, **uniquement à la demande explicite du propriétaire**. La prochaine version est donc **1.0.2** quand elle sera demandée. Le travail local ordinaire ne change pas la version et ne crée pas de release. `updates.plus_recente` compare les trois nombres sans restriction de lignée ; toute version strictement supérieure est proposée.
-- Code de référence : application publique `main` **`7c5d34a`** (PR #7, Discord en texte ;
-  le tag v1.0.1 reste sur `5533e47`), moteur public `main` **`f03a004`** (l’application
-  épingle ce même commit dans `vendor/engine.json`, `vendor/veille.py` 556 071 octets,
-  SHA-256 `ed163c820d00f8fdfffa60a5d86c1d455dc073d8104bff2650e34e31b3eed1d0`), social public
+- Code de référence : application publique `main` **`a98eb45`** (PR #10, reprise du moteur
+  des divulgations officielles ; le tag v1.0.1 reste sur `5533e47`), moteur public `main`
+  **`dd321b8`** (l’application épingle ce commit dans `vendor/engine.json`,
+  `vendor/veille.py` 564 308 octets, SHA-256
+  `ceaa685d30a5cf77334f704fb7bbb28057091a10a9df755bf3fd257a432738e1`), social public
   `main` **`46facbc`** (PR #3, Discord retiré de la CSP et des logos).
 - État des tâches vérifié le 29 décembre 2026 au soir : SecDailyBrief, SecDailyBrief-Alerte
   et SecDailyBrief-VulDB sont **Ready**, toutes pointant vers le premier build en attente
@@ -42,7 +43,10 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   `alerte_discord=true`, `alerte_telegram=true`, `alerte_bluesky=true`. Aucune publication
   Bluesky réelle n'est encore journalisée ; le dernier run d'alerte journalisé est 17:19.
   Le nouveau build `...-sans-logo-discord` n'est pas encore celui des tâches ; ne pas
-  changer les états sans accord explicite.
+  changer les états sans accord explicite. Le moteur des divulgations officielles est
+  fusionné (`dd321b8`) et l'application est ré-épinglée (`a98eb45`), mais aucun build ne
+  l'embarque encore : les trois tâches Ready utilisent toujours le premier build, sans ce
+  canal. Aucun repointage ni nouvelle construction n'a été fait à ce stade.
 - Les données utilisateur restent dans `D:\SecDailyBrief-data`, hors Git. Ne pas les modifier
   depuis les tests ni les inclure dans un paquet.
 
@@ -111,6 +115,60 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   contient trois images, aucun `discord.png` et le lien texte « Partager sur Discord ».
   **Non vérifié** : l'aperçu interactif de la 1.0.1 avec le vrai dossier de données
   (variable utilisateur non héritée par CUA) ; à refaire dans une session utilisateur normale.
+
+## Divulgations officielles d'incident (29 décembre 2026)
+
+- **Défaut observé.** Le billet Google du 29 décembre 2026 (Gemini 4 Hydrogen/Carbon,
+  « Unauthorized exfiltration from a testing environment ») était dans le flux Google mais
+  n'a déclenché aucune alerte : Google Security Blog n'était pas lu en mode alerte, et le
+  même lien arrivé par Ransomware.live (score 4) l'emportait sur la copie Google (score 5)
+  dans le dédoublonnage par lien du rapport quotidien.
+- **Canal livré (choix du propriétaire : option 2).** Moteur PR #5, merge `dd321b8`
+  (branche `divulgations-incidents-officiels`, commits `8614a23`, `86b4e6d`, `c83a47d`,
+  `28895e1`, `1e6db41`) ; application PR #10, merge `a98eb45`, ré-épinglée sur `dd321b8`.
+  En mode alerte, le moteur lit en plus Google Security Blog, Microsoft Security, AWS
+  Security Blog, Apple Security Research, OpenAI News et le flux Atom `getcurrent` des 8-K
+  de la SEC (count 100), filtré côté moteur sur `item 1.05`, `items 1.05`,
+  `material cybersecurity incident`. Seules les divulgations d'incident reconnues sont
+  gardées ; les titres de conseil ou de formation sont écartés et les négations EDGAR
+  ignorées. `incident_officiel` fait passer le seuil et trie la divulgation avant
+  `ALERT_MAX` ; en mode alerte la copie officielle est conservée sur un doublon de lien (le
+  quotidien garde son ordre) et le drapeau survit aux fusions par lien et par CVE. Les
+  compteurs passent à 208 sources (191 flux et 17 API), 206 tentées, 201 par défaut.
+- **Audit local à quatre regards.** Quatre runs validés (Sécurité Nemotron 3.5 Super VL,
+  Logique Hy4.1 Flash, Qualité Mistral 5 Flash, Adversaire Muse Ember 1.1 ; lead DeepSeek) :
+  - `2026-12-29-engine-incidents-officiels` (`f03a004..8614a23`) : 8 constats (Sécurité 1,
+    Logique 2, Qualité 2, Adversaire 3), dont 3 majeurs : filtre EDGAR nu `1.05`, perte des
+    divulgations par la troncature `ALERT_MAX`, copie officielle écartée par le
+    dédoublonnage. SEC-01 (`vulnerability_candidate`) refusée comme vulnérabilité : le
+    contournement du seuil est la fonctionnalité demandée ; refus confirmé en Passe 2.
+  - `2026-12-29-engine-incidents-officiels-passe2` (`8614a23..86b4e6d`) : 8 constats
+    (Sécurité 1, Logique 1, Qualité 3, Adversaire 3), mineurs ; les majeurs précédents sont
+    confirmés corrigés.
+  - `2026-12-29-engine-incidents-officiels-final` (`86b4e6d..c83a47d`) : 8 constats
+    (Sécurité 0, Logique 3, Qualité 2, Adversaire 3), dont 1 majeur de faux négatif
+    (« We have identified… », adjectif intercalé) ; corrigé.
+  - `2026-12-29-engine-incidents-officiels-cloture` (`c83a47d..28895e1`) : 7 constats
+    (Sécurité 0, Logique 2, Qualité 2, Adversaire 3), tous mineurs ; corrigés dans
+    `1e6db41`. Le dernier commit n'a pas refait de run complet ; ses correctifs sont des
+    mineurs tranchés par le lead et couverts par les tests.
+  Une preuve de Qualité inexacte a été corrigée par son auteur après rejet du validateur ;
+  un champ `$schema` en trop a été retiré par l'auteur du rapport Sécurité. Aucun modèle
+  n'a été retiré.
+- **Contrôles.** Moteur : **590 passed, 4 skipped**, Ruff `F,E9,B` vert ; CI `Vérifier` et
+  CodeQL verts sur `1e6db41` puis sur le merge `dd321b8` de `main` ; 0 alerte Code Scanning
+  ouverte. Application : **892 passed, 26 skipped**, Ruff vert, `relire_tests.py
+  --exceptions` 101 acceptés / 0 nouveau, `bump_version.py --check` cohérent ; CI tests,
+  secrets, dépendances et CodeQL verts sur la PR #10. `gitleaks` n'a trouvé aucun secret
+  sur les plages de commits ajoutées ; le scan des lignes ajoutées (e-mails, IPv4, chemins
+  utilisateur, jetons) n'a rien trouvé.
+- **Limites retenues.** Détection par mots-clés : des formulations rares peuvent échapper
+  et un faux positif résiduel reste possible ; EDGAR est un flux réglementaire, tout
+  déposant 8-K est traité comme source officielle (périmètre demandé), pas un blog
+  d'éditeur ; SEC EDGAR répond HTTP 403 depuis l'environnement d'évaluation, la source
+  n'est couverte que par fixture hors ligne ; Anthropic n'a pas de RSS officiel. Le canal
+  est prioritaire avant `ALERT_MAX` : cinq divulgations officielles ou plus dans un même
+  passage peuvent occuper les cinq places d'alerte.
 
 ## Release 1.0.1 — archive téléchargée, extraite et testée (29 décembre 2026)
 
@@ -592,6 +650,12 @@ comme protégées avant leur republication sur `gh-pages`.
   manifeste de mise à jour signé, préflight/rollback, reproductibilité Linux,
   signatures/Authenticode/OCI, `RunState`, revue du modèle de menace) ; il est listé dans
   [A-FAIRE-EXAMINER-CHOISIR.md](A-FAIRE-EXAMINER-CHOISIR.md).
+- Le canal des divulgations officielles d'incident n'a pas de vérification en direct de
+  SEC EDGAR (HTTP 403 depuis l'environnement) et sa détection reste heuristique par
+  mots-clés ; ces limites sont documentées dans README/SOURCES du moteur et ci-dessus.
+  Aucun build de l'application n'embarque encore le moteur `dd321b8` : les tâches
+  planifiées restent sur l'ancien moteur tant qu'un build et un repointage ne sont pas
+  décidés explicitement.
 
 ## Reste à faire ou à choisir
 

@@ -335,3 +335,64 @@ formes non conformes (étiquette, ellipse, fragment séparé, mélange de fichie
   graphique de 1.0.1 a réussi ; le clic aperçu n'a rien montré car le processus CUA n'hérite
   pas de la variable utilisateur (il lit `%APPDATA%`) : aperçu interactif à refaire.
   La règle est inscrite dans `AGENTS.md`, `docs/RELEASE.md` et le handover.
+
+## 10. Divulgations officielles d'incident (29 décembre 2026)
+
+- **Déclencheur.** Le billet Google « Unauthorized exfiltration from a testing environment »
+  (Gemini 4 Hydrogen/Carbon) du 29 décembre 2026 n'a pas déclenché d'alerte : Google
+  Security Blog n'était pas dans `sources_alerte()`, et le lien déjà vu via
+  Ransomware.live (score 4) l'emportait sur la copie Google (score 5). Le propriétaire a
+  choisi l'option 2 : un canal d'alerte pour les divulgations officielles, sans corriger
+  la logique générale de dédoublonnage par lien. Il a demandé que Muse Ember 1.1 fasse
+  partie des quatre relecteurs et a fourni les pages SEC officielles, avec un filtrage
+  par mots-clés côté moteur.
+- **Livraison.** Moteur PR #5, branche `divulgations-incidents-officiels`, merge
+  `dd321b8` (commits `8614a23`, `86b4e6d`, `c83a47d`, `28895e1`, `1e6db41`) ; application
+  PR #10, merge `a98eb45`, ré-épinglée sur `dd321b8`. Sources officielles ajoutées au mode
+  alerte : Google Security Blog, Microsoft Security, AWS Security Blog, Apple Security
+  Research, OpenAI News et SEC EDGAR 8-K (Item 1.05) ; flux OpenAI et EDGAR ajoutés au
+  catalogue. Le drapeau `incident_officiel` dispense du seuil, trie avant `ALERT_MAX` et
+  survit aux fusions par lien et par CVE ; en mode alerte la copie officielle gagne un
+  doublon de lien, le quotidien garde son ordre. Compteurs : 208 sources (191 RSS + 17 API),
+  206 tentées, 201 par défaut.
+- **Runs validés dans `D:\Security Code GitHub\.tmp\audit-lab\v2-runs\`.** Quatre regards à
+  chaque tour : Sécurité Nemotron 3.5 Super VL, Logique Hy4.1 Flash, Qualité Mistral 5
+  Flash, Adversaire Muse Ember 1.1 ; lead DeepSeek.
+  1. `2026-12-29-engine-incidents-officiels` (`f03a004..8614a23`) : 8 constats (Sécurité 1,
+     Logique 2, Qualité 2, Adversaire 3), dont 3 majeurs : filtre EDGAR nu `1.05` (ADV-1),
+     divulgations coupées par `ALERT_MAX` (LOG-01), copie officielle perdue au
+     dédoublonnage (LOG-02). SEC-01 (`vulnerability_candidate`) : refusée comme
+     vulnérabilité (contournement du seuil voulu, sources officielles de confiance), refus
+     confirmé en Passe 2 par le relecteur Sécurité et par le Logique. Corrections
+     `86b4e6d`.
+  2. `2026-12-29-engine-incidents-officiels-passe2` (`8614a23..86b4e6d`) : 8 constats
+     (Sécurité 1, Logique 1, Qualité 3, Adversaire 3), tous mineurs ; les majors
+     précédents sont confirmés corrigés. Corrections `c83a47d`.
+  3. `2026-12-29-engine-incidents-officiels-final` (`86b4e6d..c83a47d`) : 8 constats
+     (Sécurité 0, Logique 3, Qualité 2, Adversaire 3), dont ADV-F-02 majeur (formulations
+     « we have identified », adjectif intercalé manquées) ; corrigé dans `28895e1` avec
+     les autres cas limites.
+  4. `2026-12-29-engine-incidents-officiels-cloture` (`c83a47d..28895e1`) : 7 constats
+     (Sécurité 0, Logique 2, Qualité 2, Adversaire 3), tous mineurs (contraction
+     `we've been investigating`, `ransomware` après investigating, négation EDGAR, pluriels
+     des compléments tiers), corrigés dans `1e6db41` ; le lead a tranché les mineurs et
+     rejoué la suite.
+- **Incidents d'audit.** Le validateur a rejeté le rapport Sécurité de clôture pour un
+  champ `$schema` en trop et un `evidence` de Qualité qui ajoutait `ransomware` à une ligne
+  du code. Les deux auteurs ont corrigé leur rapport une fois ; les runs ont ensuite été
+  validés. Aucun modèle n'a été retiré. Le dernier commit `1e6db41` n'a pas fait l'objet
+  d'un nouveau run à quatre regards : ses correctifs sont des `minor` tranchés par le lead
+  (règle du protocole) et couverts par les tests.
+- **Contrôles.** Moteur : 590 passed / 4 skipped, Ruff vert ; CI `Vérifier` et CodeQL verts
+  sur `1e6db41` puis sur `dd321b8`, 0 alerte Code Scanning. Application : 892 passed / 26
+  skipped, Ruff vert, `relire_tests.py --exceptions` 101 acceptés / 0 nouveau,
+  `bump_version.py --check` cohérent ; PR #10 tests/secrets/dépendances/CodeQL verts.
+  `gitleaks` : aucune fuite sur les plages ajoutées ; scan des lignes ajoutées (e-mails,
+  IPv4, chemins utilisateur, jetons) : rien trouvé.
+- **Limites.** SEC EDGAR répond 403 depuis cet environnement (aucun contournement, fixture
+  hors ligne seulement) ; Anthropic n'a pas de RSS officiel ; détection heuristique par
+  mots-clés (formulations rares possibles, faux positif résiduel borné aux sources
+  officielles) ; tout déposant EDGAR 8-K est traité comme source officielle, périmètre
+  demandé ; cinq divulgations officielles ou plus dans un passage peuvent remplir
+  `ALERT_MAX`. Aucun build n'embarque encore `dd321b8` : les tâches planifiées restent sur
+  l'ancien moteur tant que le propriétaire ne demande pas un build et un repointage.

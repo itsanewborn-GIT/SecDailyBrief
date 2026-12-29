@@ -54,6 +54,11 @@ trois Disabled ; ne pas changer leur état sans accord explicite.
 - [x] Trois nouveaux dépôts publics propres créés le 29 décembre 2026, anciens dépôts privés
   renommés et archivés, remotes locaux basculés (`origin` public, `archive-privee` privé),
   `main` local sur l’historique public. Branche locale `soc-07-semgrep-pending` conservée.
+- [x] Canal des divulgations officielles d'incident livré : moteur PR #5 (`dd321b8`),
+  application PR #10 (`a98eb45`), audit local à quatre regards en quatre tours et tests
+  consignés dans le handover.
+- [ ] Vérifier le flux SEC EDGAR en direct depuis un réseau autorisé : HTTP 403 depuis cet
+  environnement, couverture hors ligne uniquement.
 - [ ] Sémaphores par hôte et cache HTTP conditionnel ETag/Last-Modified — différés (3A).
 - [ ] Manifeste de source strict + harnais de fixtures avec cliquet ; inventaire par lot et
   éditions par rôle ; typage statique/fuzzing/couverture — différés (3A).
