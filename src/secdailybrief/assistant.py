@@ -686,7 +686,7 @@ class AssistantMixin:
 
         Les autres clés d'API se créent chez un fournisseur que tout le monde connaît ;
         celle-ci demande un compte Community gratuit et un jeton à générer. Le « ? » ouvre la
-        section du README qui le décrit, comme ceux des webhooks ouvrent `ALERTES.md`.
+        section du README qui le décrit, comme ceux des webhooks ouvrent le README.
         """
         aide = ttk.Label(parent, text="?", foreground="#1a73e8", cursor="hand2",
                          font=self._titre(11))

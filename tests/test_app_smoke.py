@@ -947,7 +947,7 @@ def test_chaque_canal_a_son_aide(application):
 
     assert set(application.aides_canaux) == {"slack", "discord", "telegram"}
     for ancre, aide in application.aides_canaux.items():
-        assert application._url_aide(ancre).endswith(f"docs/ALERTES.md#{ancre}")
+        assert application._url_aide(ancre).endswith(f"README.md#{ancre}")
         # Le « ? » est dans la troisieme colonne, a droite du champ.
         assert aide.grid_info()["column"] == 2
 

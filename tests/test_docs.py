@@ -111,6 +111,30 @@ def test_launch_annonce_le_bon_nombre_de_sources():
     assert not re.search(r"\b23\s+CERT\b", texte)
 
 
+def test_le_readme_contient_le_guide_illustre_des_canaux():
+    """Le « ? » ouvre le README : les captures, les étapes et les tests doivent y être."""
+    texte = (RACINE / "README.md").read_text(encoding="utf-8")
+    section = texte.split("## Connecting the alert channels", 1)[1].split("\n## ", 1)[0]
+    attendus = {
+        "Discord": ("discord-webhook.png", ("Server Settings", "Manage Webhooks")),
+        "Slack": ("slack-webhook.png", ("Incoming Webhooks", "Add New Webhook")),
+        "Telegram": ("telegram-bot.png", ("@BotFather", "getUpdates")),
+    }
+    for nom, (image, etapes) in attendus.items():
+        assert f"### {nom}" in section
+        assert f"](docs/img/{image})" in section
+        assert (RACINE / "docs" / "img" / image).is_file()
+        for etape in etapes:
+            assert etape in section
+    assert "### Testing a channel" in section
+    for bouton in ("Test Slack", "Test Discord", "Test Telegram"):
+        assert bouton in section
+    redirection = (RACINE / "docs" / "ALERTES.md").read_text(encoding="utf-8")
+    assert "../README.md#connecting-the-alert-channels" in redirection
+    for ancre in ("discord", "slack", "telegram"):
+        assert f"## {ancre.capitalize()}" in redirection
+
+
 def test_le_readme_derive_ses_compteurs_du_moteur_epingle():
     """Un ajout de source ne doit pas laisser le README annoncer l'ancien catalogue."""
     from secdailybrief import engine

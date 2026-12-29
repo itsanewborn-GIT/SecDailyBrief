@@ -14,7 +14,7 @@
 
 - [What it does](#what-it-does)
 - [Why not an RSS reader?](#why-not-an-rss-reader)
-- [Connecting the alert channels](docs/ALERTES.md)
+- [Connecting the alert channels](#connecting-the-alert-channels)
 - [Editions : plusieurs vues, une seule mécanique](docs/EDITIONS.md)
 - [Archive locale datée et vue tendances](docs/ARCHIVE.md)
 - [Coûts et exploitation](docs/COUTS-EXPLOITATION.md)
@@ -46,7 +46,8 @@
   named in the report rather than silently dropped.
 - **Alerts within three hours**, by e-mail, Slack, Discord or Telegram, on top of the daily
   report, and each channel is a checkbox. Each address field explains itself: hover for one
-  sentence, click for the step-by-step guide in [docs/ALERTES.md](docs/ALERTES.md).
+  sentence, click for the illustrated step-by-step guide
+  [below](#connecting-the-alert-channels).
 - **Nine interface languages**: French, English, Dutch, German, Spanish, Italian, Portuguese,
   Hindi, Chinese.
 - **Windows and Linux**, both built and tested in CI, and the Linux build verified by hand.
@@ -192,6 +193,100 @@ the active case.
    engine treats a report as covering.
 
 ![The first-run wizard](docs/wizard.png)
+
+## Connecting the alert channels
+
+Immediate alerts can also go to **Discord**, **Slack** or **Telegram**, in addition to
+e-mail. Each channel has its own checkbox in **Settings → Alerts** or at the end of the
+setup wizard. A blue **?** beside a channel field shows a one-sentence summary on hover;
+click it to open this section in your browser, with the corresponding illustration and
+steps.
+
+The images below are illustrative screenshots: provider menus move between versions, the
+steps do not. They show no token or webhook of yours.
+
+Where do these addresses go? Not into `config.json`. A webhook URL is a credential: anyone who
+holds it can post to your channel. It is therefore stored with your mail password — in
+`secret.dpapi` on Windows, in the desktop keyring on Linux — and it is sent to the service it
+addresses on every alert. See [docs/PROTECTION.md](docs/PROTECTION.md) and run `--doctor` for
+the active case on your machine.
+
+Webhook URLs must use `https://` by default. An `http://` address is accepted only after an
+explicit confirmation for a self-hosted endpoint: the application records `webhooks_http: true`
+in `config.json` (or reads `WEBHOOKS_HTTP=1` for existing command-line installations), and warns
+that both the URL and the alert content will travel unencrypted.
+
+How much the secret store protects them depends on the system. On Windows the system encrypts
+it, and a copy taken to another account or another computer is unreadable. On Linux the
+application keeps the secret in the desktop keyring (Secret Service) when the session has
+one, and leaves only a marker in the file. On a Linux machine with no keyring — a server, a
+container, a session without one — there is nothing to encrypt with: the file then holds
+base64, not ciphertext, and its only protection is that you alone can read it (mode 0600),
+and root. `--doctor` says which of the two you have; in the second case, treat the file as a
+password.
+
+### Discord
+
+![Discord: Server Settings, Integrations, Webhooks](docs/img/discord-webhook.png)
+
+1. Open the server where the alerts should arrive, then **Server Settings**.
+2. In the left column, choose **Integrations**, then **Webhooks**, then **New Webhook**.
+3. Give it a name (`SecDailyBrief alerts`), and pick the channel it posts to.
+4. Click **Copy URL**. The address looks like
+   `https://discord.com/api/webhooks/123456789/AbCdEf…`.
+
+Paste that whole address into the Discord field. It is not a channel link and not an invite: if
+what you copied starts with `https://discord.gg/`, it is the wrong thing.
+
+Permissions needed: **Manage Webhooks** on that channel. You do not need to be the server owner.
+
+### Slack
+
+![Slack: Incoming Webhooks, Add New Webhook to Workspace](docs/img/slack-webhook.png)
+
+1. Go to <https://api.slack.com/apps>, create an app (or pick an existing one).
+2. In the app, open **Incoming Webhooks** and turn the feature on.
+3. Click **Add New Webhook to Workspace**, then choose the channel.
+4. Slack shows a URL like `https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXX`.
+
+Paste that address into the Slack field. It is tied to the channel you picked: to post in two
+channels, create two webhooks and two entries, or use a channel that forwards.
+
+A Slack *incoming webhook* URL is enough. You do not need a bot token, and you do not need to
+publish the app.
+
+### Telegram
+
+![Telegram: BotFather, /newbot, the token](docs/img/telegram-bot.png)
+
+Telegram needs **two** values, which is why this field has two boxes.
+
+1. Open a chat with **@BotFather**, send `/newbot`, choose a name and a username ending in
+   `bot`. BotFather answers with a token like `123456789:AAH…`. That is the **first box**.
+2. The **second box** is the chat identifier. The simplest way to get it: add your bot to the
+   channel or group, post a message there, then open
+   `https://api.telegram.org/bot<your-token>/getUpdates` in a browser and read
+   `"chat":{"id":-1001234567890, …`. Private chats have a positive id, groups and channels a
+   negative one, starting with `-100` for supergroups.
+3. Send your bot a message once, or it cannot write to you: a bot can never start a conversation.
+
+If the token is wrong, Telegram answers `401 Unauthorized`. If the bot is not in the chat, it
+answers `403 Forbidden`: the two errors mean different things.
+
+### Testing a channel
+
+The **Test Slack**, **Test Discord** and **Test Telegram** buttons send only an explicit test
+message, using the values currently typed in the form. They do not save those values and do not
+consume the alert state. A successful test displays `Message de test accepté par le service.`;
+an invalid field or an unreachable service displays an error and sends no alert. The e-mail
+channel has its own **Test sending** button in the setup wizard.
+
+### If a webhook leaks
+
+Delete it at the source: **Discord** → Integrations → Webhooks → your entry → *Delete*;
+**Slack** → your app → Incoming Webhooks → *Remove*; **Telegram** → @BotFather → `/revoke`.
+The old address stops working immediately, and the application reports the channel as failing in
+the next report.
 
 ## Principles
 

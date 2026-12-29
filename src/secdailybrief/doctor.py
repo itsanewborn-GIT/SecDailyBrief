@@ -224,7 +224,7 @@ def verifier_secret(jetons: dict, systeme: str | None = None,
     Sous Linux, deux cas très différents se ressemblent vus du fichier : le trousseau du bureau
     garde le secret et le fichier ne porte qu'un marqueur, ou il n'y a pas de trousseau et le
     fichier contient du base64 lisible par son propriétaire. Annoncer « l'un ou l'autre » ne
-    répond à aucune des deux questions, alors que `docs/ALERTES.md` promet que le diagnostic dit
+    répond à aucune des deux questions, alors que le README promet que le diagnostic dit
     dans quel cas la machine se trouve.
 
     Le fichier porte du base64, marqueur compris (`secrets.enregistrer` encode tout) : comparer

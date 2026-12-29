@@ -11,7 +11,7 @@ TAILLE_MIN = (760, 540)
 URL_MOT_DE_PASSE = "https://myaccount.google.com/apppasswords"
 URL_SOUTIEN = "https://www.buymeacoffee.com/bsky.scl"
 # Page du depot qui explique, canal par canal, quoi coller dans ces champs.
-URL_ALERTES = ("https://github.com/itsanewborn-GIT/SecDailyBrief/blob/main/docs/ALERTES.md")
+URL_ALERTES = ("https://github.com/itsanewborn-GIT/SecDailyBrief/blob/main/README.md")
 #: Le « ? » de la cle VulnCheck : la seule cle dont la procedure n'est pas evidente.
 URL_CLE_VULNCHECK = "https://github.com/itsanewborn-GIT/SecDailyBrief#api-keys-all-optional"
 # Le depot du programme. Le moteur a le sien, et sa ligne porte deja son commit.
