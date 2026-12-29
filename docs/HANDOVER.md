@@ -22,9 +22,9 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   `b9312ab456811e2be4bc8baaf84da4e24fadc92b`, antérieur aux HEAD courants.
 - Version locale : **1.0.1**, non publiée. La numérotation repart de zéro et suit **1.0.0 → 1.0.1 → 1.0.2** ; seul le dernier chiffre monte, **uniquement à la demande explicite du propriétaire**. Le travail local ordinaire (commits, tests, CI, corrections) ne change pas la version et ne crée pas de release. `updates.plus_recente` compare les trois nombres sans restriction de lignée ; toute version strictement supérieure est proposée.
 - Code de référence au 29 décembre après la clôture et l’ouverture publique : application
-  publique `main` (dernier commit fonctionnel/CI **`65c40bf`**, le commit de clôture
+  publique `main` (dernier commit fonctionnel/CI **`3806f5e`**, le commit de clôture
   documentaire suit ; `git rev-parse HEAD` donne le sommet), moteur public `main`
-  **`29d3f3a`** (l’application épingle ce même commit dans `vendor/engine.json`), social
+  **`d171eef`** (l’application épingle ce même commit dans `vendor/engine.json`), social
   public `main` **`eb7dc8a`**.
 - Après le lancement manuel par le propriétaire le 26 décembre, les tâches sont **Ready** pour
   SecDailyBrief, SecDailyBrief-Alerte et SecDailyBrief-VulDB. SecDailyBrief-AuditInputs-Sync,
@@ -49,10 +49,11 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   PR n’y est publié.
 - **Ré-épinglage du moteur.** Le moteur public a été ouvert le premier ; l’application a été
   d’abord épinglée sur son commit racine `57c40ca` à l’ouverture, puis sur
-  `29d3f3ae7def4a17fc0317e6e577c20ef27dbfca` après la correction des alertes CodeQL, par
-  `tools/fetch_engine.py --sha 29d3f3ae7def4a17fc0317e6e577c20ef27dbfca`.
-  `vendor/veille.py` fait désormais 543 409 octets (SHA-256
-  `caf172e21aaff4ee8ea72bda09ee4da035f88221a5662e3c3832dd136077c348`) ; le lien `SOURCES.md`
+  `d171eef51f3ae939d1b66f1d8f6ffe4481f3c5db` après la correction des alertes CodeQL et
+  l’audit à quatre regards, par
+  `tools/fetch_engine.py --sha d171eef51f3ae939d1b66f1d8f6ffe4481f3c5db`.
+  `vendor/veille.py` fait désormais 543 515 octets (SHA-256
+  `20e268a748d747e990bc0b289b39d99b68ca777f82ad3283ce0442cf227d3d59`) ; le lien `SOURCES.md`
   du README suit. Aucun ancien commit n’est publié pour autant.
 - **Scan avant ouverture** : gitleaks 8.30.1 a scanné l’historique complet des trois dépôts
   historiques (358, 468 et 54 commits) sans trouver de secret. Le scan des fichiers suivis a
@@ -87,13 +88,13 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
 
 ## CI GitHub réellement exécutée
 
-- Application publique : `tests` **vert** sur `65c40bf` (run 52541512965) — jobs
+- Application publique : `tests` **vert** sur `3806f5e` (run 52545290414) — jobs
   `dependances`, `secrets` (gitleaks), `pytest` Windows et Linux. `CodeQL` **vert** sur le
-  même commit (run 52541512946). Le job `dependances` installe OSV-Scanner v2.8.1 par binaire
+  même commit (run 52545290448). Le job `dependances` installe OSV-Scanner v2.8.1 par binaire
   épinglé et SHA-256 vérifié.
-- Moteur public : `Vérifier` **vert** sur `29d3f3a` (run 52540743713) — 565 tests (561
+- Moteur public : `Vérifier` **vert** sur `d171eef` (run 52543995421) — 568 tests (564
   passed/4 skipped), Ruff, gitleaks et OSV. `CodeQL` **vert** sur le même commit (run
-  52540743719).
+  52543995433).
 - Social public : `tests` **vert** sur `eb7dc8a` (run 52526547945) — tests Linux et Windows,
   outils de sécurité Linux.
 - **Premier push et gitleaks.** Les premiers runs publics de l’application
@@ -106,10 +107,11 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
 - **CodeQL actif sur les dépôts publics, aucune alerte ouverte.** Les 3 alertes de la copie
   vendue du moteur et les 5 alertes du moteur ont été corrigées le 29 décembre : journalisation
   des replis `Content-Length` et cache CVEListV5, égalité de `CirclStats` incluant les CVE
-  d’exploitation confirmées, remplacement de deux lambdas de test par `object`. Trois tests
-  moteur ajoutés (565 tests, 561 passed/4 skipped) ; l’application est ré-épinglée sur
-  `29d3f3a`. Le social n’a pas de workflow CodeQL (l’API Code Scanning répond « no analysis
-  found »).
+  d’exploitation confirmées, remplacement de deux lambdas de test par `object`. L’audit local
+  à quatre regards a ensuite corrigé la non-transitivité de l’égalité mixte avec un `dict` ;
+  six tests moteur sont ajoutés au total (568 tests, 564 passed/4 skipped). L’application est
+  ré-épinglée sur `d171eef`. Le social n’a pas de workflow CodeQL (l’API Code Scanning répond
+  « no analysis found »).
 - Aucune protection de branche ni required check n’est appliquée sur les trois `main` publics
   (API « Branch not protected »). Ce réglage n’a pas été modifié ; il reste à décider par le
   propriétaire.
@@ -140,8 +142,8 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   les tests.
 - Ne pas publier de tag ni lancer de release sans accord explicite. La version, les numéros et
   la comparaison des mises à jour restent des décisions du propriétaire.
-- Tests application : **912** (Windows 886 réussis/26 ignorés ; 903/9 sous Linux) ; moteur **565**
-  (Windows 561/4) ; social **287**. Ruff vert. La wheel application 1.0.1 se construit avec
+- Tests application : **912** (Windows 886 réussis/26 ignorés ; 903/9 sous Linux) ; moteur **568**
+  (Windows 564/4) ; social **287**. Ruff vert. La wheel application 1.0.1 se construit avec
   les métadonnées PEP 639 (licence SPDX et fichiers LICENSE/NOTICE) et a passé le 29 décembre
   2026 un smoke test dans un environnement virtuel propre (`version 1.0.1`, `--help` code 0).
   Le contrat SQLite réel moteur épinglé → `tendances.charger` est couvert par `tests/test_contrat_sqlite.py`. Le chantier 3 a commencé par la mesure HTTP passive (`http_metrics.json`, par hôte, sans URL complète) ; limites et cache restent à décider sur ces mesures. Les boutons « Tester Slack/Discord/Telegram » ont été validés en conditions réelles par le propriétaire le 27 décembre 2026 (message de test explicite, sans consommation d'état). Les tests documentaires vérifient les renvois,
@@ -355,6 +357,14 @@ L'échelonnement et les modèles ont été ajustés pendant la clôture SOC-04 �
   présenté comme acquis.
 - **Sortie** : JSON strict conforme au schéma ; `evidence` est un extrait contigu exact du seul
   fichier nommé ; une preuve est obligatoire, « JSON conforme » ne signifie pas « JSON minimal ».
+- **Audit de rattrapage du 29 décembre 2026 (correction CodeQL).** Run
+  `2026-12-29-codeql-qualite-moteur`, `7bef07c..29d3f3a` : quatre rapports validés, trois
+  constats (Logique 1 `minor`, Qualité 1 `minor` + 1 `info`, Sécurité 0, Adversaire 0). Les
+  constats portaient sur la non-transitivité de l’égalité mixte de `CirclStats` avec un `dict`
+  et sur la couverture du contenu du mapping. Corrigé dans le commit moteur `d171eef` avec
+  trois tests supplémentaires ; aucune Passe 2 (aucun constat `critical`/`major`). Détail dans
+  `docs/AUDIT-LOCAL-JOURNAL.md` et dans le dossier du run. Leçon : la porte à quatre regards
+  s’applique aussi aux corrections de qualité et doit précéder le push.
 
 Le correctif SOC-02 est fusionné par la PR sociale #3 en **`f303dcb`** :
 `pages._environnement_git()` retire de l’environnement copié toute variable commençant par
@@ -398,9 +408,9 @@ La clôture a utilisé une Passe 1 allégée à quatre regards pour SOC-05 et SO
 systématique ; les constats mineurs ont été corrigés, ou acceptés autrement avec motif dans
 les décisions du lead. La suite sociale finale compte **287 tests**. Les suites application
 et moteur ont été rejouées le 29 décembre : **912** tests application (886 passed, 26 skipped) ;
-la correction CodeQL porte le moteur à **565** tests (561 passed, 4 skipped). La wheel 1.0.1
-se construit avec les métadonnées PEP 639 et a passé le smoke test dans un environnement
-virtuel propre.
+après la correction CodeQL et son audit à quatre regards, le moteur compte **568** tests
+(564 passed, 4 skipped). La wheel 1.0.1 se construit avec les métadonnées PEP 639 et a passé le
+smoke test dans un environnement virtuel propre.
 
 **Ouverture publique — décidée le 29 décembre 2026** : les trois dépôts sont ouverts publics
 après la clôture locale, le scan complet des secrets et des données privées (fichiers suivis

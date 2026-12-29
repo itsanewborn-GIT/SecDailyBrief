@@ -218,8 +218,9 @@ formes non conformes (étiquette, ellipse, fragment séparé, mélange de fichie
   `subagent` n'expose pas `maxSteps`/`maxTurns`. Le prompt caching n'a pas été mesuré et n'est
   pas présenté comme un gain acquis.
 - Les tests application et moteur ont été rejoués le 29 décembre : 912 tests application
-  (886 passed, 26 skipped) et 565 tests moteur (561 passed, 4 skipped) après correction des
-  alertes CodeQL de qualité. La suite sociale finale compte 287 tests.
+  (886 passed, 26 skipped) et 568 tests moteur (564 passed, 4 skipped) après correction des
+  alertes CodeQL de qualité et leur audit à quatre regards. La suite sociale finale compte
+  287 tests.
 - Suivi du même jour : ouverture publique des trois dépôts à historique propre, scan des
   données privées, reconstruction et republication des pages/exemple du social effectués.
   CodeQL est actif sur l'application et le moteur ; les 3 et 5 alertes de qualité sont
@@ -236,3 +237,25 @@ formes non conformes (étiquette, ellipse, fragment séparé, mélange de fichie
   des artefacts non suivis, à oublier les constats de durcissement dans `findings`, et à
   produire des clés JSON hors schéma. Toute nouvelle dérive doit être ajoutée à ce journal et,
   si elle est mécanisable, au validateur ou à un test.
+
+## 7. Audit de rattrapage — correction CodeQL de qualité (29 décembre 2026)
+
+- La correction initiale des cinq alertes CodeQL de qualité avait été poussée sans la passe à
+  quatre regards. Le propriétaire l'a relevé ; l'audit a été conduit après coup sur le diff
+  moteur `7bef07c..29d3f3a`, run `2026-12-29-codeql-qualite-moteur`.
+- Quatre rapports validés : Sécurité Nemotron 3.5 Super VL, Logique Hy4.1 Flash, Qualité
+  `openai/gpt-oss-20b`, Adversaire Muse Ember 1.1 ; lead DeepSeek. Une seule passe, aucun
+  second tour.
+- Constats : LOG-001 (`minor`, `functional_defect`) et QUA-1 (`minor`, `quality`) portaient sur
+  la non-transitivité de l'égalité mixte de `CirclStats` avec un `dict` ; QUA-2 (`info`,
+  `quality`) relevait l'absence de test du contenu du mapping. Sécurité et Adversaire n'ont
+  rendu aucun constat.
+- Décisions du lead : les trois constats sont acceptés et corrigés dans le commit moteur
+  `d171eef`, avec trois tests ajoutés (symétrie, contenu du mapping, même état). Aucune Passe 2
+  n'était requise (`minor`/`info` uniquement). Après correctif : 568 tests moteur (564 passed,
+  4 skipped), Ruff et `_check_veille.py` verts, CI `Vérifier` run 52543995421 et CodeQL run
+  52543995433, zéro alerte ouverte. Application ré-épinglée sur `d171eef` (commit `3806f5e`),
+  CI tests run 52545290414 et CodeQL run 52545290448, zéro alerte.
+- Leçon : la porte à quatre regards s'applique aussi aux corrections de qualité et de
+  CodeQL ; un test vert et une analyse statique propre ne remplacent pas la relecture
+  indépendante. La porte doit précéder le push.

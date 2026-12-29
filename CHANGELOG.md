@@ -38,7 +38,7 @@ Version non publiée au sens release : aucun tag ni release n'a été créé ; l
 
 ### Fixed
 
-- **Alertes CodeQL de qualité (29 décembre 2026).** L'adaptateur de mesure HTTP signale en debug un `Content-Length` illisible au lieu d'un `except` vide ; le cache CVEListV5 illisible est journalisé avant recalcul ; `CirclStats` compare aussi les CVE d'exploitation confirmées ; deux lambdas de test inutiles sont remplacées par `object`. Moteur `29d3f3a` : 3 tests ajoutés, 565 tests (561 passed/4 skipped), CodeQL sans alerte ouverte. L'application est ré-épinglée sur `29d3f3a` (`vendor/veille.py` 543 409 octets, SHA-256 `caf172e21aaff4ee8ea72bda09ee4da035f88221a5662e3c3832dd136077c348`), lien SOURCES mis à jour.
+- **Alertes CodeQL de qualité (29 décembre 2026).** L'adaptateur de mesure HTTP signale en debug un `Content-Length` illisible au lieu d'un `except` vide ; le cache CVEListV5 illisible est journalisé avant recalcul ; `CirclStats` compare aussi les CVE d'exploitation confirmées ; deux lambdas de test inutiles sont remplacées par `object`. L'audit local à quatre regards du 29 décembre a relevé que l'égalité mixte de `CirclStats` avec un `dict` n'était pas transitive ; corrigé dans le commit moteur `d171eef`, avec six tests ajoutés au total (568 tests : 564 passed/4 skipped ; CodeQL sans alerte ouverte). L'application est ré-épinglée sur `d171eef` (`vendor/veille.py` 543 515 octets, SHA-256 `20e268a748d747e990bc0b289b39d99b68ca777f82ad3283ce0442cf227d3d59`), lien SOURCES mis à jour.
 
 - **HTML : TTP sur la ligne du détail.** Le bloc `<small>TTP …</small>` n’est plus précédé d’un `<br>` dans les entrées de la liste normale ni dans les top priorities ; il suit le résumé avec une simple espace, ce qui supprime une ligne et trois caractères HTML par entrée concernée. Le texte brut reste inchangé. Moteur ré-épinglé `72f18e0` (528 556 octets, SHA-256 `ac1bd28fcdac896f26a42b1aaa2b449647fa6f91d1d4cc6e4e6e879a5f16309c`) ; moteur **555** tests (Windows 551 passed/4 skipped).
 
@@ -55,7 +55,7 @@ Version non publiée au sens release : aucun tag ni release n'a été créé ; l
 
 ### Tests
 
-- 912 app tests: 886 passed and 26 skipped on Windows; 903 passed and 9 skipped under Linux. Moteur **565** tests : Windows 561 passed/4 skipped ; social **287** tests passés (CI du 29 décembre 2026). Rejeu local du 29 décembre 2026 : application 886 passed/26 skipped, moteur 561 passed/4 skipped ; smoke test de la wheel 1.0.1 réussi dans un venv propre.
+- 912 app tests: 886 passed and 26 skipped on Windows; 903 passed and 9 skipped under Linux. Moteur **568** tests : Windows 564 passed/4 skipped ; social **287** tests passés (CI du 29 décembre 2026). Rejeu local du 29 décembre 2026 : application 886 passed/26 skipped, moteur 564 passed/4 skipped ; smoke test de la wheel 1.0.1 réussi dans un venv propre.
 
 ## 1.0.0, 25 December 2026
 

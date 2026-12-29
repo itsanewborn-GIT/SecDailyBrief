@@ -522,6 +522,12 @@ shape itself, not only the six questions above.
   commit until ancestry was checked (1.8.47). Make the check able to fail, check every line or
   file, check what the object is (not only its name), and validate workflows with a parser or
   actionlint.
+- **A quality cleanup is not exempt from the review gate.** On 29 December 2026, five CodeQL
+  quality fixes were pushed without the four-regards pass. The retrospective audit found a real
+  equality defect: the new `CirclStats.__eq__` was not transitive with a plain dict. The fix
+  added symmetry, mapping and state tests. Run the four-regards pass before pushing any code
+  change, including a cleanup presented as quality-only; green tests and a clean CodeQL run do
+  not replace it.
 - **A blocking step before the timeout is still a missing timeout.** A write to a child that
   did not read its stdin blocked before `wait(timeout=...)` started (A15-L1); the subprocess
   wrappers had no deadline (15 December M-5); two NVD callers read and wrote the same
