@@ -161,7 +161,10 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   --exceptions` 101 acceptés / 0 nouveau, `bump_version.py --check` cohérent ; CI tests,
   secrets, dépendances et CodeQL verts sur la PR #10. `gitleaks` n'a trouvé aucun secret
   sur les plages de commits ajoutées ; le scan des lignes ajoutées (e-mails, IPv4, chemins
-  utilisateur, jetons) n'a rien trouvé.
+  utilisateur, jetons) n'a rien trouvé. Sonde en direct en lecture seule sur le flux Google
+  le 29 décembre 2026 : 1 article collecté, `Unauthorized exfiltration from a testing
+  environment` marqué `incident_officiel`, score 5, retenu par `preselect` puis
+  `choose_alerts` ; aucun envoi déclenché.
 - **Limites retenues.** Détection par mots-clés : des formulations rares peuvent échapper
   et un faux positif résiduel reste possible ; EDGAR est un flux réglementaire, tout
   déposant 8-K est traité comme source officielle (périmètre demandé), pas un blog
