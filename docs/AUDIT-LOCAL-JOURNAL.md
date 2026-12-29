@@ -388,7 +388,9 @@ formes non conformes (étiquette, ellipse, fragment séparé, mélange de fichie
   skipped, Ruff vert, `relire_tests.py --exceptions` 101 acceptés / 0 nouveau,
   `bump_version.py --check` cohérent ; PR #10 tests/secrets/dépendances/CodeQL verts.
   `gitleaks` : aucune fuite sur les plages ajoutées ; scan des lignes ajoutées (e-mails,
-  IPv4, chemins utilisateur, jetons) : rien trouvé.
+  IPv4, chemins utilisateur, jetons) : rien trouvé. Sonde en direct du 29 décembre 2026 en
+  lecture seule sur le flux Google : l'article réel est collecté, marqué
+  `incident_officiel` (score 5), retenu par `preselect` et `choose_alerts` ; aucun envoi.
 - **Limites.** SEC EDGAR répond 403 depuis cet environnement (aucun contournement, fixture
   hors ligne seulement) ; Anthropic n'a pas de RSS officiel ; détection heuristique par
   mots-clés (formulations rares possibles, faux positif résiduel borné aux sources
