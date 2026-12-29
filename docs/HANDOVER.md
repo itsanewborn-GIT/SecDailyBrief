@@ -28,11 +28,11 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   `c7a71236620364a5aa230df8fc1043c43e322f86`, sur
   `b9312ab456811e2be4bc8baaf84da4e24fadc92b`.
 - Version locale : **1.0.1**, publiée. La numérotation repart de zéro et suit **1.0.0 → 1.0.1 → 1.0.2** ; seul le dernier chiffre monte, **uniquement à la demande explicite du propriétaire**. La prochaine version est donc **1.0.2** quand elle sera demandée. Le travail local ordinaire ne change pas la version et ne crée pas de release. `updates.plus_recente` compare les trois nombres sans restriction de lignée ; toute version strictement supérieure est proposée.
-- Code de référence : application publique `main` **`13a56a2`** (PR #2 BlueSky ; le tag
-  v1.0.1 reste sur `5533e47`), moteur public `main` **`327d5da`** (l’application épingle
-  ce même commit dans `vendor/engine.json`, `vendor/veille.py` 555 820 octets, SHA-256
-  `5115dee91a20d1298db1a702eaec15efb3b90dc6fa702207e9d68ce50a68b87d`), social public `main`
-  **`6d79e18`** (merge de la PR #2, hashtag).
+- Code de référence : application publique `main` **`7c5d34a`** (PR #7, Discord en texte ;
+  le tag v1.0.1 reste sur `5533e47`), moteur public `main` **`f03a004`** (l’application
+  épingle ce même commit dans `vendor/engine.json`, `vendor/veille.py` 556 071 octets,
+  SHA-256 `ed163c820d00f8fdfffa60a5d86c1d455dc073d8104bff2650e34e31b3eed1d0`), social public
+  `main` **`46facbc`** (PR #3, Discord retiré de la CSP et des logos).
 - État des tâches vérifié le 29 décembre 2026 : SecDailyBrief et SecDailyBrief-VulDB sont
   **Ready** ; SecDailyBrief-AuditInputs-Sync, SecDailyBrief-social-Alerte et
   SecDailyBrief-social-Jour sont **Disabled**. `SecDailyBrief-Alerte` est **absente** car
@@ -55,7 +55,8 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   a un type de cible `bluesky` : session AT Protocol sur `https://bsky.social`, clé TID
   déterministe, `getRecord` puis `putRecord`, 300 unités conservatrices / 3 000 octets,
   échec certain en file, incertain non rejoué, identifiant et mot de passe absents des
-  journaux et de la file. L'application est ré-épinglée sur `327d5da`.
+  journaux et de la file. L'application est ré-épinglée sur `327d5da`, puis sur `f03a004`
+  après le retrait du logo Discord.
 - **Test BlueSky.** Le propriétaire a validé le 29 décembre 2026 en conditions réelles le
   bouton **Tester Bluesky** (`Tester Bluesky` OK). Le mot de passe d'application a été créé
   via le chemin corrigé : **Paramètres → Confidentialité et sécurité → Mots de passe
@@ -97,9 +98,13 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   `main` `13a56a2` déposé dans
   `D:\SecDailyBrief\SecDailyBrief-1.0.1-non-publie-2026-12-29` ; son `--preview` a rendu
   mode `preview`, 204/204 sources, 0 erreur, 0 livraison, journal
-  `nothing sent, state untouched`. **Non vérifié** : l'aperçu interactif de la 1.0.1 avec le
-  vrai dossier de données (variable utilisateur non héritée par CUA) ; à refaire dans une
-  session utilisateur normale.
+  `nothing sent, state untouched`. Un second build local non publié, du `main` `7c5d34a`
+  (guide Bluesky corrigé, Discord en texte), est déposé dans
+  `D:\SecDailyBrief\SecDailyBrief-1.0.1-non-publie-2026-12-29-sans-logo-discord` ; son
+  `--preview` a rendu le même bilan 204/204, 0 erreur, 0 livraison, et son `preview.html`
+  contient trois images, aucun `discord.png` et le lien texte « Partager sur Discord ».
+  **Non vérifié** : l'aperçu interactif de la 1.0.1 avec le vrai dossier de données
+  (variable utilisateur non héritée par CUA) ; à refaire dans une session utilisateur normale.
 
 ## Release 1.0.1 — archive téléchargée, extraite et testée (29 décembre 2026)
 
