@@ -1250,7 +1250,7 @@ def test_la_copie_vendorisee_partage_les_alertes_vers_la_page_auto_hebergee():
     assert court["url"] == "https://is.gd/demo"
     assert "https://is.gd/demo" in court["textes"]["bluesky"]["texte"]
     message = veille.message_alerte([article])
-    assert message.splitlines()[0] == "🚨 New Cybersecurity alerts"
+    assert message.splitlines()[0] == "🚨 New #Cybersecurity alerts"
     assert "CVE-2026-140457: Missing, Authentication, Critical, Functionality, Hitachi" in message
     assert "Details: " in message and "Détails :" not in message
     assert Path(veille.ALERT_HISTORY_FILE).name == "alertes_publiees.json"

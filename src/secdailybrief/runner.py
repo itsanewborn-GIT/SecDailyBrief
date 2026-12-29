@@ -123,6 +123,10 @@ def canaux_alerte(config: dict, jetons: dict[str, str] | None = None) -> list[di
     if config.get("alerte_telegram") and jetons.get("telegram_token") and jetons.get("telegram_chat"):
         cibles.append({"type": "telegram", "token": jetons["telegram_token"],
                        "chat": jetons["telegram_chat"]})
+    if (config.get("alerte_bluesky") and jetons.get("bluesky_identifier")
+            and jetons.get("bluesky_app_password")):
+        cibles.append({"type": "bluesky", "identifier": jetons["bluesky_identifier"],
+                       "password": jetons["bluesky_app_password"]})
     return cibles
 
 

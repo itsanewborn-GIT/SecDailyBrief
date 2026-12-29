@@ -945,7 +945,7 @@ def test_chaque_canal_a_son_aide(application):
     application.reglages["email_user"] = "bot@example.com"
     application.page_planification()
 
-    assert set(application.aides_canaux) == {"slack", "discord", "telegram"}
+    assert set(application.aides_canaux) == {"slack", "discord", "telegram", "bluesky"}
     for ancre, aide in application.aides_canaux.items():
         assert application._url_aide(ancre).endswith(f"README.md#{ancre}")
         # Le « ? » est dans la troisieme colonne, a droite du champ.
@@ -959,7 +959,8 @@ def test_l_aide_survolee_existe_dans_les_neuf_langues():
 
     for code in i18n.TEXTES:
         textes = i18n.textes(code)
-        for cle in ("alertes.aide.discord", "alertes.aide.slack", "alertes.aide.telegram"):
+        for cle in ("alertes.aide.discord", "alertes.aide.slack", "alertes.aide.telegram",
+                    "alertes.aide.bluesky"):
             assert textes[cle].strip(), f"{code} : {cle} vide"
 
 def test_l_infobulle_indique_qu_on_peut_cliquer(application, monkeypatch):
@@ -971,7 +972,7 @@ def test_l_infobulle_indique_qu_on_peut_cliquer(application, monkeypatch):
 
     application.page_planification()
 
-    assert len(textes) == 4
+    assert len(textes) == 5
     for texte in textes:
         assert application._texte("alertes.aide.clic") in texte
         assert "\n" in texte

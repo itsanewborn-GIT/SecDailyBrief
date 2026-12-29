@@ -43,6 +43,35 @@ def test_un_canal_inactif_n_est_pas_valide():
     assert config.canaux_invalides({}, {}) is None
 
 
+def test_le_canal_bluesky_exige_un_identifiant_et_un_mot_de_passe():
+    from secdailybrief import config
+
+    assert config.canaux_invalides(
+        {"bluesky": True}, {"bluesky": "", "bluesky_app_password": ""}) == \
+        ("bluesky", "bluesky")
+    assert config.canaux_invalides(
+        {"bluesky": True},
+        {"bluesky": "@compte.example", "bluesky_app_password": ""}) == \
+        ("bluesky", "bluesky")
+    assert config.canaux_invalides(
+        {"bluesky": True},
+        {"bluesky": "pas un identifiant", "bluesky_app_password": "abcd-efgh"}) == \
+        ("bluesky", "bluesky")
+    assert config.canaux_invalides(
+        {"bluesky": True},
+        {"bluesky": "@compte.example",
+         "bluesky_app_password": "abcd efgh"}) == ("bluesky", "bluesky")
+    assert config.canaux_invalides(
+        {"bluesky": True},
+        {"bluesky": "@compte.example",
+         "bluesky_app_password": "abcd-efgh-ijkl-mnop"}) is None
+    assert config.canaux_invalides(
+        {"bluesky": True},
+        {"bluesky": "did:plc:test", "bluesky_app_password": "abcd-efgh"}) is None
+    assert config.canaux_invalides(
+        {"bluesky": False}, {"bluesky": "", "bluesky_app_password": ""}) is None
+
+
 def test_une_adresse_invalide_dans_un_canal_eteint_ne_bloque_pas():
     """Décocher un canal doit suffire à passer : le champ resté dans la case ne compte plus."""
     from secdailybrief import config

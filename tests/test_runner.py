@@ -417,6 +417,24 @@ def test_les_canaux_suivent_les_cases_et_les_secrets():
     assert cibles[1]["chat"] == "42"
 
 
+def test_le_canal_bluesky_transmet_identifiant_et_mot_de_passe_au_moteur():
+    config = dict(CONFIG)
+    config["alerte_bluesky"] = True
+    jetons = {"bluesky_identifier": "@compte.example",
+              "bluesky_app_password": "abcd-efgh-ijkl-mnop"}
+
+    cibles = runner.canaux_alerte(config, jetons)
+    secrets = runner.secrets_enfant(config, "", jetons)
+
+    assert cibles == [{"type": "bluesky",
+                       "identifier": "@compte.example",
+                       "password": "abcd-efgh-ijkl-mnop"}]
+    assert "bluesky_app_password" not in json.dumps(
+        runner.environnement(config, "", Path("."), jetons))
+    assert json.loads(secrets["WEBHOOKS"]) == cibles
+    assert runner.canaux_alerte({"alerte_bluesky": True}, {}) == []
+
+
 def test_une_case_cochee_sans_secret_ne_cree_pas_de_canal():
     """Cocher Slack sans webhook ne doit pas produire un canal vide."""
     config = {"alerte_slack": True, "alerte_discord": True, "alerte_telegram": True}

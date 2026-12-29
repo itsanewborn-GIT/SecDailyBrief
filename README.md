@@ -44,7 +44,7 @@
   the brief says so (`3 sources`) and raises its rank; a CVE carried by one feed alone is not
   presented as if three outlets had confirmed it. A source that stops answering is counted and
   named in the report rather than silently dropped.
-- **Alerts within three hours**, by e-mail, Slack, Discord or Telegram, on top of the daily
+- **Alerts within three hours**, by e-mail, Slack, Discord, Telegram or BlueSky, on top of the daily
   report, and each channel is a checkbox. Each address field explains itself: hover for one
   sentence, click for the illustrated step-by-step guide
   [below](#connecting-the-alert-channels).
@@ -91,7 +91,7 @@
 
 The engine itself lives in [`Sec_Daily_report-`](https://github.com/itsanewborn-GIT/Sec_Daily_report-)
 and is used here **without modifying it**: fetched at a pinned commit, checksummed, and
-configured from the outside. [`SOURCES.md`](https://github.com/itsanewborn-GIT/Sec_Daily_report-/blob/d171eef51f3ae939d1b66f1d8f6ffe4481f3c5db/SOURCES.md)
+configured from the outside. [`SOURCES.md`](https://github.com/itsanewborn-GIT/Sec_Daily_report-/blob/351a4e30d771e61744f57dfeb15ca7abdbca5164/SOURCES.md)
 lists every source, and every candidate examined and refused with its measurements.
 
 The program does not run continuously: it wakes up, works for three to six minutes, then
@@ -196,7 +196,7 @@ the active case.
 
 ## Connecting the alert channels
 
-Immediate alerts can also go to **Discord**, **Slack** or **Telegram**, in addition to
+Immediate alerts can also go to **Discord**, **Slack**, **Telegram** or **BlueSky**, in addition to
 e-mail. Each channel has its own checkbox in **Settings → Alerts** or at the end of the
 setup wizard. A blue **?** beside a channel field shows a one-sentence summary on hover;
 click it to open this section in your browser, with the corresponding illustration and
@@ -208,8 +208,9 @@ steps do not. They show no token or webhook of yours.
 Where do these addresses go? Not into `config.json`. A webhook URL is a credential: anyone who
 holds it can post to your channel. It is therefore stored with your mail password — in
 `secret.dpapi` on Windows, in the desktop keyring on Linux — and it is sent to the service it
-addresses on every alert. See [docs/PROTECTION.md](docs/PROTECTION.md) and run `--doctor` for
-the active case on your machine.
+addresses on every alert. The BlueSky app password is stored in the same secret store; the
+account identifier is stored there too, never in the readable configuration. See
+[docs/PROTECTION.md](docs/PROTECTION.md) and run `--doctor` for the active case on your machine.
 
 Webhook URLs must use `https://` by default. An `http://` address is accepted only after an
 explicit confirmation for a self-hosted endpoint: the application records `webhooks_http: true`
@@ -224,6 +225,23 @@ container, a session without one — there is nothing to encrypt with: the file 
 base64, not ciphertext, and its only protection is that you alone can read it (mode 0600),
 and root. `--doctor` says which of the two you have; in the second case, treat the file as a
 password.
+
+### BlueSky
+
+BlueSky needs **two** values: the account identifier and an **app password** dedicated to
+SecDailyBrief.
+
+1. Open Bluesky, then **Settings → App Passwords → Add App Password**. Name it
+   `SecDailyBrief` and copy the generated password: Bluesky shows it only once. Never use
+   your main account password.
+2. The identifier is the account handle, for example `name.bsky.social` (a leading `@` is
+   accepted) or a DID.
+3. Paste the identifier into the first box and the app password into the second, masked box.
+4. To revoke it later: **Settings → App Passwords**, delete that entry. Publishing stops on the
+   next alert.
+
+Alerts are posted through the AT Protocol (`https://bsky.social`) and stay within the
+300-grapheme limit. The short link and the same alert header as the other channels are used.
 
 ### Discord
 
@@ -275,17 +293,18 @@ answers `403 Forbidden`: the two errors mean different things.
 
 ### Testing a channel
 
-The **Tester Slack**, **Tester Discord** and **Tester Telegram** buttons (the labels are
-currently displayed in French) send only an explicit test message, using the values currently
-typed in the form. They do not save those values and do not consume the alert state. A
-successful test displays `Message de test accepté par le service.`; an invalid field or an
-unreachable service displays an error and sends no alert. The e-mail channel has its own
-**Test sending** button in the setup wizard.
+The **Tester Slack**, **Tester Discord**, **Tester Telegram** and **Tester Bluesky** buttons
+(the labels are currently displayed in French) send only an explicit test message, using the
+values currently typed in the form. They do not save those values and do not consume the
+alert state. A successful test displays `Message de test accepté par le service.`; an invalid
+field or an unreachable service displays an error and sends no alert. The e-mail channel has
+its own **Test sending** button in the setup wizard.
 
 ### If a webhook leaks
 
 Delete it at the source: **Discord** → Integrations → Webhooks → your entry → *Delete*;
-**Slack** → your app → Incoming Webhooks → *Remove*; **Telegram** → @BotFather → `/revoke`.
+**Slack** → your app → Incoming Webhooks → *Remove*; **Telegram** → @BotFather → `/revoke`;
+**BlueSky** → Settings → App Passwords → your entry → delete.
 The old address stops working immediately, and the application reports the channel as failing in
 the next report.
 

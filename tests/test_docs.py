@@ -241,5 +241,4 @@ def test_le_changelog_courant_porte_la_version_1_0_1_et_conserve_la_1_0_0():
     courant = (RACINE / "CHANGELOG.md").read_text(encoding="utf-8")
 
     assert re.findall(r"^## (.+)$", courant, re.MULTILINE) == [
-        "1.0.1, 25 December 2026", "1.0.0, 25 December 2026"]
-    assert "## Unreleased" not in courant
+        "Unreleased", "1.0.1, 25 December 2026", "1.0.0, 25 December 2026"]

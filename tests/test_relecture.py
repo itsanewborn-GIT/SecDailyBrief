@@ -33,6 +33,7 @@ ENTREES_EN_CLAIR = {
     ("assistant.py", "self.var_heure"),
     ("assistant.py", "self.var_fenetre"),
     ("assistant.py", "self.var_telegram_chat"),
+    ("assistant.py", "self.var_bluesky_identifier"),   # pseudonyme public, pas un secret
 }
 
 

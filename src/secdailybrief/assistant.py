@@ -595,11 +595,17 @@ class AssistantMixin:
         self.var_discord = tk.StringVar(value=self.jetons_saisis.get("discord_webhook", ""))
         self.var_telegram_token = tk.StringVar(value=self.jetons_saisis.get("telegram_token", ""))
         self.var_telegram_chat = tk.StringVar(value=self.jetons_saisis.get("telegram_chat", ""))
+        self.var_bluesky_identifier = tk.StringVar(
+            value=self.jetons_saisis.get("bluesky_identifier", ""))
+        self.var_bluesky_password = tk.StringVar(
+            value=self.jetons_saisis.get("bluesky_app_password", ""))
         self.var_slack_on = tk.BooleanVar(value=bool(self.brouillon.get("alerte_slack", False)))
         self.var_discord_on = tk.BooleanVar(
             value=bool(self.brouillon.get("alerte_discord", False)))
         self.var_telegram_on = tk.BooleanVar(
             value=bool(self.brouillon.get("alerte_telegram", False)))
+        self.var_bluesky_on = tk.BooleanVar(
+            value=bool(self.brouillon.get("alerte_bluesky", False)))
 
         ttk.Label(canaux, text=self._texte("alertes.canaux"),
                   font=self._titre(11)).grid(row=0, column=0, columnspan=2, sticky="w")
@@ -629,16 +635,28 @@ class AssistantMixin:
                          colonne=2)
         ttk.Entry(telegram, textvariable=self.var_telegram_chat, width=16).grid(
             row=0, column=1, sticky="w", padx=(6, 0))
+        ttk.Checkbutton(canaux, text=self._texte("alertes.bluesky"),
+                        variable=self.var_bluesky_on).grid(row=5, column=0, sticky="w")
+        bluesky = ttk.Frame(canaux)
+        bluesky.grid(row=5, column=1, sticky="we")
+        bluesky.columnconfigure(0, weight=1)
+        ttk.Entry(bluesky, textvariable=self.var_bluesky_identifier, width=34).grid(
+            row=0, column=0, sticky="we")
+        self._aide_canal(canaux, 5, "bluesky", self.var_bluesky_identifier,
+                         self.var_bluesky_on, self._texte("alertes.aide.bluesky"),
+                         colonne=2)
+        ttk.Entry(bluesky, textvariable=self.var_bluesky_password, width=18,
+                  show="•").grid(row=0, column=1, sticky="w", padx=(6, 0))
         ttk.Label(canaux, text=self._texte("alertes.aide"), foreground="#555").grid(
-            row=5, column=0, columnspan=2, sticky="w", pady=(6, 0))
+            row=6, column=0, columnspan=2, sticky="w", pady=(6, 0))
         tests = ttk.Frame(canaux)
-        tests.grid(row=6, column=0, columnspan=2, sticky="w", pady=(6, 0))
+        tests.grid(row=7, column=0, columnspan=2, sticky="w", pady=(6, 0))
         for canal, libelle in (("slack", "Slack"), ("discord", "Discord"),
-                                ("telegram", "Telegram")):
+                                ("telegram", "Telegram"), ("bluesky", "Bluesky")):
             ttk.Button(tests, text=f"Tester {libelle}",
                        command=lambda nom=canal: self._tester_canal(nom)).pack(side="left", padx=(0, 6))
         ttk.Label(canaux, text="Envoie uniquement un message de TEST, sans consommer d'état.",
-                  foreground="#555").grid(row=7, column=0, columnspan=2, sticky="w", pady=(2, 0))
+                  foreground="#555").grid(row=8, column=0, columnspan=2, sticky="w", pady=(2, 0))
 
         # Les clés d'API du moteur. Elles étaient transmises au moteur depuis toujours, mais
         # aucune page ne permettait de les saisir : seul un config.json édité à la main les
@@ -720,6 +738,8 @@ class AssistantMixin:
             "discord_webhook": self.var_discord.get().strip(),
             "telegram_token": self.var_telegram_token.get().strip(),
             "telegram_chat": self.var_telegram_chat.get().strip(),
+            "bluesky_identifier": self.var_bluesky_identifier.get().strip(),
+            "bluesky_app_password": self.var_bluesky_password.get().strip(),
         })
         reglages = dict(self.brouillon)
         reglages["webhooks_http"] = bool(self.var_webhooks_http.get()) if hasattr(
@@ -785,6 +805,7 @@ class AssistantMixin:
         self.brouillon["alerte_slack"] = bool(self.var_slack_on.get())
         self.brouillon["alerte_discord"] = bool(self.var_discord_on.get())
         self.brouillon["alerte_telegram"] = bool(self.var_telegram_on.get())
+        self.brouillon["alerte_bluesky"] = bool(self.var_bluesky_on.get())
         self.brouillon["format_rapport"] = [
             cle for cle in configuration.FORMATS_RAPPORT if self.vars_format[cle].get()
         ]
@@ -795,6 +816,8 @@ class AssistantMixin:
         self.jetons_saisis["discord_webhook"] = self.var_discord.get().strip()
         self.jetons_saisis["telegram_token"] = self.var_telegram_token.get().strip()
         self.jetons_saisis["telegram_chat"] = self.var_telegram_chat.get().strip()
+        self.jetons_saisis["bluesky_identifier"] = self.var_bluesky_identifier.get().strip()
+        self.jetons_saisis["bluesky_app_password"] = self.var_bluesky_password.get().strip()
         self.jetons_saisis["nvd_api_key"] = self.var_nvd.get().strip()
         self.jetons_saisis["ransomware_api_key"] = self.var_ransomware.get().strip()
         self.jetons_saisis["github_token"] = self.var_github.get().strip()
@@ -806,17 +829,21 @@ class AssistantMixin:
         """Le message a afficher si un canal ne peut pas fonctionner, sinon None."""
         souci = configuration.canaux_invalides(
             {"slack": self.var_slack_on.get(), "discord": self.var_discord_on.get(),
-             "telegram": self.var_telegram_on.get()},
+             "telegram": self.var_telegram_on.get(),
+             "bluesky": self.var_bluesky_on.get()},
             {"slack": self.var_slack.get(), "discord": self.var_discord.get(),
              "telegram": self.var_telegram_token.get(),
-             "telegram_chat": self.var_telegram_chat.get()},
+             "telegram_chat": self.var_telegram_chat.get(),
+             "bluesky": self.var_bluesky_identifier.get(),
+             "bluesky_app_password": self.var_bluesky_password.get()},
             self.brouillon if reglages is None else reglages,
         )
         if souci is None:
             return None
         # La fonction dit quel canal a échoué : le message le nomme sans le déduire des cases.
         canal, raison = souci
-        libelle = {"slack": "Slack", "discord": "Discord", "telegram": "Telegram"}[canal]
+        libelle = {"slack": "Slack", "discord": "Discord", "telegram": "Telegram",
+                   "bluesky": "Bluesky"}[canal]
         return f"{libelle} : {self._texte(f'canaux.{raison}')}"
 
     def _cles_invalides(self) -> str | None:
@@ -910,6 +937,8 @@ class AssistantMixin:
             "discord_webhook": self.var_discord.get().strip(),
             "telegram_token": self.var_telegram_token.get().strip(),
             "telegram_chat": self.var_telegram_chat.get().strip(),
+            "bluesky_identifier": self.var_bluesky_identifier.get().strip(),
+            "bluesky_app_password": self.var_bluesky_password.get().strip(),
             "nvd_api_key": self.var_nvd.get().strip(),
             "ransomware_api_key": self.var_ransomware.get().strip(),
             "github_token": self.var_github.get().strip(),
