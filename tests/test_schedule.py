@@ -641,11 +641,36 @@ def test_remplacer_commande_linux_signale_une_restauration_impossible(
     monkeypatch.setattr(Path, "write_text", write_text)
     monkeypatch.setattr(
         planificateur_linux, "_systemctl",
-        lambda *a: subprocess.CompletedProcess(a, 1, "", "refus"))
+        lambda *a: subprocess.CompletedProcess(a, 1, "", "rechargement refuse"))
 
-    with pytest.raises(OSError, match="restauration"):
+    with pytest.raises(OSError) as erreur:
         planificateur_linux.remplacer_commande(
             "T", PurePosixPath("/opt/nouveau/SecDailyBrief"), "--run --planifie")
 
+    assert "rechargement refuse" in str(erreur.value)
+    assert "refus" in str(erreur.value)
     assert len(appels) == 2
     assert appels[1][1] == original
+
+
+def test_remplacer_commande_linux_restaure_si_reload_leve(tmp_path, monkeypatch):
+    monkeypatch.setattr(planificateur_linux, "_dossier_unites", lambda: tmp_path)
+    service = tmp_path / "T.service"
+    original = '[Service]\nExecStart="/usr/bin/ancien" --run --planifie\n'
+    service.write_text(original, encoding="utf-8")
+    appels = []
+
+    def systemctl(*arguments):
+        appels.append(arguments)
+        if len(appels) == 1:
+            raise subprocess.TimeoutExpired(arguments, 15)
+        return subprocess.CompletedProcess(arguments, 0, "", "")
+
+    monkeypatch.setattr(planificateur_linux, "_systemctl", systemctl)
+
+    with pytest.raises(OSError):
+        planificateur_linux.remplacer_commande(
+            "T", PurePosixPath("/opt/nouveau/SecDailyBrief"), "--run --planifie")
+
+    assert service.read_text(encoding="utf-8") == original
+    assert appels == [("daemon-reload",), ("daemon-reload",)]

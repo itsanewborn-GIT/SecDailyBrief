@@ -1912,7 +1912,7 @@ def test_une_tache_dont_l_executable_manque_est_migree_sans_confirmation(
                            " ".join(commande[1:] + ["--planifie"]))]
 
 
-@pytest.mark.parametrize("nom", ["python-analyse.exe", "pythonw.exe"])
+@pytest.mark.parametrize("nom", ["python-analyse.exe", "python².exe", "pythonw.exe"])
 def test_un_python_tiers_valide_exige_une_confirmation(
         application, monkeypatch, tmp_path, nom):
     executable = tmp_path / nom

@@ -1167,7 +1167,8 @@ class AssistantMixin:
             return False
         suffixe = nom[len("python"):]
         suffixe = suffixe[:-4]
-        return suffixe == "" or all(morceau.isdigit() for morceau in suffixe.split("."))
+        return suffixe == "" or all(
+            morceau.isascii() and morceau.isdigit() for morceau in suffixe.split("."))
 
     def _tache_legacy(self, installee: tuple[str, str]) -> bool:
         """Une tache de l'ancien format console ou `--moteur`, qui ne doit pas etre une source."""

@@ -132,28 +132,37 @@ def remplacer_commande(nom: str, executable: Path, arguments: str) -> None:
         f'ExecStart="{_echapper_systemd(str(executable))}" '
         f"{_echapper_systemd(arguments)}")
     service.write_text("\n".join(lignes) + "\n", encoding="utf-8")
-    resultat = _systemctl("daemon-reload")
-    if resultat.returncode != 0:
+    try:
+        resultat = _systemctl("daemon-reload")
+    except (OSError, subprocess.SubprocessError) as exc:
+        erreur_rechargement = str(exc)
+    else:
+        erreur_rechargement = (
+            None if resultat.returncode == 0
+            else (resultat.stderr or resultat.stdout or "code non nul"))
+    if erreur_rechargement is not None:
         try:
             service.write_text(contenu_original, encoding="utf-8")
         except OSError as erreur:
             raise OSError(
                 "rechargement de systemd impossible ; restauration de l'unite impossible : "
-                f"{resultat.stderr or resultat.stdout}") from erreur
+                f"{erreur_rechargement} ; ecriture : {erreur}") from erreur
         try:
             retour = _systemctl("daemon-reload")
         except (OSError, subprocess.SubprocessError) as erreur:
             raise OSError(
                 "rechargement de systemd impossible ; l'unite a ete restauree mais "
-                "systemd n'a pas pu recharger la version restauree") from erreur
+                "systemd n'a pas pu recharger la version restauree : "
+                f"{erreur_rechargement} ; {erreur}") from erreur
         if retour.returncode != 0:
             raise OSError(
                 "rechargement de systemd impossible ; l'unite a ete restauree mais "
                 "systemd a refuse de la recharger : "
-                f"{retour.stderr or retour.stdout}")
+                f"{erreur_rechargement} ; "
+                f"{retour.stderr or retour.stdout or 'code non nul'}")
         raise OSError(
             "rechargement de systemd impossible ; l'unite a ete restauree : "
-            f"{resultat.stderr or resultat.stdout}")
+            f"{erreur_rechargement}")
 
 
 def existe(nom: str) -> bool:
