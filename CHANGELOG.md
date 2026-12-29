@@ -2,8 +2,7 @@
 
 ## 1.0.2, 29 December 2026
 
-Version publiée le 29 décembre 2026 sous le tag `v1.0.2` et la release GitHub du même jour,
-après accord explicite du propriétaire. Elle succède à la version 1.0.1.
+Version 1.0.2 du 29 décembre 2026. Elle succède à la version 1.0.1.
 
 ### Added
 

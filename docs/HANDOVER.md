@@ -409,12 +409,12 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   les tests.
 - Ne pas publier de tag ni lancer de release sans accord explicite. La version, les numéros et
   la comparaison des mises à jour restent des décisions du propriétaire.
-- Tests application courants : **915** en local Windows (915 réussis/26 ignorés) ; CI
-  de la PR #15 : Windows 916/25, Linux 932/9. La release 1.0.1 publiée a été construite avec **912** tests
-  (886/26, Linux 903/9). Moteur **583** (Windows local 579/4, CI 581/2) ; social **341**.
-  Ruff vert. La wheel application 1.0.1 se construit avec
+- Tests application courants : **941** en local Windows (915 réussis/26 ignorés) ; CI
+  de la PR #17 : Windows 916/25, Linux 932/9. La release 1.0.1 publiée a été construite avec **912** tests
+  (886/26, Linux 903/9). Moteur **591 passed, 4 skipped** ; social **341**.
+  Ruff vert. La wheel application 1.0.2 se construit avec
   les métadonnées PEP 639 (licence SPDX et fichiers LICENSE/NOTICE) et a passé le 29 décembre
-  2026 un smoke test dans un environnement virtuel propre (`version 1.0.1`, `--help` code 0).
+  2026 un smoke test dans un environnement virtuel propre (`version 1.0.2`, `--help` code 0).
   Le contrat SQLite réel moteur épinglé → `tendances.charger` est couvert par `tests/test_contrat_sqlite.py`. Le chantier 3 a commencé par la mesure HTTP passive (`http_metrics.json`, par hôte, sans URL complète) ; limites et cache restent à décider sur ces mesures. Les boutons « Tester Slack/Discord/Telegram » ont été validés en conditions réelles par le propriétaire le 27 décembre 2026 (message de test explicite, sans consommation d'état) ; Discord et Telegram ont été retestés avec succès par le propriétaire le 29 décembre 2026. Le bouton « Tester Bluesky » a été validé en conditions réelles par le propriétaire le 29 décembre 2026. Les tests documentaires vérifient les renvois,
   les compteurs et les dépendances hachées.
 - **Vérifier la release téléchargée, pas seulement le workflow.** Télécharger le zip dans le
