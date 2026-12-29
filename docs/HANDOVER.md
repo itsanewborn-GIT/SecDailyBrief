@@ -28,23 +28,69 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   `c7a71236620364a5aa230df8fc1043c43e322f86`, sur
   `b9312ab456811e2be4bc8baaf84da4e24fadc92b`.
 - Version locale : **1.0.1**, publiée. La numérotation repart de zéro et suit **1.0.0 → 1.0.1 → 1.0.2** ; seul le dernier chiffre monte, **uniquement à la demande explicite du propriétaire**. La prochaine version est donc **1.0.2** quand elle sera demandée. Le travail local ordinaire ne change pas la version et ne crée pas de release. `updates.plus_recente` compare les trois nombres sans restriction de lignée ; toute version strictement supérieure est proposée.
-- Code de référence : application publique `main` **`9b46366`** (aide README ; le tag
-  v1.0.1 reste sur `5533e47`), moteur public `main` **`d171eef`** (l’application épingle
-  ce même commit dans `vendor/engine.json`), social public `main` **`4a3a0cf`** (merge de
-  la PR #1 ; code de publication `f65c151`).
-- Après le lancement manuel par le propriétaire le 26 décembre, les tâches sont **Ready** pour
-  SecDailyBrief, SecDailyBrief-Alerte et SecDailyBrief-VulDB. SecDailyBrief-AuditInputs-Sync,
-  SecDailyBrief-social-Alerte et SecDailyBrief-social-Jour sont **Disabled**. Ne pas changer
-  ces états sans accord explicite. Le lancement manuel a aussi produit un vrai run.
+- Code de référence : application publique `main` **`13a56a2`** (PR #2 BlueSky ; le tag
+  v1.0.1 reste sur `5533e47`), moteur public `main` **`327d5da`** (l’application épingle
+  ce même commit dans `vendor/engine.json`, `vendor/veille.py` 555 820 octets, SHA-256
+  `5115dee91a20d1298db1a702eaec15efb3b90dc6fa702207e9d68ce50a68b87d`), social public `main`
+  **`6d79e18`** (merge de la PR #2, hashtag).
+- État des tâches vérifié le 29 décembre 2026 : SecDailyBrief et SecDailyBrief-VulDB sont
+  **Ready** ; SecDailyBrief-AuditInputs-Sync, SecDailyBrief-social-Alerte et
+  SecDailyBrief-social-Jour sont **Disabled**. `SecDailyBrief-Alerte` est **absente** car
+  `alertes_immediates` vaut `false` dans `D:\SecDailyBrief-data\config.json` ; les autres
+  canaux d'alerte y sont aussi désactivés. Ne pas changer ces états sans accord explicite.
 - Les données utilisateur restent dans `D:\SecDailyBrief-data`, hors Git. Ne pas les modifier
   depuis les tests ni les inclure dans un paquet.
+
+## BlueSky, hashtag et règle de dépôt (29 décembre 2026)
+
+- **Hashtag.** Moteur PR #1 (`0dad1a8`, merge `67f6952`) et Social PR #2 (`48b9d45`, merge
+  `6d79e18`) : en-tête `🚨 New #Cybersecurity alerts`, sans ligne finale. Les textes
+  « Partager sur » X/Bluesky/Telegram du mail sont recomposés sur le même gabarit ; Discord
+  garde son logo sans préremplissage ; Orca garde `AI security alert`. CI moteur 566 tests
+  (564/2 en CI Linux), Social 341 tests Linux et Windows, Ruff vert. Ce correctif de texte
+  n'a pas déclenché de nouvelle surface et n'a pas fait l'objet d'un run à quatre regards.
+- **BlueSky — application et moteur.** L'application a un canal `alerte_bluesky` (identifiant
+  et mot de passe d'application dans le magasin secret, case, test, neuf langues). Le moteur
+  a un type de cible `bluesky` : session AT Protocol sur `https://bsky.social`, clé TID
+  déterministe, `getRecord` puis `putRecord`, 300 unités conservatrices / 3 000 octets,
+  échec certain en file, incertain non rejoué, identifiant et mot de passe absents des
+  journaux et de la file. L'application est ré-épinglée sur `327d5da`.
+- **Audits.** Runs `2026-12-29-engine-bluesky-alertes` (`67f6952..9d13248`, 3 constats :
+  Logique 1, Qualité 1, Adversaire 1) et `2026-12-29-app-bluesky-alertes`
+  (`21a3abc..6801bc5`, 5 constats : Qualité 2, Adversaire 3). Sécurité 0, Logique applicative
+  0, aucun `critical`/`major`/`vulnerability_candidate`, pas de Passe 2. Corrections moteur
+  `2ef6991` (PR #3, merge `327d5da`) et applicatives `b4cfdc4` ; décisions dans les deux
+  `decision-lead.md`. **Écart de porte** : la PR moteur #2 avait été fusionnée avant l'audit ;
+  à ne pas répéter. Après corrections : moteur **583 tests** (local 579/4, CI 581/2), app
+  **917 tests** (local 891/26, CI Windows 892/25, Linux 908/9), Social 341. Ruff vert.
+- **Décisions BlueSky en attente.** L'identifiant fourni est
+  `@curiosuscurans.bsky.social` ; aucun mot de passe n'a été lu, demandé ni enregistré.
+  Il faut encore saisir le mot de passe d'application dans l'application, choisir UN SEUL
+  émetteur actif pour éviter les doublons (Social ou application), et décider du rattrapage
+  Social des 159 clés en attente (dont 76 CVE) avant toute réactivation. Les tâches Social
+  restent Disabled et aucun envoi n'a été fait par nos soins.
+- **Règle de dépôt (demande du 29 décembre 2026).** Toute version publiée ou pré-release est
+  déposée décompressée dans `D:\SecDailyBrief\<dossier-au-nom-distinct>`, puis on ouvre le
+  programme, on lance un aperçu (dernière page) et on lit le journal. Toute version non
+  publiée ou en attente y est aussi déposée avec un nom distinct. Inscrit dans `AGENTS.md`,
+  `docs/RELEASE.md` et ici.
+- **Dépôts effectués.** 1.0.1 déplacé dans `D:\SecDailyBrief\SecDailyBrief-1.0.1-win64`
+  (ouverture graphique réussie ; le clic « Voir un aperçu » n'a rien affiché car le processus
+  CUA n'hérite pas de `SECDailyBrief_DATA` et lit `%APPDATA%`). Build local non publié du
+  `main` `13a56a2` déposé dans
+  `D:\SecDailyBrief\SecDailyBrief-1.0.1-non-publie-2026-12-29` ; son `--preview` a rendu
+  mode `preview`, 204/204 sources, 0 erreur, 0 livraison, journal
+  `nothing sent, state untouched`. **Non vérifié** : l'aperçu interactif de la 1.0.1 avec le
+  vrai dossier de données (variable utilisateur non héritée par CUA) ; à refaire dans une
+  session utilisateur normale.
 
 ## Release 1.0.1 — archive téléchargée, extraite et testée (29 décembre 2026)
 
 - **Procédure demandée par le propriétaire** : après publication, télécharger l'archive dans
   le dossier dédié de vérification, extraire le zip, supprimer le zip et ne conserver que le
   dossier de l'application fonctionnelle. Le dossier retenu pour 1.0.1 est
-  `D:\SecDailyBrief-1.0.1-win64`. Les archives téléchargées dans
+  `D:\SecDailyBrief\SecDailyBrief-1.0.1-win64` (déplacé le 29 décembre dans le dossier
+  racine des versions). Les archives téléchargées dans
   `.tmp\finalisation-2026-12-29\release-1.0.1-assets` ont été supprimées après les contrôles.
 - **Identité de l'archive** : `SecDailyBrief-1.0.1-win64.zip` (SHA-256
   `4d28b9af213ca59349a4a671f2f61e51a2931f89a7e92081c9507d8a22f3e445`) comparé au dossier
@@ -426,6 +472,15 @@ L'échelonnement et les modèles ont été ajustés pendant la clôture SOC-04 �
   ancres de `docs/ALERTES.md` restent accessibles par redirection. La branche a été
   fusionnée par avance rapide directe après CI de branche verte, sans PR : écart au rituel,
   à ne pas répéter. La CI et CodeQL de `main` ont ensuite été vérifiées vertes.
+- **Audit BlueSky moteur.** Run `2026-12-29-engine-bluesky-alertes`,
+  `67f6952..9d13248` : 3 constats mineurs (Logique 1 durcissement, Qualité 1, Adversaire 1),
+  Sécurité 0. Corrections `2ef6991`, PR #3 fusionnée `327d5da`. La PR #2 avait été fusionnée
+  avant la porte : écart consigné, aucune faille critique. Le compteur Bluesky reste
+  conservateur (pas UAX #29 complet), désormais documenté.
+- **Audit BlueSky application.** Run `2026-12-29-app-bluesky-alertes`,
+  `21a3abc..6801bc5` : 5 constats mineurs/info (Qualité 2, Adversaire 3), Sécurité 0,
+  Logique 0. Corrections `b4cfdc4` et ré-épinglage `327d5da` ; décisions dans le run.
+  Aucun `critical`/`major`, pas de Passe 2.
 
 Le correctif SOC-02 est fusionné par la PR sociale #3 en **`f303dcb`** :
 `pages._environnement_git()` retire de l’environnement copié toute variable commençant par
@@ -470,10 +525,12 @@ systématique ; les constats mineurs ont été corrigés, ou acceptés autrement
 les décisions du lead. La suite sociale comptait **287 tests** lors de cette clôture, puis
 **341** après le lot Discord/Telegram. Les suites application et moteur ont été rejouées le
 29 décembre : **912** tests application (886 passed, 26 skipped) au moment de la release,
-**913** après l'aide README (Windows local 887/26, CI Windows 888/25 et Linux 904/9) ;
-après la correction CodeQL et son audit à quatre regards, le moteur compte **568** tests
-(564 passed, 4 skipped). La wheel 1.0.1 se construit avec les métadonnées PEP 639 et a passé le
-smoke test dans un environnement virtuel propre.
+**913** après l'aide README (Windows local 887/26, CI Windows 888/25 et Linux 904/9), puis
+**917** après le lot BlueSky (local 891/26, CI Windows 892/25, Linux 908/9) ; le moteur est
+passé de **568** tests (564 passed, 4 skipped) à **583** (local 579/4, CI 581/2). Social :
+**341** tests, CI Linux/Windows verte (le test navigateur CSP exige Chromium localement).
+La wheel 1.0.1 se construit avec les métadonnées PEP 639 et a passé le smoke test dans un
+environnement virtuel propre.
 
 **Ouverture publique — décidée le 29 décembre 2026** : les trois dépôts sont ouverts publics
 après la clôture locale, le scan complet des secrets et des données privées (fichiers suivis

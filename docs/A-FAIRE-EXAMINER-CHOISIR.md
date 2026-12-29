@@ -114,9 +114,10 @@ trois Disabled ; ne pas changer leur état sans accord explicite.
 
 ## D. Non testé ou non prouvé à ce jour
 
-- [x] Suites locales du 29 décembre 2026 après les derniers changements : application 913
-  (Windows local 887 passed, 26 skipped ; CI Windows 888/25, Linux 904/9), moteur 568
-  (564 passed, 4 skipped), social 341 passed ; Ruff vert. Wheel 1.0.1 construite, PEP 639
+- [x] Suites locales du 29 décembre 2026 après les derniers changements (BlueSky compris) :
+  application 917 (local Windows 891 passed, 26 skipped ; CI Windows 892/25, Linux 908/9),
+  moteur 583 (local 579 passed, 4 skipped ; CI 581/2), social 341 en CI Linux/Windows
+  (le test Chromium CSP n'a pas pu tourner sur ce poste sans navigateur) ; Ruff vert. Wheel 1.0.1 construite, PEP 639
   vérifié, installation propre et `--help` code 0.
 - [x] Workflow de release, build figé, attestations et empreintes : rejoués pour **1.0.1**
   (run 52551395319 vert après relance), six attestations vérifiées. Le zip Windows extrait a
@@ -130,3 +131,9 @@ trois Disabled ; ne pas changer leur état sans accord explicite.
 - [ ] Reproductibilité Linux non mesurée ; signatures/Authenticode/OCI et cache HTTP différés.
 - [ ] Le paquet d’audit complet éventuel doit être reconstruit après stabilisation ; ne pas
   utiliser un ancien comme preuve du HEAD courant.
+- [ ] Aperçu interactif de la 1.0.1 déposée sous `D:\SecDailyBrief\SecDailyBrief-1.0.1-win64`
+  avec le vrai dossier de données : l'ouverture graphique a réussi et le bouton d'aperçu a
+  été cliqué, mais le processus lancé par Computer Use n'hérite pas de `SECDailyBrief_DATA`
+  et lit `%APPDATA%` ; à refaire dans une session utilisateur normale. Le build non publié
+  du `main` courant a passé `--preview` (204/204, 0 livraison) et est déposé dans
+  `D:\SecDailyBrief\SecDailyBrief-1.0.1-non-publie-2026-12-29`.
