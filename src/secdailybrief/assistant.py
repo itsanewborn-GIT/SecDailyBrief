@@ -1111,15 +1111,17 @@ class AssistantMixin:
             except Exception as exc:            # noqa: BLE001 - continue avec les autres profils
                 echec(nom, exc)
 
-    def _migrer_taches(self) -> None:
-        """Remet une tâche installée sur la commande courante, sans en créer une absente.
+    def _migrer_taches(self) -> list[dict]:
+        """Migre les taches existantes vers la commande courante, sans en creer ni en retirer.
 
-        `_programmer` ne s'exécute qu'à l'enregistrement des réglages : une tâche créée avant
-        1.7.15 lance encore `python.exe` (console visible), et certaines versions anciennes
-        appelaient `--moteur`, donc ni pré-vol ni journal. On compare la commande enregistrée à
-        `runner.commande_tache` et on ne réinstalle que si elle diffère ; une tâche supprimée par
-        l'utilisateur reste supprimée. Appelée hors du fil Tk : le journal suffit, sans message.
+        Une tache legacy (`python.exe` console ou `--moteur`) ou dont l'executable a disparu
+        est mise a jour sans question. Une tache qui pointe vers un autre executable valide
+        est renvoyee a `_traiter_migration_taches` pour confirmation explicite. Les taches
+        absentes ne sont jamais recreees et les taches orphelines ne sont plus nettoyees au
+        demarrage : ce nettoyage reste le role de l'enregistrement des reglages.
         """
+        a_confirmer: list[dict] = []
+        journal = logging_setup.journaliser(paths.chemin_journal())
         try:
             for nom, mode in ((schedule.NOM_TACHE, "run"),
                               (schedule.NOM_TACHE_ALERTE, "alerte"),
@@ -1127,29 +1129,101 @@ class AssistantMixin:
                 installee = schedule.commande_installee(nom)
                 if installee is None:
                     continue
-                if schedule.meme_commande(installee, runner.commande_tache(mode)):
+                commande = runner.commande_tache(mode)
+                if schedule.meme_commande(installee, commande):
                     continue
-                self._programmer(self.reglages, signaler=False)
-                return
+                self._migrer_ou_proposer(
+                    nom, installee, Path(commande[0]),
+                    " ".join(commande[1:] + ["--planifie"]), a_confirmer, journal)
             profils = editions.charger(self.dossier)
             desirees = {editions.nom_tache(nom): nom for nom, profil in profils.items()
                         if profil.get("planification")}
             for nom_tache in schedule.lister(editions.PREFIXE_TACHE):
                 if nom_tache not in desirees:
-                    self._programmer(self.reglages, signaler=False)   # orpheline à retirer
-                    return
+                    continue
                 installee = schedule.commande_installee(nom_tache)
                 if installee is None:
                     continue
                 nom = desirees[nom_tache]
-                attendue = runner.commande_tache("run") + ["--edition", nom]
+                commande = runner.commande_tache("run")
+                attendue = commande + ["--edition", nom]
                 if schedule.meme_commande(installee, attendue):
                     continue
-                self._programmer(self.reglages, signaler=False)
-                return
+                self._migrer_ou_proposer(
+                    nom_tache, installee, Path(commande[0]),
+                    " ".join(commande[1:] + ["--edition", nom, "--planifie"]),
+                    a_confirmer, journal)
         except Exception as exc:                # noqa: BLE001 - la migration ne bloque rien
-            logging_setup.journaliser(paths.chemin_journal()).warning(
-                "Migration des taches impossible : %s", exc)
+            journal.warning("Migration des taches impossible : %s", exc)
+        return a_confirmer
+
+    @staticmethod
+    def _tache_legacy(installee: tuple[str, str]) -> bool:
+        """Une tache de l'ancien format console ou `--moteur`, qui ne doit pas etre une source."""
+        commande, arguments = installee
+        nom = Path(commande.replace("\\", "/")).name.lower()
+        return ("--moteur" in arguments.split()
+                or (nom.startswith("python") and not nom.startswith("pythonw")))
+
+    @staticmethod
+    def _executable_installe_existe(installee: tuple[str, str]) -> bool:
+        try:
+            return Path(installee[0]).is_file()
+        except OSError:
+            return False
+
+    def _migrer_ou_proposer(self, nom: str, installee: tuple[str, str],
+                            executable: Path, arguments: str,
+                            a_confirmer: list[dict], journal) -> None:
+        if (self._tache_legacy(installee)
+                or not self._executable_installe_existe(installee)):
+            try:
+                self._appliquer_migration_tache(nom, executable, arguments)
+                journal.info("Tache %s migree de %s vers %s",
+                             nom, installee[0], executable)
+            except Exception as exc:            # noqa: BLE001 - continue avec les autres
+                journal.warning("Migration de la tache %s impossible : %s", nom, exc)
+            return
+        a_confirmer.append({"nom": nom, "installee": installee,
+                            "executable": executable, "arguments": arguments})
+
+    @staticmethod
+    def _appliquer_migration_tache(nom: str, executable: Path, arguments: str) -> None:
+        schedule.remplacer_commande(nom, executable, arguments)
+
+    def _traiter_migration_taches(self, a_confirmer: list[dict]) -> None:
+        """Demande une confirmation dans le fil UI, puis migre les seules taches annoncees."""
+        if not a_confirmer:
+            return
+        journal = logging_setup.journaliser(paths.chemin_journal())
+        noms = sorted(tache["nom"] for tache in a_confirmer)
+        anciens = sorted({str(tache["installee"][0]) for tache in a_confirmer})
+        nouveaux = sorted({str(tache["executable"]) for tache in a_confirmer})
+        message = self._texte("migration.taches.message").format(
+            ancien="\n".join(anciens), nouveau="\n".join(nouveaux),
+            taches=", ".join(noms))
+        try:
+            accepte = messagebox.askyesno(
+                self._texte("migration.taches.titre"), message,
+                parent=getattr(self, "racine", None), icon="warning")
+        except tk.TclError:
+            journal.warning("Confirmation de migration impossible : fenetre absente")
+            return
+        if not accepte:
+            journal.info("Migration des taches refusee : taches=%s ; ancien=%s ; nouveau=%s",
+                         ", ".join(noms), " | ".join(anciens), " | ".join(nouveaux))
+            return
+        journal.info("Migration des taches acceptee : taches=%s ; ancien=%s ; nouveau=%s",
+                     ", ".join(noms), " | ".join(anciens), " | ".join(nouveaux))
+        for tache in a_confirmer:
+            try:
+                self._appliquer_migration_tache(
+                    tache["nom"], tache["executable"], tache["arguments"])
+                journal.info("Tache %s migree de %s vers %s", tache["nom"],
+                             tache["installee"][0], tache["executable"])
+            except Exception as exc:            # noqa: BLE001 - les autres taches continuent
+                journal.warning("Migration de la tache %s impossible : %s",
+                                tache["nom"], exc)
 
     def _signaler_programmation(self, exc: Exception, *, quotidienne: bool) -> None:
         """Journalise l'échec et le dit à l'écran, au lieu de le taire."""

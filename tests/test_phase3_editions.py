@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -143,18 +144,47 @@ def test_une_enumeration_en_echec_garde_le_retrait_direct_du_profil_connu(
 def test_migrer_taches_verifie_aussi_les_editions_planifiees(tmp_path, monkeypatch):
     editions.enregistrer(tmp_path, {"direction": {
         "destinataire": "dest@example.test", "planification": {"heure": "07:30"}}})
+    ancien = tmp_path / "ancien" / "SecDailyBrief.exe"
+    ancien.parent.mkdir()
+    ancien.write_bytes(b"MZ")
     faux = _Assistant(tmp_path)
     monkeypatch.setattr(schedule, "commande_installee",
                         lambda nom=schedule.NOM_TACHE: (
-                            ("ancien.exe", "--old")
+                            (str(ancien), "--old")
                             if nom == "SecDailyBrief-Edition-direction" else None))
     monkeypatch.setattr(schedule, "meme_commande", lambda installee, attendue: False)
     monkeypatch.setattr(schedule, "lister",
                         lambda prefixe: ["SecDailyBrief-Edition-direction"])
     appels = []
-    monkeypatch.setattr(faux, "_programmer",
-                        lambda reglages, signaler=True: appels.append(signaler))
+    monkeypatch.setattr(faux, "_programmer", lambda *a, **k: appels.append(1))
 
-    faux._migrer_taches()
+    pending = faux._migrer_taches()
 
-    assert appels == [False]
+    assert [tache["nom"] for tache in pending] == ["SecDailyBrief-Edition-direction"]
+    assert appels == []
+
+
+def test_migrer_taches_migre_une_edition_dont_l_executable_a_disparu(tmp_path, monkeypatch):
+    editions.enregistrer(tmp_path, {"direction": {
+        "destinataire": "dest@example.test", "planification": {"heure": "07:30"}}})
+    faux = _Assistant(tmp_path)
+    manquant = tmp_path / "disparu" / "SecDailyBrief.exe"
+    monkeypatch.setattr(schedule, "commande_installee",
+                        lambda nom=schedule.NOM_TACHE: (
+                            (str(manquant), "--old")
+                            if nom == "SecDailyBrief-Edition-direction" else None))
+    monkeypatch.setattr(schedule, "meme_commande", lambda installee, attendue: False)
+    monkeypatch.setattr(schedule, "lister",
+                        lambda prefixe: ["SecDailyBrief-Edition-direction"])
+    migrations = []
+    monkeypatch.setattr(schedule, "remplacer_commande",
+                        lambda nom, executable, arguments: migrations.append(
+                            (nom, str(executable), arguments)))
+    monkeypatch.setattr(faux, "_programmer", lambda *a, **k: pytest.fail("_programmer interdit"))
+
+    pending = faux._migrer_taches()
+
+    commande = runner.commande_tache("run")
+    assert pending == []
+    assert migrations == [("SecDailyBrief-Edition-direction", str(Path(commande[0])),
+                           " ".join(commande[1:] + ["--edition", "direction", "--planifie"]))]

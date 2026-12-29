@@ -1518,8 +1518,10 @@ def lancer() -> int:
     dossier = paths.s_assurer_dossier()
     racine = tk.Tk()
     application = Application(racine, dossier)
-    # Hors du fil Tk : `schtasks` prend une seconde, et une tâche ancienne (`python.exe`,
-    # `--moteur`) ne se met à jour qu'ici, puisque `_programmer` ne tourne qu'à l'enregistrement.
-    threading.Thread(target=application._migrer_taches, daemon=True).start()
+    # Hors du fil Tk : `schtasks` prend une seconde. Le resultat est lu dans le fil UI par
+    # `_en_arriere_plan`, afin qu'une migration vers un autre executable valide puisse etre
+    # confirmee par une boite de dialogue sans toucher a Tk depuis un autre fil.
+    application._en_arriere_plan(application._migrer_taches,
+                                 application._traiter_migration_taches, delai=200)
     racine.mainloop()
     return 0

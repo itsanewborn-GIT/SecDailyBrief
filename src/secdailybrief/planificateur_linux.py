@@ -113,6 +113,31 @@ def installer(xml: str, nom: str) -> None:
         raise OSError(f"activation du timer impossible : {resultat.stderr or resultat.stdout}")
 
 
+def remplacer_commande(nom: str, executable: Path, arguments: str) -> None:
+    """Change seulement ExecStart de l'unite existante, sans toucher au timer."""
+    noms.verifier_nom(nom)
+    service = _dossier_unites() / f"{nom}.service"
+    try:
+        lignes = service.read_text(encoding="utf-8").splitlines()
+    except OSError as exc:
+        raise OSError(f"unite installee illisible : {nom}") from exc
+    remplacee = False
+    for position, ligne in enumerate(lignes):
+        if ligne.startswith("ExecStart="):
+            lignes[position] = (
+                f'ExecStart="{_echapper_systemd(str(executable))}" '
+                f"{_echapper_systemd(arguments)}")
+            remplacee = True
+            break
+    if not remplacee:
+        raise OSError(f"ExecStart absent de l'unite : {nom}")
+    service.write_text("\n".join(lignes) + "\n", encoding="utf-8")
+    resultat = _systemctl("daemon-reload")
+    if resultat.returncode != 0:
+        raise OSError(
+            f"rechargement de systemd impossible : {resultat.stderr or resultat.stdout}")
+
+
 def existe(nom: str) -> bool:
     noms.verifier_nom(nom)
     if not (_dossier_unites() / f"{nom}.timer").exists():

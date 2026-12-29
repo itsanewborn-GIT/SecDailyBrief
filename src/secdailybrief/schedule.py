@@ -354,6 +354,40 @@ def meme_commande(installee: tuple[str, str], attendue: list[str]) -> bool:
     return arguments.split() == veut
 
 
+def remplacer_commande(nom: str, executable: Path, arguments: str) -> None:
+    """Change seulement la commande d'une tâche deja installee.
+
+    Les declencheurs, la description et les autres reglages de la tache restent ceux
+    qu'elle avait : une migration ne doit pas recreer la planification ni toucher aux
+    autres taches. La tache doit exister ; une tache absente n'est jamais creee.
+    """
+    noms.verifier_nom(nom)
+    if sys.platform != "win32":
+        _linux().remplacer_commande(nom, executable, arguments)
+        return
+    resultat = _schtasks("/Query", "/TN", nom, "/XML")
+    if resultat.returncode != 0 or not (resultat.stdout or "").strip():
+        raise OSError(f"tache installee illisible : {nom}")
+    try:
+        racine = ElementTree.fromstring(resultat.stdout)
+    except ElementTree.ParseError as exc:
+        raise OSError(f"XML de la tache installee illisible : {nom}") from exc
+    execution = racine.find(f"{{{NS}}}Actions/{{{NS}}}Exec")
+    if execution is None:
+        raise OSError(f"action de la tache absente : {nom}")
+    commande = execution.find(f"{{{NS}}}Command")
+    if commande is None:
+        raise OSError(f"commande de la tache absente : {nom}")
+    commande.text = f'"{executable}"'
+    arguments_xml = execution.find(f"{{{NS}}}Arguments")
+    if arguments_xml is None:
+        arguments_xml = ElementTree.Element(f"{{{NS}}}Arguments")
+        execution.insert(list(execution).index(commande) + 1, arguments_xml)
+    arguments_xml.text = arguments
+    ElementTree.register_namespace("", NS)
+    installer(ElementTree.tostring(racine, encoding="unicode"), nom)
+
+
 def prochaine_execution(nom: str = NOM_TACHE) -> str | None:
     """Prochaine exécution, lue par PowerShell pour ne pas dépendre de la langue du système.
 

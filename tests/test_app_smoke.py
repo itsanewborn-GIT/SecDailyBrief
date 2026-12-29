@@ -21,7 +21,7 @@ if not os.environ.get("CI"):
     pytest.importorskip("tkinter")
 import tkinter as tk   # noqa: E402
 
-from secdailybrief import __version__, app, config, historique, paths, secrets, theme
+from secdailybrief import __version__, app, config, historique, paths, runner, secrets, theme
 
 pied_attendu = "Developed by Hormerty · © 2026"
 
@@ -1740,41 +1740,175 @@ def test_l_apercu_est_ouvert_quand_il_est_le_plus_recent(application, monkeypatc
 # --- Migration des taches installees ------------------------------------------------------
 
 
-def test_une_tache_ancienne_est_migree_au_demarrage(application, monkeypatch):
-    """Une tache creee avant `pythonw` (python.exe, voire --moteur) doit etre reecrite."""
+@pytest.mark.parametrize("installee", [
+    ("python.exe", "-m secdailybrief --run --planifie"),
+    ("pythonw.exe", "-m secdailybrief --moteur --planifie"),
+])
+def test_une_tache_ancienne_est_migree_au_demarrage(application, monkeypatch, installee):
+    """Une tache console python.exe ou --moteur est reecrite sans confirmation."""
     monkeypatch.setattr(app.schedule, "commande_installee",
-                        lambda nom: ("python.exe", "-m secdailybrief --run --planifie"))
+                        lambda nom: installee if nom == app.schedule.NOM_TACHE else None)
     monkeypatch.setattr(app.schedule, "meme_commande", lambda installee, attendue: False)
-    appels = []
+    migrations = []
+    monkeypatch.setattr(app.schedule, "remplacer_commande",
+                        lambda nom, executable, arguments: migrations.append(
+                            (nom, str(executable), arguments)))
     monkeypatch.setattr(application, "_programmer",
-                        lambda reglages=None, signaler=True: appels.append((reglages, signaler)))
+                        lambda *a, **k: pytest.fail("_programmer ne doit pas etre appele"))
+    monkeypatch.setattr(app.messagebox, "askyesno",
+                        lambda *a, **k: pytest.fail("pas de confirmation pour une tache legacy"))
 
-    application._migrer_taches()
+    pending = application._migrer_taches()
 
-    assert appels == [(application.reglages, False)]
+    commande = runner.commande_tache("run")
+    assert pending == []
+    assert migrations == [(app.schedule.NOM_TACHE, str(Path(commande[0])),
+                           " ".join(commande[1:] + ["--planifie"]))]
 
 
 def test_une_tache_a_jour_n_est_pas_reinstallee(application, monkeypatch):
     monkeypatch.setattr(app.schedule, "commande_installee",
-                        lambda nom: ("pythonw.exe", "-m secdailybrief --run --planifie"))
+                        lambda nom: ("pythonw.exe", "-m secdailybrief --run --planifie")
+                        if nom == app.schedule.NOM_TACHE else None)
     monkeypatch.setattr(app.schedule, "meme_commande", lambda installee, attendue: True)
-    appels = []
-    monkeypatch.setattr(application, "_programmer", lambda *a, **k: appels.append(1))
+    migrations = []
+    monkeypatch.setattr(app.schedule, "remplacer_commande",
+                        lambda *a: migrations.append(a))
+    monkeypatch.setattr(application, "_programmer",
+                        lambda *a, **k: pytest.fail("_programmer ne doit pas etre appele"))
+    monkeypatch.setattr(app.messagebox, "askyesno",
+                        lambda *a, **k: pytest.fail("aucune confirmation attendue"))
 
-    application._migrer_taches()
+    pending = application._migrer_taches()
 
-    assert appels == []
+    assert pending == [] and migrations == []
 
 
 def test_une_tache_absente_n_est_pas_creee(application, monkeypatch):
     """Une tache supprimee par l'utilisateur ne doit pas revenir au demarrage."""
     monkeypatch.setattr(app.schedule, "commande_installee", lambda nom: None)
-    appels = []
-    monkeypatch.setattr(application, "_programmer", lambda *a, **k: appels.append(1))
+    migrations = []
+    monkeypatch.setattr(app.schedule, "remplacer_commande",
+                        lambda *a: migrations.append(a))
+    monkeypatch.setattr(application, "_programmer",
+                        lambda *a, **k: pytest.fail("_programmer ne doit pas etre appele"))
+    monkeypatch.setattr(app.messagebox, "askyesno",
+                        lambda *a, **k: pytest.fail("aucune confirmation attendue"))
 
-    application._migrer_taches()
+    pending = application._migrer_taches()
 
-    assert appels == []
+    assert pending == [] and migrations == []
+
+
+def test_un_autre_executable_valide_exige_une_confirmation(application, monkeypatch, tmp_path):
+    ancien = tmp_path / "ancien" / "SecDailyBrief.exe"
+    ancien.parent.mkdir()
+    ancien.write_bytes(b"MZ")
+    installee = (str(ancien), "--run --planifie")
+    monkeypatch.setattr(app.schedule, "commande_installee",
+                        lambda nom: installee if nom == app.schedule.NOM_TACHE else None)
+    monkeypatch.setattr(app.schedule, "meme_commande", lambda installee, attendue: False)
+    migrations = []
+    monkeypatch.setattr(app.schedule, "remplacer_commande",
+                        lambda nom, executable, arguments: migrations.append(
+                            (nom, str(executable), arguments)))
+    monkeypatch.setattr(application, "_programmer",
+                        lambda *a, **k: pytest.fail("_programmer ne doit pas etre appele"))
+    monkeypatch.setattr(application, "_afficher_statut",
+                        lambda *a, **k: pytest.fail("aucun statut Tk hors du fil"))
+    dialogues = []
+
+    def refuse(titre, message, **options):
+        dialogues.append((titre, message, options))
+        return False
+
+    monkeypatch.setattr(app.messagebox, "askyesno", refuse)
+    pending = application._migrer_taches()
+    commande = runner.commande_tache("run")
+
+    assert [tache["nom"] for tache in pending] == [app.schedule.NOM_TACHE]
+    assert migrations == [] and dialogues == []
+
+    application._traiter_migration_taches(pending)
+
+    assert migrations == []
+    assert len(dialogues) == 1
+    _, message, _ = dialogues[0]
+    assert str(ancien) in message
+    assert commande[0] in message
+    assert app.schedule.NOM_TACHE in message
+    journal = paths.chemin_journal().read_text(encoding="utf-8")
+    assert "Migration des taches refusee" in journal
+
+    monkeypatch.setattr(app.messagebox, "askyesno", lambda *a, **k: True)
+    application._traiter_migration_taches(pending)
+
+    assert migrations == [(app.schedule.NOM_TACHE, str(Path(commande[0])),
+                           " ".join(commande[1:] + ["--planifie"]))]
+    journal = paths.chemin_journal().read_text(encoding="utf-8")
+    assert "Migration des taches acceptee" in journal
+
+
+def test_la_confirmation_ne_migre_que_les_taches_annoncees(application, monkeypatch, tmp_path):
+    ancien = tmp_path / "ancien" / "SecDailyBrief.exe"
+    ancien.parent.mkdir()
+    ancien.write_bytes(b"MZ")
+    commande_alerte = runner.commande_tache("alerte")
+    installee_alerte = (commande_alerte[0],
+                        " ".join(commande_alerte[1:] + ["--planifie"]))
+    installees = {
+        app.schedule.NOM_TACHE: (str(ancien), "--run --planifie"),
+        app.schedule.NOM_TACHE_ALERTE: installee_alerte,
+    }
+    monkeypatch.setattr(app.schedule, "commande_installee", lambda nom: installees.get(nom))
+    migrations = []
+    monkeypatch.setattr(app.schedule, "remplacer_commande",
+                        lambda nom, executable, arguments: migrations.append(
+                            (nom, str(executable), arguments)))
+    monkeypatch.setattr(application, "_programmer",
+                        lambda *a, **k: pytest.fail("_programmer ne doit pas etre appele"))
+    messages = []
+
+    def accepter(titre, message, **options):
+        messages.append(message)
+        return True
+
+    monkeypatch.setattr(app.messagebox, "askyesno", accepter)
+
+    pending = application._migrer_taches()
+    assert [tache["nom"] for tache in pending] == [app.schedule.NOM_TACHE]
+    application._traiter_migration_taches(pending)
+
+    commande = runner.commande_tache("run")
+    assert migrations == [(app.schedule.NOM_TACHE, str(Path(commande[0])),
+                           " ".join(commande[1:] + ["--planifie"]))]
+    assert len(messages) == 1
+    assert app.schedule.NOM_TACHE in messages[0]
+    assert app.schedule.NOM_TACHE_ALERTE not in messages[0]
+
+
+def test_une_tache_dont_l_executable_manque_est_migree_sans_confirmation(
+        application, monkeypatch, tmp_path):
+    manquant = tmp_path / "disparu" / "SecDailyBrief.exe"
+    installee = (str(manquant), "--run --planifie")
+    monkeypatch.setattr(app.schedule, "commande_installee",
+                        lambda nom: installee if nom == app.schedule.NOM_TACHE else None)
+    monkeypatch.setattr(app.schedule, "meme_commande", lambda installee, attendue: False)
+    migrations = []
+    monkeypatch.setattr(app.schedule, "remplacer_commande",
+                        lambda nom, executable, arguments: migrations.append(
+                            (nom, str(executable), arguments)))
+    monkeypatch.setattr(application, "_programmer",
+                        lambda *a, **k: pytest.fail("_programmer ne doit pas etre appele"))
+    monkeypatch.setattr(app.messagebox, "askyesno",
+                        lambda *a, **k: pytest.fail("pas de confirmation pour un executable disparu"))
+
+    pending = application._migrer_taches()
+
+    commande = runner.commande_tache("run")
+    assert pending == []
+    assert migrations == [(app.schedule.NOM_TACHE, str(Path(commande[0])),
+                           " ".join(commande[1:] + ["--planifie"]))]
 
 
 def test_la_migration_echoue_sans_ouvrir_de_boite(application, monkeypatch):

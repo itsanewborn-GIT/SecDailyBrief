@@ -44,6 +44,15 @@
 
 ### Fixed
 
+- **Scheduled tasks are no longer repointed silently to another valid build.** Opening the
+  application migrates without asking only legacy console tasks or tasks whose executable
+  is missing. A task that points to another valid `SecDailyBrief.exe` now triggers one
+  confirmation dialog, in the nine interface languages, listing the old path, the new one
+  and the tasks concerned; a refusal leaves them unchanged. The migration rewrites only the
+  command and arguments of the announced existing tasks, does not create an absent task,
+  and no longer removes orphan edition tasks at startup. The decision is written to the
+  journal. Covered by tests for refusal, acceptance, legacy, missing executable, deleted
+  task and unannounced task.
 - **BlueSky app-password guide path.** The README, the revocation section and the
   nine-language help now give the current path: **Settings → Privacy & security → App
   passwords → Add App Password** (French: **Paramètres → Confidentialité et sécurité → Mots

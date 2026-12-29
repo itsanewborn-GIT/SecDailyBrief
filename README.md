@@ -198,6 +198,12 @@ the active case.
    pick is this computer's local time; the time zone field below it only decides which day the
    engine treats a report as covering.
 
+Opening another copy of SecDailyBrief never silently adopts an existing scheduled task that
+points to another valid executable: a dialog lists the old path, the new path and the tasks
+concerned, and **No** leaves them unchanged. A legacy console task or a task whose executable
+has disappeared is updated automatically. The startup check never creates a missing task;
+changing the schedule itself still happens when you save the settings.
+
 ![The first-run wizard](docs/wizard.png)
 
 ## Connecting the alert channels
