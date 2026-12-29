@@ -4,6 +4,16 @@
 
 ### Added
 
+- **Official incident alert channel.** The pinned engine adds an alert channel for official
+  incident disclosures from Google, Microsoft, AWS, Apple, OpenAI and the SEC EDGAR
+  `getcurrent` Atom feed for Form 8-K Item 1.05 (keyword-filtered in the engine). Matching
+  posts are flagged `incident_officiel`, pass the ordinary alert floor, are ordered ahead of
+  other alerts within `ALERT_MAX`, and the official copy is kept when sources share a link
+  in alert mode. Advice/training titles and negated EDGAR lines are excluded. Anthropic has
+  no official RSS feed; SEC EDGAR answered HTTP 403 from the evaluation environment and is
+  covered by an offline fixture only. Detection remains keyword-based. Engine audit: four
+  rounds with the four reviewers (including Muse Ember 1.1) and all majors corrected;
+  engine **590** tests passed / **4** skipped, Ruff clean.
 - **BlueSky alert channel.** Settings and the setup wizard gain a BlueSky checkbox with an
   account identifier and an app password (both stored in the encrypted secret store, never in
   `config.json`), a **Tester Bluesky** button that sends only an explicit test message, and

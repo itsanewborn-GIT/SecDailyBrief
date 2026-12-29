@@ -6,7 +6,7 @@
 [![platforms](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-informational)](#installation)
 [![languages](https://img.shields.io/badge/interface-9%20languages-informational)](#what-it-does)
 
-**206 sources catalogued, up to 204 attempted, one e-mail out. Every line traced to its source.**
+**208 sources catalogued, up to 206 attempted, one e-mail out. Every line traced to its source.**
 
 ![The control panel](docs/panel.png)
 
@@ -26,7 +26,7 @@
 
 ## What it does
 
-- **206 sources** catalogued (189 feeds and 17 API collectors), **up to 204 attempted** in a fully configured run (two feeds are voluntarily disabled: CERT Santé temporarily and NÚKIB in offline observation; FrenchBreaches keeps its main feed with an official blog fallback; four API collectors wait for optional keys and the optional VulDB RSS monitor is off by default). The report denominator counts only the sources actually attempted. Includes CERT and public-authority advisory feeds such as CERT-FR,
+- **208 sources** catalogued (191 feeds and 17 API collectors), **up to 206 attempted** in a fully configured run (two feeds are voluntarily disabled: CERT Santé temporarily and NÚKIB in offline observation; FrenchBreaches keeps its main feed with an official blog fallback; four API collectors wait for optional keys and the optional VulDB RSS monitor is off by default). The report denominator counts only the sources actually attempted. Includes CERT and public-authority advisory feeds such as CERT-FR,
   CERT-EU, NCSC, BSI, CSIRT Italia, INCIBE, CERT.at, NSM, NCSC-FI, NKI, DNSC, SK-CERT and more.
   Foreign advisory titles are **translated to English** by tables written from real titles, not
   guessed vocabulary.
@@ -48,6 +48,10 @@
   report, and each channel is a checkbox. Each address field explains itself: hover for one
   sentence, click for the illustrated step-by-step guide
   [below](#connecting-the-alert-channels).
+- **Official incident disclosures** from Google, Microsoft, AWS, Apple, OpenAI and SEC EDGAR
+  8-K Item 1.05 also alert on their own, below the usual score threshold and ahead of other
+  alerts in the hourly pass. The matching is keyword-based; the engine README documents the
+  limits and the EDGAR source may be unreachable from some networks.
 - **Nine interface languages**: French, English, Dutch, German, Spanish, Italian, Portuguese,
   Hindi, Chinese.
 - **Windows and Linux**, both built and tested in CI, and the Linux build verified by hand.
@@ -92,7 +96,7 @@
 
 The engine itself lives in [`Sec_Daily_report-`](https://github.com/itsanewborn-GIT/Sec_Daily_report-)
 and is used here **without modifying it**: fetched at a pinned commit, checksummed, and
-configured from the outside. [`SOURCES.md`](https://github.com/itsanewborn-GIT/Sec_Daily_report-/blob/f03a0040c0c9727b91bc8e6869ce5a9442469778/SOURCES.md)
+configured from the outside. [`SOURCES.md`](https://github.com/itsanewborn-GIT/Sec_Daily_report-/blob/dd321b80534d1c0c51ead933b8e21bf9236b096c/SOURCES.md)
 lists every source, and every candidate examined and refused with its measurements.
 
 The program does not run continuously: it wakes up, works for three to six minutes, then
