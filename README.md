@@ -50,8 +50,9 @@
   [below](#connecting-the-alert-channels).
 - **Official incident disclosures** from Google, Microsoft, AWS, Apple, OpenAI and SEC EDGAR
   8-K Item 1.05 also alert on their own, below the usual score threshold and ahead of other
-  alerts in the hourly pass. The matching is keyword-based; the engine README documents the
-  limits and the EDGAR source may be unreachable from some networks.
+  alerts in the hourly pass (the alert cap defaults to 10 items). The matching is
+  keyword-based; the engine README documents the limits and the EDGAR source may be
+  unreachable from some networks.
 - **Nine interface languages**: French, English, Dutch, German, Spanish, Italian, Portuguese,
   Hindi, Chinese.
 - **Windows and Linux**, both built and tested in CI, and the Linux build verified by hand.
@@ -96,7 +97,7 @@
 
 The engine itself lives in [`Sec_Daily_report-`](https://github.com/itsanewborn-GIT/Sec_Daily_report-)
 and is used here **without modifying it**: fetched at a pinned commit, checksummed, and
-configured from the outside. [`SOURCES.md`](https://github.com/itsanewborn-GIT/Sec_Daily_report-/blob/dd321b80534d1c0c51ead933b8e21bf9236b096c/SOURCES.md)
+configured from the outside. [`SOURCES.md`](https://github.com/itsanewborn-GIT/Sec_Daily_report-/blob/5fb0b28519984949d161c62f5c436bf1943e9abf/SOURCES.md)
 lists every source, and every candidate examined and refused with its measurements.
 
 The program does not run continuously: it wakes up, works for three to six minutes, then
