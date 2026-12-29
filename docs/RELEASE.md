@@ -810,11 +810,23 @@ release, verify the bytes and then the application itself:
    finding to investigate.
 4. Keep the extracted application directory. Delete the downloaded archives and record the
    result, the SHA-256 of the executable and the run summary.
+5. Deposit the extracted application directory under `D:\SecDailyBrief`, in a subfolder whose
+   name contains the version and is distinct from every other version already there. Never
+   overwrite an earlier version. A published or pre-release version keeps that exact
+   convention: for example `D:\SecDailyBrief\SecDailyBrief-1.0.1-win64`.
+6. Open the program from that deposited folder, launch a preview from the interface (the
+   last page), then read the end of `journal.log` and `dernier_run.json`. Record the observed
+   result; the preview must not send anything or modify the engine state.
+7. Every unpublished or pending version — release candidate, local build or a version
+   awaiting a decision — is also deposited under `D:\SecDailyBrief` with a distinct name
+   containing its version, its status and its date. It is never presented as a published
+   release. The published folders are never replaced by a pending build.
 
-This preview test does not prove SMTP delivery, the chat channels or the graphical interface;
-say so when reporting it. For 1.0.1 (29 December 2026), the extracted folder matched the
-archive file for file, `--preview` returned 0, 204 sources were attempted and 204 succeeded,
-0 delivery was recorded, and the journal confirmed that the state was untouched.
+This preview test alone does not prove SMTP delivery or the chat channels; the interactive
+preview in step 6 exercises the graphical interface. For 1.0.1 (29 December 2026), the
+extracted folder matched the archive file for file, `--preview` returned 0, 204 sources were
+attempted and 204 succeeded, 0 delivery was recorded, and the journal confirmed that the
+state was untouched.
 
 ## Public history, older releases and reproducibility
 
