@@ -1,11 +1,11 @@
 # À faire / à examiner / à choisir — état au 29 décembre 2026
 
-Liste de reprise après la clôture SOC-04 à SOC-08. Version locale **1.0.1**, non publiée ; la
-prochaine release, quand elle sera demandée, sera en **1.0.1**. Dépôts privés `itsanewborn-GIT`
-jusqu’à la clôture locale du 29 décembre 2026, puis publics après le scan des données privées
-et la reconstruction des pages. CI réelle verte (CodeQL skippé sans GHAS sur dépôt privé).
-Trois tâches planifiées Ready (quotidien, alertes, VulDB), trois Disabled ; ne pas changer leur
-état sans accord explicite.
+Liste de reprise après la clôture SOC-04 à SOC-08 et l’ouverture publique du 29 décembre 2026.
+Version locale **1.0.1**, non publiée ; la prochaine release, quand elle sera demandée, sera en
+**1.0.1**. Dépôts publics `itsanewborn-GIT` à historique propre ; les anciens dépôts privés,
+leur historique et leurs PR restent dans les archives privées. CI réelle verte, CodeQL actif
+sur l’application et le moteur. Trois tâches planifiées Ready (quotidien, alertes, VulDB),
+trois Disabled ; ne pas changer leur état sans accord explicite.
 
 ## Décisions du propriétaire du 29 décembre 2026
 
@@ -42,11 +42,16 @@ Trois tâches planifiées Ready (quotidien, alertes, VulDB), trois Disabled ; ne
 - [x] SOC-04 à SOC-08 fusionnés et CI verte ; 287 tests sociaux, 912 tests application
   (886 passed, 26 skipped) et 562 tests moteur (558 passed, 4 skipped) rejoués ou confirmés le
   29 décembre 2026 ; Ruff et politique des dépendances verts.
-- [ ] Reconstruction de toutes les pages historiques du social et de `exemples/` avec le code
-  courant, vérification CSP/assainissement/logos/conservation, puis republication sur
-  `gh-pages` — **dernière étape avant l’ouverture publique**.
-- [ ] Scan complet des données privées (fichiers suivis et historique) et décision sur toute
-  adresse personnelle rencontrée avant la bascule ; gitleaks n’a trouvé aucun secret.
+- [x] Reconstruction de toutes les pages du social (19 au 29 décembre) et de `exemples/` avec
+  le code courant, vérification CSP/assainissement/logos/conservation, puis republication sur
+  `gh-pages` ; contrôle HTTP et Chromium en ligne verts.
+- [x] Scan complet des données privées (fichiers suivis et historique) : gitleaks n’a trouvé
+  aucun secret ; les deux adresses de test non réservées ont été remplacées avant le snapshot
+  public. L’adresse personnelle de l’ancien historique reste uniquement dans les archives
+  privées.
+- [x] Trois nouveaux dépôts publics propres créés le 29 décembre 2026, anciens dépôts privés
+  renommés et archivés, remotes locaux basculés (`origin` public, `archive-privee` privé),
+  `main` local sur l’historique public. Branche locale `soc-07-semgrep-pending` conservée.
 - [ ] Sémaphores par hôte et cache HTTP conditionnel ETag/Last-Modified — différés (3A).
 - [ ] Manifeste de source strict + harnais de fixtures avec cliquet ; inventaire par lot et
   éditions par rôle ; typage statique/fuzzing/couverture — différés (3A).
@@ -65,10 +70,12 @@ Trois tâches planifiées Ready (quotidien, alertes, VulDB), trois Disabled ; ne
 - [ ] Dimensionner la rétention de l’historique source_runs/EPSS/cache — différé (3A).
 - [ ] Relire le [modèle de menace](THREAT-MODEL.md) avec le propriétaire — différé (3A) ;
   licence Debian en attente.
-- [ ] **Avant toute ouverture publique du site ou des dépôts** : reconstruire avec le rendu
-  courant toutes les pages historiques du social et l’exemple versionné, vérifier la CSP,
-  l’assainissement, les logos et la conservation du contenu, puis les republier sur
-  `gh-pages`. Les anciennes pages n’ont pas été générées avec l’assainisseur ni la CSP.
+- [x] **Avant l’ouverture publique** : reconstruction avec le rendu courant de toutes les
+  pages historiques du social et de l’exemple, vérification CSP/assainissement/logos/
+  conservation, republication sur `gh-pages`. Le nouveau site ne sert que des pages
+  reconstruites ; le clone local de publication pointe sur le nouveau dépôt.
+- [ ] Corriger les alertes CodeQL de qualité (3 dans l’application, 5 dans le moteur),
+  documentées dans le handover, avec un test dédié — différé (3A).
 - [x] Décider de rendre les dépôts publics après le travail local : **oui, les trois**, décidé
   le 29 décembre 2026 ; la bascule est la dernière étape du lot.
 
@@ -105,12 +112,14 @@ Trois tâches planifiées Ready (quotidien, alertes, VulDB), trois Disabled ; ne
 - [x] Suites locales du 29 décembre 2026 : application 912 (886 passed, 26 skipped), moteur 562
   (558 passed, 4 skipped), social 287 passed ; Ruff vert. Wheel 1.0.1 construite, PEP 639
   vérifié, installation propre et `--help` code 0.
-- [ ] Workflow de release, build figé, attestations, empreintes, Pages et envois réels de
-  release : non rejoués depuis la migration ; aucune release n’est demandée aujourd’hui.
-- [ ] CodeQL n’est pas exécuté sur les dépôts privés sans GHAS ; le social n’a pas encore de
-  workflow CodeQL. À vérifier après l’ouverture publique ; ne jamais présenter comme vert avant.
-- [ ] Protection de branche et required checks indisponibles sur dépôt privé sans GitHub Pro ;
-  à réexaminer après la bascule publique.
+- [ ] Workflow de release, build figé, attestations, empreintes et envois réels de release :
+  non rejoués depuis la migration ; aucune release n’est demandée aujourd’hui. Le déploiement
+  Pages a été rejoué et vérifié le 29 décembre 2026.
+- [x] CodeQL exécuté sur les dépôts publics de l’application et du moteur : runs verts,
+  3 et 5 alertes de qualité ouvertes, sans sévérité de sécurité, différées (3A) et listées
+  dans le handover. Le social n’a pas de workflow CodeQL.
+- [ ] Protection de branche et required checks : les trois `main` publics répondent « Branch
+  not protected » ; aucun réglage de sécurité n’a été modifié. À décider par le propriétaire.
 - [ ] Reproductibilité Linux non mesurée ; signatures/Authenticode/OCI et cache HTTP différés.
 - [ ] Le paquet d’audit complet éventuel doit être reconstruit après stabilisation ; ne pas
   utiliser un ancien comme preuve du HEAD courant.

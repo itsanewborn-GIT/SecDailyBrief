@@ -22,10 +22,10 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   `b9312ab456811e2be4bc8baaf84da4e24fadc92b`, antérieur aux HEAD courants.
 - Version locale : **1.0.1**, non publiée. La numérotation repart de zéro et suit **1.0.0 → 1.0.1 → 1.0.2** ; seul le dernier chiffre monte, **uniquement à la demande explicite du propriétaire**. Le travail local ordinaire (commits, tests, CI, corrections) ne change pas la version et ne crée pas de release. `updates.plus_recente` compare les trois nombres sans restriction de lignée ; toute version strictement supérieure est proposée.
 - Code de référence au 29 décembre après la clôture et l’ouverture publique : application
-  publique `main` au-dessus du commit racine **`b324b954455372e6dbe3efb5af6365a23f66bfe5`**
-  (`git rev-parse HEAD` donne le sommet courant), moteur public racine
-  **`57c40ca7c0bcc17f71ef8d9536a51e9893ef6fbe`**, social public racine
-  **`eb7dc8ad3be13faaa0ebdb8ddf345cdeb363adb2`**.
+  publique `main` (dernier commit fonctionnel/CI **`2e2be3c`**, le commit de clôture
+  documentaire suit ; `git rev-parse HEAD` donne le sommet), moteur public `main`
+  **`7bef07c`** (l’application épingle le commit racine `57c40ca7c0bcc17f71ef8d9536a51e9893ef6fbe`),
+  social public `main` **`eb7dc8a`**.
 - Après le lancement manuel par le propriétaire le 26 décembre, les tâches sont **Ready** pour
   SecDailyBrief, SecDailyBrief-Alerte et SecDailyBrief-VulDB. SecDailyBrief-AuditInputs-Sync,
   SecDailyBrief-social-Alerte et SecDailyBrief-social-Jour sont **Disabled**. Ne pas changer
@@ -59,36 +59,69 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   l’autre dans le README du moteur. Elles ont été remplacées avant le snapshot public par une
   adresse factice assemblée dans le test et par un domaine réservé dans le README. Aucune
   adresse personnelle n’existe dans les nouveaux dépôts.
-- Les pages sociales historiques publiées du 19 au 25 décembre et l’exemple versionné sont
-  reconstruits avec le code courant avant publication sur `gh-pages` (CSP, assainissement,
-  logos et conservation contrôlés) ; les rapports sources du 20 au 22 décembre ne sont plus
-  dans l’archive de rétention et sont reconstruits depuis le HTML publié.
+- **Pages sociales et exemple.** Les pages du 19 au 29 décembre et l’exemple versionné
+  `exemples/2026-12-19/` ont été reconstruits avec le code courant et publiés sur la branche
+  `gh-pages` du dépôt public de l’application. Les rapports sources du 20 au 22 décembre ne
+  sont plus dans l’archive de rétention : les cartes et le rapport complet ont été relus dans
+  les pages publiées d’origine, puis le rendu refait par le générateur courant. Les liens de
+  l’ancien compte pointent vers les nouveaux dépôts. Conservation : le texte visible du 22
+  est identique ; le 19, le 20 et le 21 ne diffèrent que par le bloc « Immediate alerts today »
+  vide ajouté par le code courant ; le 24 et le 25 conservent la même section d’alertes et le
+  même rapport, avec le lien vers le jour suivant dans la bannière d’archive. La page du 23
+  remplace l’ancien rapport « LOCAL PREVIEW — NOTHING SENT » (750 items) par le rapport
+  réellement envoyé (801 items), cohérent avec sa partie compacte.
+- **Publication Pages vérifiée.** `gh-pages` est au commit `85d58b9` ; la construction Pages
+  est verte (run 52527432589) et le site est `built`. Les 11 pages, l’index, les quatre logos
+  et `logos/sources.json` répondent HTTP 200 ; la page du 29 téléchargée est identique octet
+  pour octet au rendu local. Chromium a chargé les 12 documents en ligne, bloqué scripts et
+  gestionnaires inline, et chargé les logos autorisés (la page du 19 n’a pas d’image de logo,
+  les pages du 20 au 29 en ont 3 ou 4). Le clone local `SecDailyBrief-pages` pointe sur le
+  nouveau dépôt public.
+- **État local.** Dans les trois clones, `origin` pointe sur le nouveau dépôt public et le
+  remote `archive-privee` sur l’archive privée ; `main` local suit `origin/main`. La branche
+  locale sociale `soc-07-semgrep-pending` reste au commit `d7c0ade`, intacte et non fusionnée.
+  Les worktrees sociaux de travail ont été retirés. Le clone `SecDailyBrief-pages` pointe sur
+  le nouveau `gh-pages`.
 
 ## CI GitHub réellement exécutée
 
-- Application : `tests` **vert** sur `947cbed` (run 52338656456) — pytest Windows, pytest Linux,
-  gitleaks, OSV et les autres contrôles du workflow. Le job `dependances` installe
-  OSV-Scanner v2.8.1 par binaire épinglé et SHA-256 vérifié.
-- Moteur : `Vérifier` **vert** sur `5dba4f8` (run 52088806960) — 562 tests, Ruff compris. Le
-  run réel et l’aperçu du 26 décembre restent décrits ci-dessous.
-- Social : `tests` **vert** sur `0464971` (run 52513236645) — 287 tests, Ruff, politique des
-  dépendances et outils de sécurité.
-- CodeQL est **skippé** sur les dépôts privés : GitHub ne fournit pas GHAS sur cette offre.
-  Ce n’est pas un contrôle vert ; il sera à vérifier après l’ouverture publique, ou le cas
-  échéant à consigner comme indisponible. Le social n’a pas de workflow CodeQL propre.
-- La protection de branche et les required checks ne sont pas disponibles sur un dépôt privé
-  de compte personnel sans GitHub Pro : l’API a répondu « Upgrade to GitHub Pro or make this
-  repository public ». Aucune protection n’a été appliquée.
-- `ENGINE_TOKEN` est un secret Actions du dépôt application contenant un PAT de lecture du
-  moteur privé. Il ne doit jamais être affiché. Le jeton OAuth de GitHub CLI est dans le
-  keyring (`gh auth status`), jamais dans le dépôt.
+- Application publique : `tests` **vert** sur `2e2be3c` (run 52527354491) — jobs
+  `dependances`, `secrets` (gitleaks), `pytest` Windows et Linux. `CodeQL` **vert** sur le
+  même commit (run 52527354439). Le job `dependances` installe OSV-Scanner v2.8.1 par binaire
+  épinglé et SHA-256 vérifié.
+- Moteur public : `Vérifier` **vert** sur `7bef07c` (run 52527365310) — 562 tests, Ruff,
+  gitleaks et OSV. `CodeQL` **vert** sur le même commit (run 52527365246).
+- Social public : `tests` **vert** sur `eb7dc8a` (run 52526547945) — tests Linux et Windows,
+  outils de sécurité Linux.
+- **Premier push et gitleaks.** Les premiers runs publics de l’application
+  (`tests` 52527090706) et du moteur (`Vérifier` 52526395692) ont échoué dans
+  `gitleaks-action` : l’action calcule `<premier-commit-poussé>^`, qui n’existe pas pour un
+  commit racine. Le correctif de workflow (`2e2be3c` et `7bef07c`) crée une base synthétique
+  vide non ancêtre de `main`, de sorte que l’intervalle balayé couvre tout l’historique au
+  premier push. Les reruns ci-dessus sont verts. Le scan gitleaks local des trois historiques
+  publics et des archives n’a trouvé aucun secret.
+- **CodeQL actif sur les dépôts publics.** Application : 3 alertes ouvertes dans la copie
+  vendue du moteur (`vendor/veille.py:3484` et `:6488`, `py/empty-except` ; `:6610`,
+  `py/missing-equals`). Moteur : les 3 mêmes dans `veille.py` plus 2
+  `py/unnecessary-lambda` dans `tests/test_api_pool.py:28,65`. Aucune sévérité de sécurité
+  n’est renseignée : ce sont des constats de qualité préexistants, sans capacité nouvelle.
+  **Décision de clôture 3A : différés et documentés ; aucun test ni contrôle supprimé.** Le
+  social n’a pas de workflow CodeQL (l’API Code Scanning répond « no analysis found »).
+- Aucune protection de branche ni required check n’est appliquée sur les trois `main` publics
+  (API « Branch not protected »). Ce réglage n’a pas été modifié ; il reste à décider par le
+  propriétaire.
+- Les trois nouveaux dépôts n’ont **aucun secret Actions** (API `actions/secrets` = 0). Le
+  job application lit le moteur public avec `github.token`. L’ancien `ENGINE_TOKEN` et le
+  PAT local restent des éléments de l’archive privée. Le jeton OAuth de GitHub CLI est dans
+  le keyring (`gh auth status`), jamais dans le dépôt.
 - Le stockage local chiffré `secret.dpapi` contient les clés de collecte et les identifiants de
   canaux. Après le remplacement initial par le jeton OAuth court de GitHub CLI, le propriétaire
   a régénéré un PAT fin granulaire et l’a saisi dans Réglages → Réglages avancés → jeton GitHub.
   Le 26 décembre, le magasin toujours à 11 entrées (dix autres inchangées) s’authentifie en
   HTTP 200 comme `itsanewborn-GIT`, avec une expiration GitHub annoncée au **26 mars 2027 à
   12:02 UTC** ; ce jeton est différent de celui de GitHub CLI. À renouveler avant cette date.
-  Le secret Actions `ENGINE_TOKEN` reste séparé et n’est pas le jeton de l’application locale.
+  Le secret Actions `ENGINE_TOKEN` appartient à l’archive privée et n’est pas le jeton de
+  l’application locale.
   Après régénération du PAT, l’ancien `ENGINE_TOKEN` a renvoyé 401 : le nouveau PAT, qui lit
   bien le moteur privé (HTTP 200), a été remis dans le secret Actions par stdin le 26 décembre
   à 13:27 UTC, sans affichage. Le propriétaire a aussi remplacé la clé Ransomware.live par une
@@ -98,9 +131,10 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
 
 - Le moteur est vérifié par empreinte avant exécution. Ne pas modifier `vendor/veille.py` ni
   `vendor/engine.json` à la main : corriger le moteur, puis ré-épingler avec
-  `tools/fetch_engine.py`. `--verify` local contrôle les octets ; `--verify --reseau` exige
-  une authentification pour les dépôts privés. Le téléchargement passe par l’API Contents en
-  mode brut ; l’envoi du jeton est couvert par les tests.
+  `tools/fetch_engine.py`. `--verify` local contrôle les octets ; `--verify --reseau` recoupe
+  le commit épinglé sur le dépôt public du moteur (le `github.token` du workflow suffit). Le
+  téléchargement passe par l’API Contents en mode brut ; l’envoi du jeton est couvert par
+  les tests.
 - Ne pas publier de tag ni lancer de release sans accord explicite. La version, les numéros et
   la comparaison des mises à jour restent des décisions du propriétaire.
 - Tests application : **912** (Windows 886 réussis/26 ignorés ; 903/9 sous Linux) ; moteur **562**
@@ -376,8 +410,9 @@ comme protégées avant leur republication sur `gh-pages`.
 - Les runs réels, l’aperçu et les envois du 26 décembre sont décrits plus haut ; aucune
   nouvelle collecte réelle n’a été relancée pendant la clôture et l’état des tâches
   planifiées est resté inchangé.
-- Le workflow de release, les attestations, les artefacts figés, le déploiement Pages et les
-  tests de mise à jour sur l’API réelle ne sont pas rejoués depuis la migration.
+- Le workflow de release, les attestations, les artefacts figés et les tests de mise à jour
+  sur l’API réelle ne sont pas rejoués depuis la migration. Le déploiement Pages a été
+  rejoué et vérifié le 29 décembre 2026.
 - Reproductibilité Linux non mesurée ; les archives Windows ont été mesurées deux fois
   identiques auparavant. La limite de glibc reste suivie.
 - OSV couvre les dépendances épinglées avec une exception unique et expirante pour Pillow
@@ -386,9 +421,9 @@ comme protégées avant leur republication sur `gh-pages`.
 - Le dernier paquet d’audit complet est antérieur à la migration et à ReportLab 5.2.0 : il ne
   représente pas le HEAD courant. En reconstruire un seulement après stabilisation, sans le
   présenter comme un audit externe réussi.
-- CodeQL n’a pas tourné avant l’ouverture publique ; sur le social, aucun workflow CodeQL
-  n’est encore présent. Les résultats post-bascule sont à vérifier et à consigner, jamais à
-  présumer verts.
+- CodeQL a tourné après l’ouverture publique : 3 alertes qualité dans l’application (copie
+  du moteur) et 5 dans le moteur, détaillées dans la section CI et différées par la décision
+  3A. Le social n’a pas de workflow CodeQL ; l’analyse n’y est pas disponible.
 - Le backlog de fond non réalisé le 29 décembre est explicitement différé (source_runs et
   seuils sur deux semaines, sémaphores par hôte, cache HTTP, manifeste de source/typage/fuzzing,
   manifeste de mise à jour signé, préflight/rollback, reproductibilité Linux,
