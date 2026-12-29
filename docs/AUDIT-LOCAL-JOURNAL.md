@@ -276,7 +276,7 @@ formes non conformes (étiquette, ellipse, fragment séparé, mélange de fichie
   SBOM et `SHA256SUMS` sont publiés ; les six attestations Sigstore ont été vérifiées.
 - **Procédure de vérification locale de la release.** Télécharger l'archive dans le dossier de
   vérification dédié, extraire le zip, le supprimer, conserver seulement le dossier
-  applicatif. Pour 1.0.1, le dossier `D:\SecDailyBrief-1.0.1-win64` a été comparé au zip :
+  applicatif. Pour 1.0.1, le dossier `D:\SecDailyBrief\SecDailyBrief-1.0.1-win64` a été comparé au zip :
   1 626 fichiers, 0 écart ; l'exécutable porte le SHA-256
   `70c6398b585b06ad50f8176da1cb087b253a1a1fdd9f4cb4dcd79ac972968fd4`. Le run de contrôle
   `SecDailyBrief.exe --preview`, avec les données réelles, s'est terminé avec le code 0 :
@@ -306,3 +306,32 @@ formes non conformes (étiquette, ellipse, fragment séparé, mélange de fichie
 - **Modèle.** `openai/gpt-oss-20b` a été retiré du profil après une réponse vide ; Mistral 5
   Flash a effectué les deux revues Qualité. Le propriétaire a rappelé qu'un modèle de la
   même famille que celui d'un autre rôle ne constitue pas un regard distinct.
+
+## 9. Hashtag, BlueSky et règle de dépôt (29 décembre 2026)
+
+- **Hashtag et partage.** Moteur PR #1 (`0dad1a8`, merge `67f6952`) : en-tête
+  `🚨 New #Cybersecurity alerts`, partage quotidien et d'alerte recomposés sur le gabarit
+  d'alerte, pas de ligne finale ; Social PR #2 (`48b9d45`, merge `6d79e18`) : même en-tête
+  sur X, Bluesky, Discord et Telegram. CI moteur 566 tests (564/2), Social 341, Ruff vert.
+  Changement de texte sans nouvelle surface : pas de run à quatre regards.
+- **BlueSky moteur.** Run `2026-12-29-engine-bluesky-alertes`,
+  `67f6952..9d13248` : 3 constats mineurs (Logique 1 durcissement, Qualité 1, Adversaire 1),
+  Sécurité 0. Décisions : retry générique documenté ; compteur conservateur documenté et
+  testé ; mot de passe normalisé ; repli `None` au lieu d'une `AssertionError` ;
+  limitation à `bsky.social` documentée. Corrections `2ef6991`, PR #3 fusionnée `327d5da`.
+  La PR #2 avait été fusionnée avant la porte : écart de procédure, à ne pas répéter.
+- **BlueSky application.** Run `2026-12-29-app-bluesky-alertes`,
+  `21a3abc..6801bc5` : 5 constats (Qualité 2, Adversaire 3), Sécurité 0, Logique 0.
+  Décisions : test de canal dédié conservé et documenté ; révocation des identifiants
+  corrigée ; mot de passe normalisé et repli propre reportés dans le moteur ; limitation
+  `bsky.social` documentée dans les neuf langues. Corrections `b4cfdc4`, ré-épinglage
+  `327d5da`, PR #2 fusionnée `13a56a2`. Aucun `critical`/`major`, pas de Passe 2.
+  Tests : app 917 (local 891/26, CI Windows 892/25, Linux 908/9), moteur 583 (local 579/4,
+  CI 581/2), Social 341.
+- **Dépôts.** 1.0.1 déplacé dans `D:\SecDailyBrief\SecDailyBrief-1.0.1-win64`. Build local
+  non publié `13a56a2` déposé dans
+  `D:\SecDailyBrief\SecDailyBrief-1.0.1-non-publie-2026-12-29` ; `--preview` : mode preview,
+  204/204 sources, 0 erreur, 0 livraison, `nothing sent, state untouched`. L'ouverture
+  graphique de 1.0.1 a réussi ; le clic aperçu n'a rien montré car le processus CUA n'hérite
+  pas de la variable utilisateur (il lit `%APPDATA%`) : aperçu interactif à refaire.
+  La règle est inscrite dans `AGENTS.md`, `docs/RELEASE.md` et le handover.
