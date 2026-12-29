@@ -46,7 +46,8 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
 - **Hashtag.** Moteur PR #1 (`0dad1a8`, merge `67f6952`) et Social PR #2 (`48b9d45`, merge
   `6d79e18`) : en-tête `🚨 New #Cybersecurity alerts`, sans ligne finale. Les textes
   « Partager sur » X/Bluesky/Telegram du mail sont recomposés sur le même gabarit ; Discord
-  garde son logo sans préremplissage ; Orca garde `AI security alert`. CI moteur 566 tests
+  reste sans préremplissage (logo retiré ensuite, voir ci-dessous) ; Orca garde
+  `AI security alert`. CI moteur 566 tests
   (564/2 en CI Linux), Social 341 tests Linux et Windows, Ruff vert. Ce correctif de texte
   n'a pas déclenché de nouvelle surface et n'a pas fait l'objet d'un run à quatre regards.
 - **BlueSky — application et moteur.** L'application a un canal `alerte_bluesky` (identifiant
@@ -55,6 +56,18 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   déterministe, `getRecord` puis `putRecord`, 300 unités conservatrices / 3 000 octets,
   échec certain en file, incertain non rejoué, identifiant et mot de passe absents des
   journaux et de la file. L'application est ré-épinglée sur `327d5da`.
+- **Test BlueSky.** Le propriétaire a validé le 29 décembre 2026 en conditions réelles le
+  bouton **Tester Bluesky** (`Tester Bluesky` OK). Le mot de passe d'application a été créé
+  via le chemin corrigé : **Paramètres → Confidentialité et sécurité → Mots de passe
+  d'application → Ajouter un mot de passe d'application**. Aucun mot de passe n'est présent
+  dans les dépôts.
+- **Logo Discord retiré.** Le propriétaire a décidé le 29 décembre 2026 de ne plus utiliser
+  le logo Discord : le pied « Partager sur » affiche un simple lien texte `Discord` vers
+  `https://discord.com/app`, sans image. Les logos X, Bluesky et Telegram restent. Social
+  retire `discord.png` de sa liste blanche d'images et de sa CSP ; le fichier reste sur
+  `gh-pages` pour les anciens mails et pages déjà publiés, qui n'ont pas été régénérés.
+  Détail et conditions de marque : `docs/LOGOS.md` du dépôt Social. Décision de prudence,
+  pas une conclusion juridique.
 - **Audits.** Runs `2026-12-29-engine-bluesky-alertes` (`67f6952..9d13248`, 3 constats :
   Logique 1, Qualité 1, Adversaire 1) et `2026-12-29-app-bluesky-alertes`
   (`21a3abc..6801bc5`, 5 constats : Qualité 2, Adversaire 3). Sécurité 0, Logique applicative
@@ -233,7 +246,7 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   Ruff vert. La wheel application 1.0.1 se construit avec
   les métadonnées PEP 639 (licence SPDX et fichiers LICENSE/NOTICE) et a passé le 29 décembre
   2026 un smoke test dans un environnement virtuel propre (`version 1.0.1`, `--help` code 0).
-  Le contrat SQLite réel moteur épinglé → `tendances.charger` est couvert par `tests/test_contrat_sqlite.py`. Le chantier 3 a commencé par la mesure HTTP passive (`http_metrics.json`, par hôte, sans URL complète) ; limites et cache restent à décider sur ces mesures. Les boutons « Tester Slack/Discord/Telegram » ont été validés en conditions réelles par le propriétaire le 27 décembre 2026 (message de test explicite, sans consommation d'état). Le bouton « Tester Bluesky » n'a pas encore été validé en conditions réelles. Les tests documentaires vérifient les renvois,
+  Le contrat SQLite réel moteur épinglé → `tendances.charger` est couvert par `tests/test_contrat_sqlite.py`. Le chantier 3 a commencé par la mesure HTTP passive (`http_metrics.json`, par hôte, sans URL complète) ; limites et cache restent à décider sur ces mesures. Les boutons « Tester Slack/Discord/Telegram » ont été validés en conditions réelles par le propriétaire le 27 décembre 2026 (message de test explicite, sans consommation d'état). Le bouton « Tester Bluesky » a été validé en conditions réelles par le propriétaire le 29 décembre 2026. Les tests documentaires vérifient les renvois,
   les compteurs et les dépendances hachées.
 - **Vérifier la release téléchargée, pas seulement le workflow.** Télécharger le zip dans le
   dossier de vérification, l'extraire, supprimer le zip, garder le dossier applicatif,
