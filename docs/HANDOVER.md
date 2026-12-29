@@ -33,11 +33,16 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   épingle ce même commit dans `vendor/engine.json`, `vendor/veille.py` 556 071 octets,
   SHA-256 `ed163c820d00f8fdfffa60a5d86c1d455dc073d8104bff2650e34e31b3eed1d0`), social public
   `main` **`46facbc`** (PR #3, Discord retiré de la CSP et des logos).
-- État des tâches vérifié le 29 décembre 2026 : SecDailyBrief et SecDailyBrief-VulDB sont
-  **Ready** ; SecDailyBrief-AuditInputs-Sync, SecDailyBrief-social-Alerte et
-  SecDailyBrief-social-Jour sont **Disabled**. `SecDailyBrief-Alerte` est **absente** car
-  `alertes_immediates` vaut `false` dans `D:\SecDailyBrief-data\config.json` ; les autres
-  canaux d'alerte y sont aussi désactivés. Ne pas changer ces états sans accord explicite.
+- État des tâches vérifié le 29 décembre 2026 au soir : SecDailyBrief, SecDailyBrief-Alerte
+  et SecDailyBrief-VulDB sont **Ready**, toutes pointant vers le premier build en attente
+  `D:\SecDailyBrief\SecDailyBrief-1.0.1-non-publie-2026-12-29\SecDailyBrief.exe`.
+  SecDailyBrief-AuditInputs-Sync, SecDailyBrief-social-Alerte et SecDailyBrief-social-Jour
+  sont **Disabled**. La configuration de `D:\SecDailyBrief-data` a été modifiée par le
+  propriétaire après son test : `alertes_immediates=true`, `alerte_mail=true`,
+  `alerte_discord=true`, `alerte_telegram=true`, `alerte_bluesky=true`. Aucune publication
+  Bluesky réelle n'est encore journalisée ; le dernier run d'alerte journalisé est 17:19.
+  Le nouveau build `...-sans-logo-discord` n'est pas encore celui des tâches ; ne pas
+  changer les états sans accord explicite.
 - Les données utilisateur restent dans `D:\SecDailyBrief-data`, hors Git. Ne pas les modifier
   depuis les tests ni les inclure dans un paquet.
 
@@ -61,7 +66,8 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   bouton **Tester Bluesky** (`Tester Bluesky` OK). Le mot de passe d'application a été créé
   via le chemin corrigé : **Paramètres → Confidentialité et sécurité → Mots de passe
   d'application → Ajouter un mot de passe d'application**. Aucun mot de passe n'est présent
-  dans les dépôts.
+  dans les dépôts. Le propriétaire a ensuite activé les alertes immédiates et le canal
+  BlueSky dans l'application ; Social reste désactivé.
 - **Logo Discord retiré.** Le propriétaire a décidé le 29 décembre 2026 de ne plus utiliser
   le logo Discord : le pied « Partager sur » affiche un simple lien texte `Discord` vers
   `https://discord.com/app`, sans image. Les logos X, Bluesky et Telegram restent. Social
@@ -252,7 +258,7 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   Ruff vert. La wheel application 1.0.1 se construit avec
   les métadonnées PEP 639 (licence SPDX et fichiers LICENSE/NOTICE) et a passé le 29 décembre
   2026 un smoke test dans un environnement virtuel propre (`version 1.0.1`, `--help` code 0).
-  Le contrat SQLite réel moteur épinglé → `tendances.charger` est couvert par `tests/test_contrat_sqlite.py`. Le chantier 3 a commencé par la mesure HTTP passive (`http_metrics.json`, par hôte, sans URL complète) ; limites et cache restent à décider sur ces mesures. Les boutons « Tester Slack/Discord/Telegram » ont été validés en conditions réelles par le propriétaire le 27 décembre 2026 (message de test explicite, sans consommation d'état). Le bouton « Tester Bluesky » a été validé en conditions réelles par le propriétaire le 29 décembre 2026. Les tests documentaires vérifient les renvois,
+  Le contrat SQLite réel moteur épinglé → `tendances.charger` est couvert par `tests/test_contrat_sqlite.py`. Le chantier 3 a commencé par la mesure HTTP passive (`http_metrics.json`, par hôte, sans URL complète) ; limites et cache restent à décider sur ces mesures. Les boutons « Tester Slack/Discord/Telegram » ont été validés en conditions réelles par le propriétaire le 27 décembre 2026 (message de test explicite, sans consommation d'état) ; Discord et Telegram ont été retestés avec succès par le propriétaire le 29 décembre 2026. Le bouton « Tester Bluesky » a été validé en conditions réelles par le propriétaire le 29 décembre 2026. Les tests documentaires vérifient les renvois,
   les compteurs et les dépendances hachées.
 - **Vérifier la release téléchargée, pas seulement le workflow.** Télécharger le zip dans le
   dossier de vérification, l'extraire, supprimer le zip, garder le dossier applicatif,
