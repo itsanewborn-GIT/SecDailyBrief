@@ -26,6 +26,14 @@
   keep their existing `AI security alert` format. Social **341** tests in CI; engine **566**
   tests in CI (564 passed/2 skipped on Linux) for the hashtag commit.
 
+### Fixed
+
+- **BlueSky app-password guide path.** The README, the revocation section and the
+  nine-language help now give the current path: **Settings → Privacy & security → App
+  passwords → Add App Password** (French: **Paramètres → Confidentialité et sécurité → Mots
+  de passe d'application → Ajouter un mot de passe d'application**). The previous
+  "Settings → App Passwords" shortcut did not match the interface shown by the owner.
+
 ## 1.0.1, 25 December 2026
 
 Version publiée le 29 décembre 2026 sous le tag `v1.0.1` et la release GitHub du même jour, après accord explicite du propriétaire. Le code est public depuis le 29 décembre 2026. Elle succède à la version unifiée 1.0.0. Complétée le 29 décembre 2026 par la clôture SOC-04 à SOC-08, les métadonnées PEP 639 et la correction des alertes CodeQL de qualité.

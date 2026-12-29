@@ -140,7 +140,8 @@ def test_le_readme_contient_le_guide_illustre_des_canaux():
     assert "if-a-credential-leaks" in titres
     assert '<a id="if-a-webhook-leaks"></a>' in texte
     assert "bluesky" in titres
-    assert "App Passwords" in _sous_section(section, "BlueSky")
+    assert "Privacy & security" in _sous_section(section, "BlueSky")
+    assert "App passwords" in _sous_section(section, "BlueSky")
     for bouton in ("Tester Slack", "Tester Discord", "Tester Telegram", "Tester Bluesky"):
         assert bouton in _sous_section(section, "Testing a channel")
     chemin_redirection = RACINE / "docs" / "ALERTES.md"
