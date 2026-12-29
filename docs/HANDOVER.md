@@ -28,11 +28,11 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   `c7a71236620364a5aa230df8fc1043c43e322f86`, sur
   `b9312ab456811e2be4bc8baaf84da4e24fadc92b`.
 - Version locale : **1.0.1**, publiée. La numérotation repart de zéro et suit **1.0.0 → 1.0.1 → 1.0.2** ; seul le dernier chiffre monte, **uniquement à la demande explicite du propriétaire**. La prochaine version est donc **1.0.2** quand elle sera demandée. Le travail local ordinaire ne change pas la version et ne crée pas de release. `updates.plus_recente` compare les trois nombres sans restriction de lignée ; toute version strictement supérieure est proposée.
-- Code de référence : application publique `main` **`a98eb45`** (PR #10, reprise du moteur
-  des divulgations officielles ; le tag v1.0.1 reste sur `5533e47`), moteur public `main`
-  **`dd321b8`** (l’application épingle ce commit dans `vendor/engine.json`,
+- Code de référence : application publique `main` **`0e82bff`** (PR #13, reprise du moteur
+  avec `ALERT_MAX` à 10 ; le tag v1.0.1 reste sur `5533e47`), moteur public `main`
+  **`5fb0b28`** (l’application épingle ce commit dans `vendor/engine.json`,
   `vendor/veille.py` 564 308 octets, SHA-256
-  `ceaa685d30a5cf77334f704fb7bbb28057091a10a9df755bf3fd257a432738e1`), social public
+  `9d4a3f9081d500bf7539eef24598edea3749731f97f8f68104b3ff86fe6cc33a`), social public
   `main` **`46facbc`** (PR #3, Discord retiré de la CSP et des logos).
 - État des tâches vérifié le 29 décembre 2026 au soir : SecDailyBrief, SecDailyBrief-Alerte
   et SecDailyBrief-VulDB sont **Ready**, toutes pointant vers le premier build en attente
@@ -43,10 +43,11 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   `alerte_discord=true`, `alerte_telegram=true`, `alerte_bluesky=true`. Aucune publication
   Bluesky réelle n'est encore journalisée ; le dernier run d'alerte journalisé est 17:19.
   Le nouveau build `...-sans-logo-discord` n'est pas encore celui des tâches ; ne pas
-  changer les états sans accord explicite. Le moteur des divulgations officielles est
-  fusionné (`dd321b8`) et l'application est ré-épinglée (`a98eb45`), mais aucun build ne
-  l'embarque encore : les trois tâches Ready utilisent toujours le premier build, sans ce
-  canal. Aucun repointage ni nouvelle construction n'a été fait à ce stade.
+  changer les états sans accord explicite. Le moteur des divulgations officielles et la
+  hausse du plafond sont fusionnés (`5fb0b28`, application `0e82bff`) ; un build local non
+  publié a été déposé (voir la section « Divulgations officielles d'incident »), mais les
+  trois tâches Ready utilisent toujours le premier build. Aucun repointage n'a été fait :
+  le propriétaire a dit qu'il déciderait du repointage plus tard.
 - Les données utilisateur restent dans `D:\SecDailyBrief-data`, hors Git. Ne pas les modifier
   depuis les tests ni les inclure dans un paquet.
 
@@ -155,23 +156,47 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   Une preuve de Qualité inexacte a été corrigée par son auteur après rejet du validateur ;
   un champ `$schema` en trop a été retiré par l'auteur du rapport Sécurité. Aucun modèle
   n'a été retiré.
-- **Contrôles.** Moteur : **590 passed, 4 skipped**, Ruff `F,E9,B` vert ; CI `Vérifier` et
-  CodeQL verts sur `1e6db41` puis sur le merge `dd321b8` de `main` ; 0 alerte Code Scanning
+- **Hausse du plafond (29 décembre 2026).** Sur demande du propriétaire, `ALERT_MAX` passe
+  de 5 à 10 par défaut et `.github/workflows/alerte.yml` passe à 10. Le même plafond borne
+  les alertes ordinaires et Orca ; les divulgations officielles restent prioritaires, dix
+  d'entre elles peuvent remplir un passage et le reste attend le suivant. Run
+  `2026-12-29-engine-alert-max-dix` (`dd321b8..d543df2`) : 2 constats mineurs (Logique 1,
+  Qualité 1) sur un test du défaut sensible aux surcharges d'environnement, corrigés par
+  `ea1d52e` (sous-processus isolé, couvre aussi `ALERT_MAX` et `ALERTE_MAX`) ; Sécurité 0,
+  Adversaire 0. Moteur PR #6, merge `5fb0b28` ; application PR #13, merge `0e82bff`.
+- **Contrôles.** Moteur : **591 passed, 4 skipped**, Ruff `F,E9,B` vert ; CI `Vérifier` et
+  CodeQL verts sur `ea1d52e` puis sur le merge `5fb0b28` de `main` ; 0 alerte Code Scanning
   ouverte. Application : **892 passed, 26 skipped**, Ruff vert, `relire_tests.py
   --exceptions` 101 acceptés / 0 nouveau, `bump_version.py --check` cohérent ; CI tests,
-  secrets, dépendances et CodeQL verts sur la PR #10. `gitleaks` n'a trouvé aucun secret
+  secrets, dépendances et CodeQL verts sur la PR #13. `gitleaks` n'a trouvé aucun secret
   sur les plages de commits ajoutées ; le scan des lignes ajoutées (e-mails, IPv4, chemins
   utilisateur, jetons) n'a rien trouvé. Sonde en direct en lecture seule sur le flux Google
   le 29 décembre 2026 : 1 article collecté, `Unauthorized exfiltration from a testing
   environment` marqué `incident_officiel`, score 5, retenu par `preselect` puis
   `choose_alerts` ; aucun envoi déclenché.
+- **Build local non publié (29 décembre 2026).** Construit depuis `main` application
+  `0e82bff` (moteur `5fb0b28`) et déposé, extrait de `SecDailyBrief-1.0.1-win64.zip`, dans
+  `D:\SecDailyBrief\SecDailyBrief-1.0.1-non-publie-2026-12-29-divulgations-incident` :
+  1 578 fichiers, 0 absent, 0 écart avec la sortie de build. `SecDailyBrief.exe` :
+  7 454 593 octets, SHA-256
+  `07feba270fdec2046c0fa7a0e190a1867668fe8f48103c671a99c0bb591e759d` ; archive SHA-256
+  `911d5091b0f8a92174ec4cd837aaa24b2874af01b7040d3acd9dc3d8772af3d2` ; moteur embarqué
+  SHA-256 `9d4a3f9081d500bf7539eef24598edea3749731f97f8f68104b3ff86fe6cc33a`, `ALERT_MAX`
+  vérifié à 10. Aucun tag, aucune release GitHub, version locale toujours 1.0.1.
+  `--preview` CLI avec `SECDailyBrief_DATA=D:\SecDailyBrief-data` : code 0, mode
+  `preview`, 206 tentées, 205 ok, 1 erreur (SEC EDGAR bloqué), 2 désactivées,
+  `deliveries: []` ; journal `Preview ... written, nothing sent, state untouched`. Environ
+  122,7 s. L'ouverture graphique via CUA a réussi ; le clic « Voir un aperçu » n'a pas
+  déclenché d'aperçu visible (le processus lancé par CUA n'hérite pas de
+  `SECDailyBrief_DATA`) : aperçu interactif non vérifié, comme pour les builds
+  précédents. Les tâches planifiées n'ont pas été repointées.
 - **Limites retenues.** Détection par mots-clés : des formulations rares peuvent échapper
   et un faux positif résiduel reste possible ; EDGAR est un flux réglementaire, tout
   déposant 8-K est traité comme source officielle (périmètre demandé), pas un blog
   d'éditeur ; SEC EDGAR répond HTTP 403 depuis l'environnement d'évaluation, la source
   n'est couverte que par fixture hors ligne ; Anthropic n'a pas de RSS officiel. Le canal
-  est prioritaire avant `ALERT_MAX` : cinq divulgations officielles ou plus dans un même
-  passage peuvent occuper les cinq places d'alerte.
+  est prioritaire avant `ALERT_MAX` (défaut 10) : dix divulgations officielles ou plus dans
+  un même passage peuvent occuper les dix places d'alerte.
 
 ## Release 1.0.1 — archive téléchargée, extraite et testée (29 décembre 2026)
 
@@ -656,9 +681,14 @@ comme protégées avant leur republication sur `gh-pages`.
 - Le canal des divulgations officielles d'incident n'a pas de vérification en direct de
   SEC EDGAR (HTTP 403 depuis l'environnement) et sa détection reste heuristique par
   mots-clés ; ces limites sont documentées dans README/SOURCES du moteur et ci-dessus.
-  Aucun build de l'application n'embarque encore le moteur `dd321b8` : les tâches
-  planifiées restent sur l'ancien moteur tant qu'un build et un repointage ne sont pas
-  décidés explicitement.
+  Un build local non publié embarque le moteur `5fb0b28` (voir ci-dessus), mais les
+  tâches planifiées restent sur l'ancien moteur tant que le propriétaire ne décide pas du
+  repointage ; aucun build publié ne l'embarque encore. L'aperçu interactif de ce build
+  n'a pas été vérifié via CUA ; le `--preview` CLI l'a été.
+- Test applicatif `test_le_lanceur_travaille_dans_l_etat_propre_a_l_edition` : le mot de
+  passe factice `x` masque toute ligne de sortie contenant `x`, y compris un chemin
+  temporaire qui en contient. La suite a été rejouée à **892 passed, 26 skipped** avec un
+  dossier temporaire sans `x` ; fragilité préexistante, non corrigée dans ce lot.
 
 ## Reste à faire ou à choisir
 
@@ -677,6 +707,11 @@ Décisions du propriétaire du 29 décembre 2026 :
   après une réponse vide ; Hy4 Flash a été refusé comme remplaçant car Hy4.1 Flash était
   déjà le Logique. Les revues ont été faites avec Mistral 5 Flash ; GLM Flash Latest et
   Mistral 5 Nano restent des alternatives distinctes autorisées.
+- **Plafond d'alertes** : monter `ALERT_MAX` de 5 à 10 (moteur PR #6, application PR #13) ;
+  les divulgations officielles restent prioritaires avant la troncature.
+- **Build local** : construire et déposer un build Windows **non publié** de la version
+  1.0.1 (moteur `5fb0b28`) sous `D:\SecDailyBrief` ; le repointage des tâches sera décidé
+  plus tard, aucune release 1.0.2 n'est demandée.
 
 ## Décisions de backlog conservées
 
@@ -684,6 +719,11 @@ Décisions du propriétaire du 29 décembre 2026 :
   trois dépôts publics après clôture locale, scan et reconstruction des pages ; backlog de
   fond différé (3A) ; Qualité finalement confiée à Mistral 5 Flash après retrait de
   gpt-oss-20b et refus d'Hy4 Flash (même famille que le Logique).
+- **Presse/incident — idée retenue le 29 décembre 2026 pour plus tard** : ajouter un canal
+  d'alerte distinct pour les divulgations d'incident relayées par la presse, avec une
+  classification « presse/incident » séparée du filtrage stack/CVE. Flux cités : The
+  Hacker News, BleepingComputer, Krebs on Security, déjà catalogués pour le rapport
+  quotidien. Aucune intégration en alerte n'est faite en l'état.
 - OpenCTI : jamais une dépendance du cœur ; intégration aval facultative seulement. Export
   STIX 2.1 optionnel en fichier et connecteur `pycti` séparé opt-in, à étudier plus tard.
 - Malpedia : enrichissement optionnel en backlog uniquement (accès sur invitation, CC BY-NC-SA

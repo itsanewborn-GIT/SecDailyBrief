@@ -57,6 +57,9 @@ trois Disabled ; ne pas changer leur état sans accord explicite.
 - [x] Canal des divulgations officielles d'incident livré : moteur PR #5 (`dd321b8`),
   application PR #10 (`a98eb45`), audit local à quatre regards en quatre tours et tests
   consignés dans le handover.
+- [x] Plafond d'alertes porté à 10 (`ALERT_MAX` et workflow d'alerte) : moteur PR #6
+  (`5fb0b28`), application PR #13 (`0e82bff`), build local non publié déposé ; repointage
+  des tâches laissé à la décision ultérieure du propriétaire.
 - [ ] Vérifier le flux SEC EDGAR en direct depuis un réseau autorisé : HTTP 403 depuis cet
   environnement, couverture hors ligne uniquement.
 - [ ] Sémaphores par hôte et cache HTTP conditionnel ETag/Last-Modified — différés (3A).
@@ -77,6 +80,11 @@ trois Disabled ; ne pas changer leur état sans accord explicite.
 - [ ] Dimensionner la rétention de l’historique source_runs/EPSS/cache — différé (3A).
 - [ ] Relire le [modèle de menace](THREAT-MODEL.md) avec le propriétaire — différé (3A) ;
   licence Debian en attente.
+- [ ] **Idée retenue le 29 décembre 2026 pour plus tard — canal presse/incident.**
+  Ajouter un canal d'alerte distinct pour les divulgations d'incident relayées par la
+  presse, avec une classification « presse/incident » séparée du filtrage stack/CVE pour
+  éviter le bruit. Flux cités : The Hacker News, BleepingComputer, Krebs on Security, déjà
+  catalogués dans le rapport quotidien. Aucune intégration en alerte en l'état.
 - [x] **Avant l’ouverture publique** : reconstruction avec le rendu courant de toutes les
   pages historiques du social et de l’exemple, vérification CSP/assainissement/logos/
   conservation, republication sur `gh-pages`. Le nouveau site ne sert que des pages
