@@ -66,8 +66,9 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   `https://discord.com/app`, sans image. Les logos X, Bluesky et Telegram restent. Social
   retire `discord.png` de sa liste blanche d'images et de sa CSP ; le fichier reste sur
   `gh-pages` pour les anciens mails et pages déjà publiés, qui n'ont pas été régénérés.
-  Détail et conditions de marque : `docs/LOGOS.md` du dépôt Social. Décision de prudence,
-  pas une conclusion juridique.
+  Détail et conditions de marque :
+  [LOGOS.md](https://github.com/itsanewborn-GIT/SecDailyBrief-social/blob/main/docs/LOGOS.md)
+  du dépôt Social. Décision de prudence, pas une conclusion juridique.
 - **Audits.** Runs `2026-12-29-engine-bluesky-alertes` (`67f6952..9d13248`, 3 constats :
   Logique 1, Qualité 1, Adversaire 1) et `2026-12-29-app-bluesky-alertes`
   (`21a3abc..6801bc5`, 5 constats : Qualité 2, Adversaire 3). Sécurité 0, Logique applicative
