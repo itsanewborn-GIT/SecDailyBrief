@@ -202,7 +202,7 @@ setup wizard. A blue **?** beside a channel field shows a one-sentence summary o
 click it to open this section in your browser, with the corresponding illustration and
 steps.
 
-The images below are illustrative screenshots: provider menus move between versions, the
+The images below are illustrations, not screenshots: provider menus move between versions, the
 steps do not. They show no token or webhook of yours.
 
 Where do these addresses go? Not into `config.json`. A webhook URL is a credential: anyone who
@@ -230,9 +230,9 @@ password.
 ![Discord: Server Settings, Integrations, Webhooks](docs/img/discord-webhook.png)
 
 1. Open the server where the alerts should arrive, then **Server Settings**.
-2. In the left column, choose **Integrations**, then **Webhooks**, then **New Webhook**.
+2. In the left column, choose **Integrations**, then **Webhooks**, then **New Webhook** ①.
 3. Give it a name (`SecDailyBrief alerts`), and pick the channel it posts to.
-4. Click **Copy URL**. The address looks like
+4. Click **Copy URL** ③. The address looks like
    `https://discord.com/api/webhooks/123456789/AbCdEf…`.
 
 Paste that whole address into the Discord field. It is not a channel link and not an invite: if
@@ -246,7 +246,7 @@ Permissions needed: **Manage Webhooks** on that channel. You do not need to be t
 
 1. Go to <https://api.slack.com/apps>, create an app (or pick an existing one).
 2. In the app, open **Incoming Webhooks** and turn the feature on.
-3. Click **Add New Webhook to Workspace**, then choose the channel.
+3. Click **Add New Webhook to Workspace** ①, then choose the channel ③.
 4. Slack shows a URL like `https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXX`.
 
 Paste that address into the Slack field. It is tied to the channel you picked: to post in two
@@ -261,13 +261,13 @@ publish the app.
 
 Telegram needs **two** values, which is why this field has two boxes.
 
-1. Open a chat with **@BotFather**, send `/newbot`, choose a name and a username ending in
+1. Open a chat with **@BotFather**, send `/newbot` ①, choose a name and a username ending in
    `bot`. BotFather answers with a token like `123456789:AAH…`. That is the **first box**.
 2. The **second box** is the chat identifier. The simplest way to get it: add your bot to the
    channel or group, post a message there, then open
    `https://api.telegram.org/bot<your-token>/getUpdates` in a browser and read
    `"chat":{"id":-1001234567890, …`. Private chats have a positive id, groups and channels a
-   negative one, starting with `-100` for supergroups.
+   negative one, starting with `-100` for supergroups ②.
 3. Send your bot a message once, or it cannot write to you: a bot can never start a conversation.
 
 If the token is wrong, Telegram answers `401 Unauthorized`. If the bot is not in the chat, it
@@ -275,11 +275,12 @@ answers `403 Forbidden`: the two errors mean different things.
 
 ### Testing a channel
 
-The **Test Slack**, **Test Discord** and **Test Telegram** buttons send only an explicit test
-message, using the values currently typed in the form. They do not save those values and do not
-consume the alert state. A successful test displays `Message de test accepté par le service.`;
-an invalid field or an unreachable service displays an error and sends no alert. The e-mail
-channel has its own **Test sending** button in the setup wizard.
+The **Tester Slack**, **Tester Discord** and **Tester Telegram** buttons (the labels are
+currently displayed in French) send only an explicit test message, using the values currently
+typed in the form. They do not save those values and do not consume the alert state. A
+successful test displays `Message de test accepté par le service.`; an invalid field or an
+unreachable service displays an error and sends no alert. The e-mail channel has its own
+**Test sending** button in the setup wizard.
 
 ### If a webhook leaks
 

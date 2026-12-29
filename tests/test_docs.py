@@ -47,6 +47,13 @@ def _titres(fichier: Path) -> set[str]:
     return resultat
 
 
+def _sous_section(section: str, titre: str) -> str:
+    """Le contenu d'un titre H3 jusqu'au prochain H3 ou H2."""
+    debut = section.index(f"### {titre}\n") + len(f"### {titre}\n")
+    fin = section.find("\n### ", debut)
+    return section[debut:] if fin == -1 else section[debut:fin]
+
+
 def _resoudre(fichier: Path, chemin: str) -> Path | None:
     """Le fichier visé, ou None si le renvoi sort du dépôt (page GitHub, URL)."""
     if not chemin:
@@ -115,24 +122,30 @@ def test_le_readme_contient_le_guide_illustre_des_canaux():
     """Le « ? » ouvre le README : les captures, les étapes et les tests doivent y être."""
     texte = (RACINE / "README.md").read_text(encoding="utf-8")
     section = texte.split("## Connecting the alert channels", 1)[1].split("\n## ", 1)[0]
+    titres = _titres(RACINE / "README.md")
     attendus = {
         "Discord": ("discord-webhook.png", ("Server Settings", "Manage Webhooks")),
         "Slack": ("slack-webhook.png", ("Incoming Webhooks", "Add New Webhook")),
         "Telegram": ("telegram-bot.png", ("@BotFather", "getUpdates")),
     }
     for nom, (image, etapes) in attendus.items():
-        assert f"### {nom}" in section
-        assert f"](docs/img/{image})" in section
+        bloc = _sous_section(section, nom)
+        assert nom.lower() in titres
+        assert f"](docs/img/{image})" in bloc
         assert (RACINE / "docs" / "img" / image).is_file()
         for etape in etapes:
-            assert etape in section
+            assert etape in bloc
     assert "### Testing a channel" in section
-    for bouton in ("Test Slack", "Test Discord", "Test Telegram"):
-        assert bouton in section
-    redirection = (RACINE / "docs" / "ALERTES.md").read_text(encoding="utf-8")
+    assert "testing-a-channel" in titres
+    assert "if-a-webhook-leaks" in titres
+    for bouton in ("Tester Slack", "Tester Discord", "Tester Telegram"):
+        assert bouton in _sous_section(section, "Testing a channel")
+    chemin_redirection = RACINE / "docs" / "ALERTES.md"
+    redirection = chemin_redirection.read_text(encoding="utf-8")
     assert "../README.md#connecting-the-alert-channels" in redirection
-    for ancre in ("discord", "slack", "telegram"):
-        assert f"## {ancre.capitalize()}" in redirection
+    ancres = _titres(chemin_redirection)
+    for ancre in ("discord", "slack", "telegram", "checking-that-it-works", "if-a-webhook-leaks"):
+        assert ancre in ancres
 
 
 def test_le_readme_derive_ses_compteurs_du_moteur_epingle():
