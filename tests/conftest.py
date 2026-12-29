@@ -35,6 +35,7 @@ def planificateur_inerte(request, monkeypatch):
     if request.node.get_closest_marker("planificateur_reel"):
         return
     monkeypatch.setattr(schedule, "installer", lambda *a, **k: None)
+    monkeypatch.setattr(schedule, "remplacer_commande", lambda *a, **k: None)
     monkeypatch.setattr(schedule, "supprimer", lambda *a, **k: None)
     monkeypatch.setattr(schedule, "existe", lambda *a, **k: False)
     monkeypatch.setattr(schedule, "lister", lambda *a, **k: [])

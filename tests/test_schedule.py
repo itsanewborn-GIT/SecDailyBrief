@@ -484,6 +484,8 @@ def test_un_nom_de_tache_invalide_est_refuse_par_toutes_les_portes(appel, monkey
     planificateur_linux.existe,
     planificateur_linux.commande_installee,
     planificateur_linux.prochaine_execution,
+    lambda nom: planificateur_linux.remplacer_commande(
+        nom, Path("/opt/nouveau/SecDailyBrief"), "--run --planifie"),
 ])
 def test_le_planificateur_linux_refuse_un_nom_de_tache_invalide(appel, tmp_path, monkeypatch):
     """B-2 : le nom partait tel quel dans `nom.service` et `nom.timer`."""
@@ -493,3 +495,182 @@ def test_le_planificateur_linux_refuse_un_nom_de_tache_invalide(appel, tmp_path,
 
     with pytest.raises(ValueError):
         appel("SecDailyBrief;calc")
+
+
+@pytest.mark.planificateur_reel
+def test_remplacer_commande_windows_ne_change_que_la_commande(monkeypatch):
+    ancien_xml = _xml(Path(r"C:\Ancien\SecDailyBrief.exe"))
+    monkeypatch.setattr(schedule.sys, "platform", "win32")
+    monkeypatch.setattr(schedule, "_schtasks",
+                        lambda *a: subprocess.CompletedProcess(a, 0, ancien_xml, ""))
+    captures = []
+    monkeypatch.setattr(schedule, "installer",
+                        lambda xml, nom=schedule.NOM_TACHE: captures.append((xml, nom)))
+
+    schedule.remplacer_commande(schedule.NOM_TACHE,
+                                Path(r"C:\Nouveau\SecDailyBrief.exe"),
+                                "--run --planifie")
+
+    assert len(captures) == 1
+    xml, nom = captures[0]
+    assert nom == schedule.NOM_TACHE
+    avant = ElementTree.fromstring(ancien_xml)
+    apres = ElementTree.fromstring(xml)
+    assert apres.findtext("t:Actions/t:Exec/t:Command", namespaces=NS) == (
+        '"C:\\Nouveau\\SecDailyBrief.exe"')
+    assert apres.findtext("t:Actions/t:Exec/t:Arguments", namespaces=NS) == "--run --planifie"
+    for chemin in ("t:RegistrationInfo/t:Description",
+                   "t:Triggers/t:CalendarTrigger/t:StartBoundary",
+                   "t:Triggers/t:CalendarTrigger/t:ScheduleByDay/t:DaysInterval",
+                   "t:Settings/t:ExecutionTimeLimit"):
+        assert avant.findtext(chemin, namespaces=NS) == apres.findtext(chemin, namespaces=NS)
+
+
+@pytest.mark.planificateur_reel
+def test_remplacer_commande_refuse_une_tache_sans_action(monkeypatch):
+    monkeypatch.setattr(schedule.sys, "platform", "win32")
+    monkeypatch.setattr(
+        schedule, "_schtasks",
+        lambda *a: subprocess.CompletedProcess(
+            a, 0, f'<Task xmlns="{schedule.NS}"><Triggers /></Task>', ""))
+    monkeypatch.setattr(schedule, "installer",
+                        lambda *a, **k: pytest.fail("aucune installation attendue"))
+
+    with pytest.raises(OSError):
+        schedule.remplacer_commande(schedule.NOM_TACHE,
+                                    Path(r"C:\Nouveau\SecDailyBrief.exe"),
+                                    "--run --planifie")
+
+
+@pytest.mark.planificateur_reel
+def test_remplacer_commande_refuse_plusieurs_actions(monkeypatch):
+    xml = _xml(Path(r"C:\Ancien\SecDailyBrief.exe")).replace(
+        "</Actions>",
+        '<Exec><Command>"x"</Command><Arguments>--x</Arguments></Exec></Actions>',
+        1)
+    monkeypatch.setattr(schedule.sys, "platform", "win32")
+    monkeypatch.setattr(schedule, "_schtasks",
+                        lambda *a: subprocess.CompletedProcess(a, 0, xml, ""))
+    monkeypatch.setattr(schedule, "installer",
+                        lambda *a, **k: pytest.fail("aucune installation attendue"))
+
+    with pytest.raises(OSError):
+        schedule.remplacer_commande(schedule.NOM_TACHE,
+                                    Path(r"C:\Nouveau\SecDailyBrief.exe"),
+                                    "--run --planifie")
+
+
+def test_remplacer_commande_linux_ne_touche_qu_execstart(tmp_path, monkeypatch):
+    monkeypatch.setattr(planificateur_linux, "_dossier_unites", lambda: tmp_path)
+    service = tmp_path / "T.service"
+    timer = tmp_path / "T.timer"
+    service.write_text(
+        '[Service]\nType=oneshot\n'
+        'ExecStart="/usr/bin/python3" -m secdailybrief --run --planifie\n',
+        encoding="utf-8")
+    timer.write_text("[Timer]\nOnCalendar=*-*-* 06:00:00\n", encoding="utf-8")
+    appels = []
+    monkeypatch.setattr(
+        planificateur_linux, "_systemctl",
+        lambda *a: (appels.append(a), subprocess.CompletedProcess(a, 0, "", ""))[1])
+
+    planificateur_linux.remplacer_commande(
+        "T", PurePosixPath("/opt/nouveau/SecDailyBrief"), "--run --planifie")
+
+    assert service.read_text(encoding="utf-8") == (
+        '[Service]\nType=oneshot\n'
+        'ExecStart="/opt/nouveau/SecDailyBrief" --run --planifie\n')
+    assert timer.read_text(encoding="utf-8") == "[Timer]\nOnCalendar=*-*-* 06:00:00\n"
+    assert appels == [("daemon-reload",)]
+
+
+def test_remplacer_commande_linux_refuse_plusieurs_execstart(tmp_path, monkeypatch):
+    monkeypatch.setattr(planificateur_linux, "_dossier_unites", lambda: tmp_path)
+    service = tmp_path / "T.service"
+    original = "[Service]\nExecStart=/usr/bin/ancien --run\nExecStart=/usr/bin/autre --run\n"
+    service.write_text(original, encoding="utf-8")
+    monkeypatch.setattr(
+        planificateur_linux, "_systemctl",
+        lambda *a: subprocess.CompletedProcess(a, 0, "", ""))
+
+    with pytest.raises(OSError):
+        planificateur_linux.remplacer_commande(
+            "T", PurePosixPath("/opt/nouveau/SecDailyBrief"), "--run --planifie")
+
+    assert service.read_text(encoding="utf-8") == original
+
+
+def test_remplacer_commande_linux_restaure_si_reload_echoue(tmp_path, monkeypatch):
+    monkeypatch.setattr(planificateur_linux, "_dossier_unites", lambda: tmp_path)
+    service = tmp_path / "T.service"
+    original = '[Service]\nExecStart="/usr/bin/ancien" --run --planifie\n'
+    service.write_text(original, encoding="utf-8")
+    appels = []
+
+    def systemctl(*arguments):
+        appels.append(arguments)
+        aller = len(appels) == 1
+        return subprocess.CompletedProcess(
+            arguments, 1 if aller else 0, "", "refus" if aller else "")
+
+    monkeypatch.setattr(planificateur_linux, "_systemctl", systemctl)
+
+    with pytest.raises(OSError):
+        planificateur_linux.remplacer_commande(
+            "T", PurePosixPath("/opt/nouveau/SecDailyBrief"), "--run --planifie")
+
+    assert service.read_text(encoding="utf-8") == original
+    assert appels == [("daemon-reload",), ("daemon-reload",)]
+
+
+def test_remplacer_commande_linux_signale_une_restauration_impossible(
+        tmp_path, monkeypatch):
+    monkeypatch.setattr(planificateur_linux, "_dossier_unites", lambda: tmp_path)
+    service = tmp_path / "T.service"
+    original = '[Service]\nExecStart="/usr/bin/ancien" --run --planifie\n'
+    service.write_text(original, encoding="utf-8")
+    appels = []
+    ecrire = Path.write_text
+
+    def write_text(chemin, contenu, *arguments, **options):
+        appels.append((chemin, contenu))
+        if len(appels) == 2:
+            raise PermissionError("ecriture interdite")
+        return ecrire(chemin, contenu, *arguments, **options)
+
+    monkeypatch.setattr(Path, "write_text", write_text)
+    monkeypatch.setattr(
+        planificateur_linux, "_systemctl",
+        lambda *a: subprocess.CompletedProcess(a, 1, "", "rechargement refuse"))
+
+    with pytest.raises(OSError) as erreur:
+        planificateur_linux.remplacer_commande(
+            "T", PurePosixPath("/opt/nouveau/SecDailyBrief"), "--run --planifie")
+
+    assert "rechargement refuse" in str(erreur.value)
+    assert "ecriture interdite" in str(erreur.value)
+    assert len(appels) == 2
+    assert appels[1][1] == original
+
+
+def test_remplacer_commande_linux_restaure_si_reload_leve(tmp_path, monkeypatch):
+    monkeypatch.setattr(planificateur_linux, "_dossier_unites", lambda: tmp_path)
+    service = tmp_path / "T.service"
+    original = '[Service]\nExecStart="/usr/bin/ancien" --run --planifie\n'
+    service.write_text(original, encoding="utf-8")
+    appels = []
+
+    def systemctl(*arguments):
+        appels.append(arguments)
+        if len(appels) == 1:
+            raise subprocess.TimeoutExpired(arguments, 15)
+        return subprocess.CompletedProcess(arguments, 0, "", "")
+
+    monkeypatch.setattr(planificateur_linux, "_systemctl", systemctl)
+
+    with pytest.raises(OSError):
+        planificateur_linux.remplacer_commande(
+            "T", PurePosixPath("/opt/nouveau/SecDailyBrief"), "--run --planifie")
+
+    assert service.read_text(encoding="utf-8") == original
+    assert appels == [("daemon-reload",), ("daemon-reload",)]
