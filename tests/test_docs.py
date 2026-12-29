@@ -114,7 +114,7 @@ def test_launch_annonce_le_bon_nombre_de_sources():
     """m-4 et A15-L8 : le compte annonce suit les sources actives."""
     texte = (RACINE / "docs" / "launch.md").read_text(encoding="utf-8")
     assert not re.search(r"\b200\b.{0,40}\bsources?\b", texte, re.IGNORECASE)
-    assert "206 sources" in texte
+    assert "208 sources" in texte
     assert not re.search(r"\b23\s+CERT\b", texte)
 
 

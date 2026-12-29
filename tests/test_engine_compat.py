@@ -1163,7 +1163,7 @@ def test_la_copie_vendorisee_porte_le_repli_frenchbreaches_et_reactive_zataz():
     assert french["url_secours"] == "https://frenchbreaches.com/blog/feed.xml"
     assert not french.get("disabled")
     assert not zataz.get("disabled")
-    assert len(actifs) == 187
+    assert len(actifs) == 189
     assert "Zataz" in {s["name"] for s in actifs}
     threat = next(s for s in veille.RSS_SOURCES if s["name"] == veille.SOURCE_THREATCLUSTER)
     assert threat["url"] == "https://threatcluster.io/dark-web/feed.xml"
@@ -1356,3 +1356,23 @@ def test_la_copie_vendorisee_n_enrichit_que_les_cve_corroborees_par_deux_sources
     groupes_meme_source = {"Example": [article("Example", "CVE-2026-12345"),
                                        article("Example", "CVE-2026-12345", "-b")]}
     assert veille.enrich_with_cvelistv5(groupes_meme_source, enregistrement) == 0
+
+
+def test_la_copie_vendorisee_porte_le_canal_des_divulgations_officielles():
+    """Le canal d'alertes officielles doit être présent dans les octets vendus."""
+    noms = {source["name"] for source in veille.RSS_SOURCES}
+    assert {"OpenAI News", "SEC EDGAR 8-K (Item 1.05)"} <= noms
+    edgar = next(s for s in veille.RSS_SOURCES
+                 if s["name"] == "SEC EDGAR 8-K (Item 1.05)")
+    assert "action=getcurrent" in edgar["url"] and "type=8-K" in edgar["url"]
+    assert edgar["require_any_texte"] == (
+        "item 1.05", "items 1.05", "material cybersecurity incident")
+    assert {"Google Security Blog", "Microsoft Security", "AWS Security Blog",
+            "Apple Security Research", "OpenAI News", "SEC EDGAR 8-K (Item 1.05)"} <= set(
+                veille.OFFICIAL_INCIDENT_SOURCES)
+    assert veille._est_divulgation_incident_officielle(
+        "Google Security Blog",
+        "Unauthorized exfiltration from a testing environment",
+        "Security teams recently identified unauthorized external access.")
+    assert not veille._est_divulgation_incident_officielle(
+        "Google Security Blog", "How to prevent unauthorized access", "")

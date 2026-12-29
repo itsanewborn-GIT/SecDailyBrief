@@ -100,3 +100,8 @@ test_synthese_editions.py	font-size:14px;line-height:1.4	contrat de typographie 
 test_contrat_sqlite.py	SELECT etat, articles FROM source_runs	contrat SQLite lecture de l'historique source_runs
 test_audit_2026_12_15.py	4096	borne Telegram des messages d'alerte, contrat de taille
 test_secrets_tube.py	4096	borne Telegram des messages d'alerte, contrat de taille
+test_engine_compat.py	SEC EDGAR 8-K (Item 1.05)	nom de la source EDGAR, contrat du canal d'alertes officielles
+test_engine_compat.py	item 1.05	rubrique 8-K suivie par le canal, contrat de filtrage
+test_engine_compat.py	items 1.05	variante plurielle de la rubrique 8-K, contrat de filtrage
+test_engine_compat.py	material cybersecurity incident	formulation officielle suivie, contrat de filtrage
+test_engine_compat.py	type=8-K	type de formulaire SEC dans l'URL de la source, contrat de source
