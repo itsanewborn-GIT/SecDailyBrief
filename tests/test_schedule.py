@@ -635,7 +635,7 @@ def test_remplacer_commande_linux_signale_une_restauration_impossible(
     def write_text(chemin, contenu, *arguments, **options):
         appels.append((chemin, contenu))
         if len(appels) == 2:
-            raise PermissionError("refus")
+            raise PermissionError("ecriture interdite")
         return ecrire(chemin, contenu, *arguments, **options)
 
     monkeypatch.setattr(Path, "write_text", write_text)
@@ -648,7 +648,7 @@ def test_remplacer_commande_linux_signale_une_restauration_impossible(
             "T", PurePosixPath("/opt/nouveau/SecDailyBrief"), "--run --planifie")
 
     assert "rechargement refuse" in str(erreur.value)
-    assert "refus" in str(erreur.value)
+    assert "ecriture interdite" in str(erreur.value)
     assert len(appels) == 2
     assert appels[1][1] == original
 
