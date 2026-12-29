@@ -31,4 +31,5 @@ See [Testing a channel in the README](../README.md#testing-a-channel).
 
 ## If a webhook leaks
 
-See [If a webhook leaks in the README](../README.md#if-a-webhook-leaks).
+See [If a credential leaks in the README](../README.md#if-a-credential-leaks). The old
+`#if-a-webhook-leaks` anchor is kept in that section for existing links.

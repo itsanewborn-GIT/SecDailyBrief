@@ -11,8 +11,10 @@
   session on `https://bsky.social`, deterministic TID derived from the text, `getRecord`
   before `putRecord`, 300-grapheme / 3,000-byte bound, no secret in logs or in the retry
   queue. Same text is never posted twice; an existing record with different text is refused.
-  Engine **576** tests (Windows local 572 passed/4 skipped after the BlueSky suite). No real
-  send was made; activation remains a separate owner decision.
+  Engine **583** tests (Windows local 579 passed/4 skipped, CI 581 passed/2 skipped). The
+  audit corrections align password trimming, replace the unreachable assertion by a clean
+  fallback, and document the conservative local count and the retry of failed channels.
+  No real send was made; activation remains a separate owner decision.
 
 ### Changed
 

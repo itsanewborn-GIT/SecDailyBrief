@@ -91,7 +91,7 @@
 
 The engine itself lives in [`Sec_Daily_report-`](https://github.com/itsanewborn-GIT/Sec_Daily_report-)
 and is used here **without modifying it**: fetched at a pinned commit, checksummed, and
-configured from the outside. [`SOURCES.md`](https://github.com/itsanewborn-GIT/Sec_Daily_report-/blob/351a4e30d771e61744f57dfeb15ca7abdbca5164/SOURCES.md)
+configured from the outside. [`SOURCES.md`](https://github.com/itsanewborn-GIT/Sec_Daily_report-/blob/327d5dadf80e013d0cb7889b9ee633a9cfd67392/SOURCES.md)
 lists every source, and every candidate examined and refused with its measurements.
 
 The program does not run continuously: it wakes up, works for three to six minutes, then
@@ -235,13 +235,16 @@ SecDailyBrief.
    `SecDailyBrief` and copy the generated password: Bluesky shows it only once. Never use
    your main account password.
 2. The identifier is the account handle, for example `name.bsky.social` (a leading `@` is
-   accepted) or a DID.
+   accepted) or a DID. This channel targets accounts hosted on `bsky.social`; identifiers on
+   another personal data server are not resolved.
 3. Paste the identifier into the first box and the app password into the second, masked box.
 4. To revoke it later: **Settings → App Passwords**, delete that entry. Publishing stops on the
    next alert.
 
-Alerts are posted through the AT Protocol (`https://bsky.social`) and stay within the
-300-grapheme limit. The short link and the same alert header as the other channels are used.
+Alerts are posted through the AT Protocol (`https://bsky.social`) with a conservative local
+count of 300 units (NFC, combining marks excluded; extended grapheme clusters such as ZWJ
+emoji may count as several units), also capped at 3,000 UTF-8 bytes. The short link and the
+same alert header as the other channels are used.
 
 ### Discord
 
@@ -300,13 +303,20 @@ alert state. A successful test displays `Message de test accepté par le service
 field or an unreachable service displays an error and sends no alert. The e-mail channel has
 its own **Test sending** button in the setup wizard.
 
-### If a webhook leaks
+The **Tester Bluesky** button creates one explicit test post; alert delivery uses the same
+session endpoint with deterministic records, so a repeated test remains a separate, visible
+post and never consumes the alert state.
+
+<a id="if-a-webhook-leaks"></a>
+
+### If a credential leaks
 
 Delete it at the source: **Discord** → Integrations → Webhooks → your entry → *Delete*;
 **Slack** → your app → Incoming Webhooks → *Remove*; **Telegram** → @BotFather → `/revoke`;
 **BlueSky** → Settings → App Passwords → your entry → delete.
-The old address stops working immediately, and the application reports the channel as failing in
-the next report.
+For a webhook URL or a Telegram bot token, the old credential stops working immediately. For
+BlueSky, deleting the app password immediately prevents new sessions and publications. In each
+case the application reports the channel as failing on the next report.
 
 ## Principles
 
