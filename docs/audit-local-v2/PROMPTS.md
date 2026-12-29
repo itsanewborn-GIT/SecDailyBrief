@@ -251,12 +251,10 @@ schéma `constat-v2.schema.json` ; le lead vérifie les citations et rejoue les 
 - **Contexte préchargé** : diff figé, baseline et résultats de tests sont fournis ; budget
   indicatif de 4 à 6 appels d'outils par relecteur ; le lead rejoue la suite complète.
 - **Modèles (29 décembre 2026)** : Sécurité Nemotron 3.5 Super VL ; Logique Hy4.1 Flash ;
-  Qualité **gpt-oss-20b** (`openai/gpt-oss-20b`, payant, 0,03/0,13 $ par million de tokens),
-  qui remplace Copilot après deux Passes Qualité sans constat concret ; Adversaire et contrôle
-  décisif Muse Ember 1.1. Copilot n'est plus le relecteur Qualité ; il reste un sous-agent
-  ponctuel possible. Mistral 5 Flash n'est plus affecté à la Qualité. Si gpt-oss-20b ne rend
-  pas un JSON conforme ou ne produit pas de constat exploitable, le lead prend le payant non
-  encore utilisé le moins cher du profil, sans nouvelle validation.
+  Qualité **Mistral 5 Flash** (`openrouter-paid/mistralai/mistral-5-flash`), distinct des
+  autres rôles ; Adversaire et contrôle décisif Muse Ember 1.1. `openai/gpt-oss-20b` a été
+  retiré du profil après une réponse vide (`EMPTY_RESPONSE`) ; GLM Flash Latest et Mistral 5
+  Nano restent des alternatives payantes distinctes autorisées, sans nouvelle validation.
 - **Limites d'outillage** : les routes OpenRouter configurées n'acceptent pas `reasoning_effort`
   et `maxSteps`/`maxTurns` n'est pas exposé par le tool `subagent`. Le prompt caching n'a pas
   été mesuré ; il n'est pas présenté comme acquis.

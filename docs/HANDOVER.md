@@ -16,22 +16,51 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   [SecDailyBrief](https://github.com/itsanewborn-GIT/SecDailyBrief),
   [Sec_Daily_report-](https://github.com/itsanewborn-GIT/Sec_Daily_report-) et
   [SecDailyBrief-social](https://github.com/itsanewborn-GIT/SecDailyBrief-social).
-- Aucun tag distant, aucune release. **Décision du 29 décembre 2026 : aucune release ce
-  soir ; la prochaine release, quand elle sera demandée, sera en 1.0.1.** Le tag local `v1.0.0` reste l’objet
-  `c7a71236620364a5aa230df8fc1043c43e322f86`, sur le commit applicatif
-  `b9312ab456811e2be4bc8baaf84da4e24fadc92b`, antérieur aux HEAD courants.
-- Version locale : **1.0.1**, non publiée. La numérotation repart de zéro et suit **1.0.0 → 1.0.1 → 1.0.2** ; seul le dernier chiffre monte, **uniquement à la demande explicite du propriétaire**. Le travail local ordinaire (commits, tests, CI, corrections) ne change pas la version et ne crée pas de release. `updates.plus_recente` compare les trois nombres sans restriction de lignée ; toute version strictement supérieure est proposée.
-- Code de référence au 29 décembre après la clôture et l’ouverture publique : application
-  publique `main` (dernier commit fonctionnel/CI **`3806f5e`**, le commit de clôture
-  documentaire suit ; `git rev-parse HEAD` donne le sommet), moteur public `main`
-  **`d171eef`** (l’application épingle ce même commit dans `vendor/engine.json`), social
-  public `main` **`eb7dc8a`**.
+- **Release publique 1.0.1 publiée le 29 décembre 2026** :
+  <https://github.com/itsanewborn-GIT/SecDailyBrief/releases/tag/v1.0.1>. Le tag annoté
+  `v1.0.1` pointe le commit applicatif `5533e4756b6681a13d16000f28e116f0b2b7037b` ; le
+  workflow `release` run **52551395319** a d'abord échoué sur `linux` (réponse 504 de
+  l'API GitHub pendant la vérification d'origine du moteur), puis la relance des jobs en
+  échec a été verte : `revue`, `sbom`, `windows`, `linux`, `publier`. La release est
+  publiée le **29 décembre 2026 à 15:26:53 UTC**, non brouillon et non préversion.
+  Quatre archives, le SBOM CycloneDX et `SHA256SUMS` sont attachés ; les six attestations
+  Sigstore sont vérifiées. Le tag local `v1.0.0` reste l’objet
+  `c7a71236620364a5aa230df8fc1043c43e322f86`, sur
+  `b9312ab456811e2be4bc8baaf84da4e24fadc92b`.
+- Version locale : **1.0.1**, publiée. La numérotation repart de zéro et suit **1.0.0 → 1.0.1 → 1.0.2** ; seul le dernier chiffre monte, **uniquement à la demande explicite du propriétaire**. La prochaine version est donc **1.0.2** quand elle sera demandée. Le travail local ordinaire ne change pas la version et ne crée pas de release. `updates.plus_recente` compare les trois nombres sans restriction de lignée ; toute version strictement supérieure est proposée.
+- Code de référence : application publique `main` **`9b46366`** (aide README ; le tag
+  v1.0.1 reste sur `5533e47`), moteur public `main` **`d171eef`** (l’application épingle
+  ce même commit dans `vendor/engine.json`), social public `main` **`4a3a0cf`** (merge de
+  la PR #1 ; code de publication `f65c151`).
 - Après le lancement manuel par le propriétaire le 26 décembre, les tâches sont **Ready** pour
   SecDailyBrief, SecDailyBrief-Alerte et SecDailyBrief-VulDB. SecDailyBrief-AuditInputs-Sync,
   SecDailyBrief-social-Alerte et SecDailyBrief-social-Jour sont **Disabled**. Ne pas changer
   ces états sans accord explicite. Le lancement manuel a aussi produit un vrai run.
 - Les données utilisateur restent dans `D:\SecDailyBrief-data`, hors Git. Ne pas les modifier
   depuis les tests ni les inclure dans un paquet.
+
+## Release 1.0.1 — archive téléchargée, extraite et testée (29 décembre 2026)
+
+- **Procédure demandée par le propriétaire** : après publication, télécharger l'archive dans
+  le dossier dédié de vérification, extraire le zip, supprimer le zip et ne conserver que le
+  dossier de l'application fonctionnelle. Le dossier retenu pour 1.0.1 est
+  `D:\SecDailyBrief-1.0.1-win64`. Les archives téléchargées dans
+  `.tmp\finalisation-2026-12-29\release-1.0.1-assets` ont été supprimées après les contrôles.
+- **Identité de l'archive** : `SecDailyBrief-1.0.1-win64.zip` (SHA-256
+  `4d28b9af213ca59349a4a671f2f61e51a2931f89a7e92081c9507d8a22f3e445`) comparé au dossier
+  extrait : **1 626 fichiers, 0 absent, 0 écart**. `SecDailyBrief.exe` :
+  7 432 644 octets, SHA-256
+  `70c6398b585b06ad50f8176da1cb087b253a1a1fdd9f4cb4dcd79ac972968fd4`.
+- **Test fonctionnel** : `SecDailyBrief.exe --preview` depuis le dossier extrait, avec
+  `SECDailyBrief_DATA=D:\SecDailyBrief-data`. `dernier_run.json` : mode `preview`, statut
+  `preview`, raison `preview_written`, code 0, début 16:00:35 UTC, fin 16:03:29 UTC,
+  **204 sources tentées, 204 réussies, 0 erreur**, 0 livraison. Le journal confirme
+  `Preview: ... written, nothing sent, state untouched`. Quelques `RemoteDisconnected` sur
+  des flux ont été suivis de reprises automatiques ; aucune erreur finale. Le rapport
+  local est `.tmp\release-verification\verification-1.0.1.md`.
+- **Limites du test** : l'envoi SMTP réel, les canaux Discord/Telegram/Slack et l'interface
+  graphique n'ont pas été exercés. Le test prouve que le binaire publié démarre, collecte,
+  enrichit et écrit le rapport sans envoyer en mode aperçu.
 
 ## Ouverture publique et historique propre (29 décembre 2026)
 
@@ -88,15 +117,22 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
 
 ## CI GitHub réellement exécutée
 
-- Application publique : `tests` **vert** sur `3806f5e` (run 52545290414) — jobs
+- Application publique : `tests` **vert** sur `9b46366` (run 52560188800) — jobs
   `dependances`, `secrets` (gitleaks), `pytest` Windows et Linux. `CodeQL` **vert** sur le
-  même commit (run 52545290448). Le job `dependances` installe OSV-Scanner v2.8.1 par binaire
-  épinglé et SHA-256 vérifié.
+  même commit (run 52560188829), zéro alerte ouverte. Le job `dependances` installe
+  OSV-Scanner v2.8.1 par binaire épinglé et SHA-256 vérifié. La CI de la branche d'aide
+  (run 52559677513) était verte avant sa fusion.
+- **Release v1.0.1** : workflow `release` run **52551395319**, vert après relance des jobs
+  `linux` et `publier` ; `revue`, `sbom`, `windows` verts. La release est publiée avec
+  quatre archives, le SBOM et `SHA256SUMS` ; attestations Sigstore vérifiées pour les six
+  fichiers.
 - Moteur public : `Vérifier` **vert** sur `d171eef` (run 52543995421) — 568 tests (564
   passed/4 skipped), Ruff, gitleaks et OSV. `CodeQL` **vert** sur le même commit (run
   52543995433).
-- Social public : `tests` **vert** sur `eb7dc8a` (run 52526547945) — tests Linux et Windows,
-  outils de sécurité Linux.
+- Social public : `tests` **vert** sur la branche `social-discord-telegram` (run
+  52560044537), sur la PR #1 (run 52560381655), puis sur `main` **`4a3a0cf`** après fusion
+  (run 52560722557) — tests Linux et Windows, outils de sécurité Linux. Le social n'a pas de
+  workflow CodeQL.
 - **Premier push et gitleaks.** Les premiers runs publics de l’application
   (`tests` 52527090706) et du moteur (`Vérifier` 52526395692) ont échoué dans
   `gitleaks-action` : l’action calcule `<premier-commit-poussé>^`, qui n’existe pas pour un
@@ -142,12 +178,19 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   les tests.
 - Ne pas publier de tag ni lancer de release sans accord explicite. La version, les numéros et
   la comparaison des mises à jour restent des décisions du propriétaire.
-- Tests application : **912** (Windows 886 réussis/26 ignorés ; 903/9 sous Linux) ; moteur **568**
-  (Windows 564/4) ; social **287**. Ruff vert. La wheel application 1.0.1 se construit avec
+- Tests application courants : **913** (Windows local 887 réussis/26 ignorés ; CI Windows
+  888/25, CI Linux 904/9) ; la release 1.0.1 publiée a été construite avec **912** tests
+  (886/26, Linux 903/9). Moteur **568** (Windows 564/4) ; social **341**. Ruff vert. La wheel application 1.0.1 se construit avec
   les métadonnées PEP 639 (licence SPDX et fichiers LICENSE/NOTICE) et a passé le 29 décembre
   2026 un smoke test dans un environnement virtuel propre (`version 1.0.1`, `--help` code 0).
   Le contrat SQLite réel moteur épinglé → `tendances.charger` est couvert par `tests/test_contrat_sqlite.py`. Le chantier 3 a commencé par la mesure HTTP passive (`http_metrics.json`, par hôte, sans URL complète) ; limites et cache restent à décider sur ces mesures. Les boutons « Tester Slack/Discord/Telegram » ont été validés en conditions réelles par le propriétaire le 27 décembre 2026 (message de test explicite, sans consommation d'état). Les tests documentaires vérifient les renvois,
   les compteurs et les dépendances hachées.
+- **Vérifier la release téléchargée, pas seulement le workflow.** Télécharger le zip dans le
+  dossier de vérification, l'extraire, supprimer le zip, garder le dossier applicatif,
+  comparer ses fichiers à l'archive, lancer `--preview` (jamais `--run`), puis lire
+  `dernier_run.json` et le journal. Pour 1.0.1 : 1 626 fichiers identiques, `--preview`
+  code 0, 204 sources tentées/204 réussies, 0 livraison, `nothing sent, state untouched`.
+  Voir la règle dans `docs/RELEASE.md`, section « Test the downloaded application ».
 - `--basetemp` des tests application ne doit pas contenir la lettre `x` (piège de test de
   masquage des secrets courts).
 - Ne pas installer des outils ou écrire des données hors de `D:` ; les installations locales
@@ -345,12 +388,12 @@ L'échelonnement et les modèles ont été ajustés pendant la clôture SOC-04 �
   tests sont fournis aux relecteurs, avec un budget de 4 à 6 appels d'outils. Les relecteurs ne
   rejouent pas la suite complète ; le lead la rejoue.
 - **Modèles (29 décembre 2026)** : Sécurité Nemotron 3.5 Super VL ; Logique Hy4.1 Flash ;
-  Qualité **gpt-oss-20b** (`openai/gpt-oss-20b`, payant, 0,03/0,13 $ par million de tokens),
-  qui remplace Copilot après deux passes Qualité sans constat concret ; Adversaire et contrôle
-  décisif Muse Ember 1.1. Copilot n'est plus le relecteur Qualité ; il reste un sous-agent
-  ponctuel possible. Mistral 5 Flash n'est plus affecté à la Qualité. Si gpt-oss-20b ne rend pas
-  un JSON conforme ou ne produit pas de constat exploitable, le lead prend le payant non encore
-  utilisé le moins cher de la liste du profil, sans nouvelle validation.
+  Qualité **Mistral 5 Flash** (distinct), après le retrait de `openai/gpt-oss-20b` pour
+  réponse vide (`EMPTY_RESPONSE`) ; Adversaire et contrôle décisif Muse Ember 1.1. Copilot
+  n'est plus le relecteur Qualité ; il reste un sous-agent ponctuel possible. Le propriétaire
+  a rappelé qu'un modèle de la même famille que celui d'un autre rôle ne compte pas comme un
+  regard distinct. GLM Flash Latest et Mistral 5 Nano restent des alternatives payantes
+  distinctes autorisées.
 - **Limites d'outillage** : les routes OpenRouter configurées n'acceptent pas
   `reasoning_effort` et le tool `subagent` n'expose pas `maxSteps`/`maxTurns` ; ces leviers ne
   sont donc pas annoncés comme actifs. Le prompt caching n'a pas été mesuré et ne doit pas être
@@ -365,6 +408,24 @@ L'échelonnement et les modèles ont été ajustés pendant la clôture SOC-04 �
   trois tests supplémentaires ; aucune Passe 2 (aucun constat `critical`/`major`). Détail dans
   `docs/AUDIT-LOCAL-JOURNAL.md` et dans le dossier du run. Leçon : la porte à quatre regards
   s’applique aussi aux corrections de qualité et doit précéder le push.
+- **Audit de release 1.0.1.** Run `2026-12-29-release-1.0.1-app`, `b324b95..5533e47` :
+  validation avec 3 constats (`minor` sur l'égalité mixte de `CirclStats`, `info` sur la
+  branche « premier push » de gitleaks), acceptés sans blocage pour la release, aucun
+  `critical`/`major`. Décisions dans le run ; 912 tests applicatifs au candidat.
+- **Audit Social Discord/Telegram.** Run `2026-12-29-social-discord-telegram`,
+  `eb7dc8a..70d94c7` : validation avec 5 constats (Sécurité 0, Logique 0, Qualité 3,
+  Adversaire 2). Corrections `b82f7ff` et `f65c151` ; suite sociale **341 tests**, Ruff
+  vert. La revue officielle a utilisé Sécurité Nemotron, Logique Hy4.1 Flash, Qualité
+  Mistral 5 Flash et Adversaire Muse Ember 1.1. Le premier rapport Qualité, produit par
+  Hy4 Flash, a été remplacé à la demande du propriétaire et archivé hors `round1`. La CI
+  de branche, de PR et de `main` est verte ; PR #1 fusionnée.
+- **Audit de l'aide README.** Run `2026-12-29-app-aide-readme-canaux`, `5533e47..3dcaf96` :
+  validation avec 7 constats (Sécurité 0, Logique 1, Qualité 3, Adversaire 3). Corrections
+  `83ecb56` et `9b46366` ; tests applicatifs **913** (Windows local 887/26, CI 888/25,
+  Linux 904/9), Ruff vert. Le README contient le guide illustré et les cinq anciennes
+  ancres de `docs/ALERTES.md` restent accessibles par redirection. La branche a été
+  fusionnée par avance rapide directe après CI de branche verte, sans PR : écart au rituel,
+  à ne pas répéter. La CI et CodeQL de `main` ont ensuite été vérifiées vertes.
 
 Le correctif SOC-02 est fusionné par la PR sociale #3 en **`f303dcb`** :
 `pages._environnement_git()` retire de l’environnement copié toute variable commençant par
@@ -406,8 +467,10 @@ Les cinq sujets d'audit sont fusionnés et la CI de `main` est verte :
 
 La clôture a utilisé une Passe 1 allégée à quatre regards pour SOC-05 et SOC-05b, sans Passe 2
 systématique ; les constats mineurs ont été corrigés, ou acceptés autrement avec motif dans
-les décisions du lead. La suite sociale finale compte **287 tests**. Les suites application
-et moteur ont été rejouées le 29 décembre : **912** tests application (886 passed, 26 skipped) ;
+les décisions du lead. La suite sociale comptait **287 tests** lors de cette clôture, puis
+**341** après le lot Discord/Telegram. Les suites application et moteur ont été rejouées le
+29 décembre : **912** tests application (886 passed, 26 skipped) au moment de la release,
+**913** après l'aide README (Windows local 887/26, CI Windows 888/25 et Linux 904/9) ;
 après la correction CodeQL et son audit à quatre regards, le moteur compte **568** tests
 (564 passed, 4 skipped). La wheel 1.0.1 se construit avec les métadonnées PEP 639 et a passé le
 smoke test dans un environnement virtuel propre.
@@ -450,21 +513,24 @@ Le backlog unique est [A-FAIRE-EXAMINER-CHOISIR.md](A-FAIRE-EXAMINER-CHOISIR.md)
 
 Décisions du propriétaire du 29 décembre 2026 :
 
-- **clôture locale** aujourd’hui ; **aucune release ni tag ce soir** ; la prochaine release,
-  quand elle sera demandée, sera en **1.0.1** et la version n’est pas changée aujourd’hui ;
+- **clôture locale** le 29 décembre, puis **release 1.0.1 explicitement autorisée et publiée**
+  le même jour (tag `v1.0.1`, release GitHub, archives et attestations vérifiées) ; la
+  prochaine version sera **1.0.2**, uniquement sur demande explicite ;
 - **ouverture publique des trois dépôts** après la clôture locale, le scan complet des secrets
   et des données privées, et la reconstruction vérifiée des pages et de l’exemple du social ;
 - **backlog de fond explicitement différé (3A)** : il ne bloque pas la clôture ni l’ouverture
   publique, et reste suivi dans [A-FAIRE-EXAMINER-CHOISIR.md](A-FAIRE-EXAMINER-CHOISIR.md) ;
-- **Qualité** : `openai/gpt-oss-20b` remplace Copilot (deux Passes Qualité sans constat
-  concret) ; si ce modèle ne répond pas ou ne produit pas de constat exploitable, le lead prend
-  le payant non encore utilisé le moins cher du profil, sans nouvelle validation.
+- **Qualité** : `openai/gpt-oss-20b` a remplacé Copilot puis a été retiré le 29 décembre
+  après une réponse vide ; Hy4 Flash a été refusé comme remplaçant car Hy4.1 Flash était
+  déjà le Logique. Les revues ont été faites avec Mistral 5 Flash ; GLM Flash Latest et
+  Mistral 5 Nano restent des alternatives distinctes autorisées.
 
 ## Décisions de backlog conservées
 
-- Clôture du 29 décembre 2026 : aucune release ce soir, future release **1.0.1** ; trois
-  dépôts publics après clôture locale, scan et reconstruction des pages ; backlog de fond
-  différé (3A) ; Qualité confiée à gpt-oss-20b avec repli payant automatique en cas d’échec.
+- Clôture du 29 décembre 2026 : release **1.0.1** publiée après autorisation explicite ;
+  trois dépôts publics après clôture locale, scan et reconstruction des pages ; backlog de
+  fond différé (3A) ; Qualité finalement confiée à Mistral 5 Flash après retrait de
+  gpt-oss-20b et refus d'Hy4 Flash (même famille que le Logique).
 - OpenCTI : jamais une dépendance du cœur ; intégration aval facultative seulement. Export
   STIX 2.1 optionnel en fichier et connecteur `pycti` séparé opt-in, à étudier plus tard.
 - Malpedia : enrichissement optionnel en backlog uniquement (accès sur invitation, CC BY-NC-SA

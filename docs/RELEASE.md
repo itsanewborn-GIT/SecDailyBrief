@@ -792,6 +792,30 @@ draft; do not republish that number: bump with `tools/bump_version.py patch`, ta
 number, and delete the stale draft (bouton *Delete release* dans l'interface GitHub, ou `DELETE /repos/itsanewborn-GIT/SecDailyBrief/releases/<id>` avec le jeton). The release job refuses
 a version that is already published; it only completes a draft.
 
+### Test the downloaded application
+
+Publishing the assets is not the end of the check. On the workstation that will use the
+release, verify the bytes and then the application itself:
+
+1. Download the Windows archive into the fixed release-verification folder, extract it,
+   delete the `.zip`, and keep only the extracted application directory. If the directory
+   already exists, compare every file with the archive before deleting it; do not trust the
+   folder name.
+2. Run the extracted executable with `--preview`, never `--run`, with the real data folder.
+   Wait for it to finish, then read `dernier_run.json` and the end of `journal.log`.
+3. Accept the test only when the run has `mode: preview`, `exit_code: 0`, an empty
+   `deliveries` list, the expected source counts (`attempted == ok` when there is no known
+   outage), and the journal line `nothing sent, state untouched`. Read the warnings: a
+   recovered feed retry is not a failed source, but an `ERROR` or an unrecovered source is a
+   finding to investigate.
+4. Keep the extracted application directory. Delete the downloaded archives and record the
+   result, the SHA-256 of the executable and the run summary.
+
+This preview test does not prove SMTP delivery, the chat channels or the graphical interface;
+say so when reporting it. For 1.0.1 (29 December 2026), the extracted folder matched the
+archive file for file, `--preview` returned 0, 204 sources were attempted and 204 succeeded,
+0 delivery was recorded, and the journal confirmed that the state was untouched.
+
 ## Public history, older releases and reproducibility
 
 The public history begins at the root commit `cca67d75658037d70b3b0cc06d9e5b57d52b071f`,

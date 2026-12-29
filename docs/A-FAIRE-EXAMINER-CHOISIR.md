@@ -1,24 +1,26 @@
 # À faire / à examiner / à choisir — état au 29 décembre 2026
 
 Liste de reprise après la clôture SOC-04 à SOC-08 et l’ouverture publique du 29 décembre 2026.
-Version locale **1.0.1**, non publiée ; la prochaine release, quand elle sera demandée, sera en
-**1.0.1**. Dépôts publics `itsanewborn-GIT` à historique propre ; les anciens dépôts privés,
+Version locale **1.0.1**, publiée le 29 décembre 2026 ; la prochaine release, quand elle sera
+demandée, sera en **1.0.2**. Dépôts publics `itsanewborn-GIT` à historique propre ; les anciens dépôts privés,
   leur historique et leurs PR restent dans les archives privées. CI réelle verte, CodeQL sans
   alerte ouverte sur l’application et le moteur. Trois tâches planifiées Ready (quotidien, alertes, VulDB),
 trois Disabled ; ne pas changer leur état sans accord explicite.
 
 ## Décisions du propriétaire du 29 décembre 2026
 
-- **Clôture locale aujourd’hui, aucune release ni tag ce soir** ; la future release sera en
-  **1.0.1**.
+- **Clôture locale le 29 décembre**, puis release **1.0.1** explicitement autorisée et publiée
+  le même jour (tag, workflow, archives, SBOM, empreintes et attestations vérifiés) ; la
+  prochaine version sera **1.0.2** sur demande explicite.
 - **Ouverture publique des trois dépôts** après achèvement du travail local, scan complet des
   fichiers et de l’historique, et reconstruction vérifiée des pages historiques du social et
   de l’exemple versionné.
 - **Mode 3A** : le backlog de fond non réalisable aujourd’hui est explicitement différé ; il ne
   bloque ni la clôture ni l’ouverture publique.
-- **Qualité** : `openai/gpt-oss-20b` remplace Copilot (deux Passes Qualité sans constat
-  concret) ; en cas d’échec ou de sortie inexploitable, le lead prend le payant non encore
-  utilisé le moins cher du profil, sans nouvelle validation.
+- **Qualité** : `openai/gpt-oss-20b` a remplacé Copilot puis a été retiré du profil le
+  29 décembre 2026 après une réponse vide (`EMPTY_RESPONSE`). Les revues du jour ont été
+  refaites avec Mistral 5 Flash, distinct de Hy4.1 Flash, Nemotron et Muse. GLM Flash Latest
+  et Mistral 5 Nano restent des alternatives payantes distinctes autorisées.
 - **Aucun envoi réel** déclenché pendant la clôture ; état des tâches planifiées inchangé.
 
 ## A. À faire — local
@@ -89,9 +91,10 @@ trois Disabled ; ne pas changer leur état sans accord explicite.
   faut ni changer le numéro ni publier à chaque commit, test ou correction.
   `updates.plus_recente` compare les trois nombres : toute version strictement supérieure est
   proposée, y compris une future version mineure ou majeure autorisée par le propriétaire.
-- [x] **Version et release — décidé le 29 décembre 2026** : rester en **1.0.1**, aucune release
-  ce soir ; la prochaine release, quand elle sera demandée, sera en **1.0.1**.
-- [ ] Moment et contenu de la prochaine release : tag, build figé, attestations, publication.
+- [x] **Version et release — 29 décembre 2026** : release **1.0.1** publiée après accord
+  explicite ; tag annoté, workflow, archives, SBOM, empreintes et attestations vérifiés.
+- [ ] Moment et contenu de la prochaine release (**1.0.2**) : tag, build figé, attestations,
+  publication, uniquement sur demande explicite.
 - [x] **CVEListV5 — décidé le 26 décembre 2026** : garder le code, désactivé par défaut
   (`CVE_LIST_V5_ENABLED`) et **hors interface pour le moment**, le bénéfice mesuré restant faible.
 - [x] **CERT@VDE écarté comme source le 26 décembre 2026** : flux publics existants, mais
@@ -111,12 +114,14 @@ trois Disabled ; ne pas changer leur état sans accord explicite.
 
 ## D. Non testé ou non prouvé à ce jour
 
-- [x] Suites locales du 29 décembre 2026 : application 912 (886 passed, 26 skipped), moteur 568
-  (564 passed, 4 skipped), social 287 passed ; Ruff vert. Wheel 1.0.1 construite, PEP 639
+- [x] Suites locales du 29 décembre 2026 après les derniers changements : application 913
+  (Windows local 887 passed, 26 skipped ; CI Windows 888/25, Linux 904/9), moteur 568
+  (564 passed, 4 skipped), social 341 passed ; Ruff vert. Wheel 1.0.1 construite, PEP 639
   vérifié, installation propre et `--help` code 0.
-- [ ] Workflow de release, build figé, attestations, empreintes et envois réels de release :
-  non rejoués depuis la migration ; aucune release n’est demandée aujourd’hui. Le déploiement
-  Pages a été rejoué et vérifié le 29 décembre 2026.
+- [x] Workflow de release, build figé, attestations et empreintes : rejoués pour **1.0.1**
+  (run 52551395319 vert après relance), six attestations vérifiées. Le zip Windows extrait a
+  été comparé à l'archive et testé par `--preview` (code 0, 204/204 sources, 0 livraison,
+  état intact). Le déploiement Pages reste celui vérifié le 29 décembre 2026.
 - [x] CodeQL exécuté sur les dépôts publics de l’application et du moteur : runs verts,
   3 et 5 alertes de qualité corrigées, aucune alerte ouverte. Le social n’a pas de workflow
   CodeQL.

@@ -2,7 +2,7 @@
 
 ## 1.0.1, 25 December 2026
 
-Version non publiée au sens release : aucun tag ni release n'a été créé ; le code est public depuis le 29 décembre 2026. Elle succède à la version unifiée 1.0.0. Complétée le 29 décembre 2026 par la clôture SOC-04 à SOC-08, les métadonnées PEP 639 et la correction des alertes CodeQL de qualité.
+Version publiée le 29 décembre 2026 sous le tag `v1.0.1` et la release GitHub du même jour, après accord explicite du propriétaire. Le code est public depuis le 29 décembre 2026. Elle succède à la version unifiée 1.0.0. Complétée le 29 décembre 2026 par la clôture SOC-04 à SOC-08, les métadonnées PEP 639 et la correction des alertes CodeQL de qualité.
 
 ### Added
 
