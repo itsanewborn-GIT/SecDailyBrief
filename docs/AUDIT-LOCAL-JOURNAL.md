@@ -1,0 +1,236 @@
+# Journal opérationnel des audits locaux — état au 27 décembre 2026
+
+Ce journal accompagne [AUDIT-LOCAL-V2.md](AUDIT-LOCAL-V2.md), ses
+[prompts](audit-local-v2/PROMPTS.md) et son [schéma](audit-local-v2/constat-v2.schema.json).
+Une autre session commence par lire le handover, le protocole, les prompts, puis ce journal.
+Le protocole décrit la cible ; ce journal dit ce qui a réellement été exécuté et ce qui a été
+écarté.
+
+## 1. Rôles et affectations actuelles
+
+Ce tableau décrit l'affectation opérationnelle proposée et les limites observées, pas un
+palmarès ni la preuve que chaque association a déjà été utilisée dans un run v2 complet à quatre
+voix : seul SOC-01 a eu ce panel complet. SOC-02 et SOC-03 étaient des sondes ciblées, avec les
+participants indiqués dans l'historique ci-dessous.
+
+| Rôle | Recours actuel | Portée / limites |
+|---|---|---|
+| Lead, tri, correction, vérification | DeepSeek de la session principale | Écrit le code et les tests après avis. N'est pas un relecteur indépendant. |
+| Sécurité, première passe gratuite | Nemotron 3.5 Super VL (`openrouter-custom/nvidia/nemotron-3.5-super-vl:free`) | A réussi texte et lecture outillée exacte. Peut surqualifier : ses constats passent obligatoirement par la contre-expertise et le lead. |
+| Logique / Correction | Sous-agent externe `openrouter-paid/tencent/hy4.1-flash` | Sonde de lecture outillée réussie le 28 décembre 2026 ; a aussi réussi deux contre-expertises SOC-04 (dont le refus de C4 et une incohérence documentaire). |
+| Qualité / Maintenabilité | Diff et Ruff d'abord, puis sous-agent externe `openrouter-paid/mistralai/mistral-5-flash` | Sonde de lecture outillée réussie le 28 décembre 2026 (417 lignes, ligne 381 exacte). Remplace le sous-agent DeepSeek, qui restait de la famille du lead. |
+| Adversaire | `meta/muse-ember-1.1` (payant, remplace Flint 1.1) | Sonde de lecture outillée réussie le 28 décembre 2026. Flint 1.1 et Lightning sont retirés ; le repli DeepSeek reste non indépendant. |
+| Second avis payant ponctuel | Claude Haiku 5.5 (`openrouter-paid/anthropic/claude-haiku-5.5`) | Qualifié après le test SOC-02 seulement comme second avis sur des points sensibles, dans le budget autorisé. N'est pas l'arbitre du panel et pas un auditeur principal automatique. |
+
+Le « modèle de départ » n’est pas une garantie de compétence : un modèle ne garde son rôle
+que s’il produit des citations exactes, un JSON conforme et une qualification sans
+surqualification, contrôlés par le lead et le second tour. Ne pas confondre les rôles avec des
+modèles indépendants : un même modèle sur plusieurs rôles ne crée pas plusieurs avis
+indépendants.
+
+## 2. État de chaque modèle et raison du tri
+
+| Modèle | Statut au 27 décembre | Preuve et motif |
+|---|---|---|
+| DeepSeek Flash (sous-agents neufs) | Utilisé et gardé pour Logique et Qualité ; repli non indépendant | Lit les fichiers et produit des JSON v2 conformes. Cinq corrections qualité confirmées. Mêmes biais que le lead. |
+| `nvidia/nemotron-3.5-super-vl:free` | Qualifié pour une première passe Sécurité | A bien réfuté le premier SOC-01 comme avocat de la défense, puis a surqualifié six constats en v1 Sécurité, aucun retenu comme vulnérabilité. Toujours soumettre à la contre-expertise. |
+| `nvidia/nemotron-3.5-lightning:free` | Testé ; **non fiable comme relecteur de sécurité principal**, retiré du profil | Réussit texte et lecture exacte, mais sur SOC-02 a classé un durcissement local `vulnerability_candidate major/high` avec une dépendance malveillante déjà capable de lire l'environnement. Il a aussi utilisé `.git/config` non suivi comme preuve. Peut rester un lecteur secondaire, pas une voix décisive. |
+| `~recursive/flint-latest:free` | **Retiré du profil** | Échecs répétés `PI_AI_ERROR` avant réponse utile ; quand il répondait, il validait mais ne remplaçait pas un relecteur stable. Ne pas le réintégrer sans nouveaux tests. |
+| `liquid/lfm-3-1.7b:free` | **Écarté du panel, retiré du profil** | Verdicts inversés (« REFUTE » avec preuves du fait confirmé), chemin de fichier erroné, correction incomplète. Ne pas l'utiliser pour un rôle sérieux. |
+| `openrouter/free` | Consultatif, **conservé dans `allowedModels`** | Routeur dynamique : le modèle sous-jacent peut changer. A réussi lecture et défense ponctuelle mais ne compte jamais comme voix indépendante garantie. Le propriétaire a demandé de le garder dans le profil et dans `allowedModels`. |
+| `google/gemma-4-31b-it:free`, `google/gemma-4-26b-a4b-it:free`, `~z-ai/glm-latest:free`, `nvidia/nemotron-3-ultra-550b-a55b:free`, `liquid/lfm-3-1.7b:free` | Testés, non retenus, **retirés du profil** | Les deux Gemma et GLM Latest ont renvoyé 429 ; Nemotron Ultra a renvoyé 404. Liquid a réussi la lecture mais a échoué à la qualité d’audit (écarté ci-dessus). `scaledown/toolcall-fast:free` a aussi renvoyé 404 et n’est plus dans le catalogue. Leurs définitions ont été supprimées du profil. |
+| `z-ai/glm-5.3:free`, `prime-intellect/intellect-4:free`, `particle-ai/particle-1:free` | Ajoutés, non qualifiés, **retirés du profil** | GLM 5.3 et Particle-1 : 429 au test outillé (Particle avait réussi texte). INTELLECT-4 : texte réussi, première lecture avec décalage de lignes puis 429. Ne pas les compter comme voix d'audit tant que le test outillé complet n'est pas réussi. Leurs définitions ont été supprimées du profil. |
+| `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, `recursive/flint-v1.1:free`, `scaledown/toolcall:free` | **Non testés, autorisés comme sous-agents** | Présents dans le catalogue gratuit OpenRouter du 27 décembre, outils annoncés. Ajoutés aux définitions `openrouter-custom` et à `allowedModels` après correction : ce sont des candidats à qualifier, pas des modèles écartés. Ne pas confondre `recursive/flint-v1.1` avec `~recursive/flint-latest` retiré, ni `scaledown/toolcall` avec `scaledown/toolcall-fast` testé puis disparu. |
+| Claude Haiku 5.5 payant | **Qualifié comme second avis payant ponctuel** | Test aveugle SOC-02 achevé. A d'abord rendu un JSON hors schéma (champs en trop) puis l'a corrigé sur demande sans refaire l'analyse. A correctement classé SOC-02 `hardening minor`, sans capacité nouvelle. Coût 0,0488 $ estimé pour 11 appels (417 336 entrées cumulées, 14 138 sorties, max 45 291 par appel, sous 100K). Ne pas le lancer sur tous les cas. |
+| Claude Sonnet 5.5 | **Retiré du profil** | Un arbitrage SOC-01 coûte environ 0,73 $ (338 137 entrées, 5 537 sorties). Le propriétaire l'a retiré pour cause de coût puis supprimé du profil. Ne pas l'utiliser. |
+| `anthropic` hors route payante | Retiré | Aucun fournisseur direct Anthropic n'est configuré ; la définition de Claude Sonnet a été retirée du profil. Claude Haiku 5.5 reste accessible uniquement via `openrouter-paid`. |
+| Qwen 3.8 Flash, GLM 5.3 Flash, GPT-6 Luna, Muse Ember 1.1, gpt-oss-20b, Hy4 Flash | Configurés payants, **non testés, non qualifiés, autorisés comme sous-agents** | Ajoutés dans `openrouter-paid` avec les mêmes plafonds de contexte/sortie ; restaurés dans `allowedModels` le 27 décembre car jamais testés. Ne pas lancer de dépense sans accord budgétaire. GPT-6 Luna retenu car moins cher que Sol ; Hy4 reste sur le routeur générique OpenRouter, pas Pearl Research (non épinglable dans le profil et moins cher). |
+
+Le catalogue gratuit public comptait 18 modèles au 27 décembre : 12 présents ont été testés au
+moins en sonde texte et 6 ne l’ont pas été. Sur ces 6, trois sont des modèles audio Google
+Lyria (`google/lyria-3-clip-preview`, `google/lyria-3-pro-preview`, `google/lyria-4`) sans
+appel d’outils : ils ne conviennent pas à un relecteur de code. Les trois candidats de
+dialogue restants sont listés ci-dessus. Le catalogue bouge : revérifier les identifiants
+avant de conclure qu’un modèle est indisponible ou qu’ils ont tous été testés.
+
+**Tri définitif du 27 décembre 2026** : `openrouter/free` est conservé, dans les définitions
+`openrouter-custom` comme dans `allowedModels`, à titre consultatif seulement. Les douze modèles
+testés puis écartés ou inutilisables sont supprimés du profil, définitions comprises : les deux
+Gemma, Nemotron 3 Ultra, ScaleDown Toolcall Fast, Liquid, GLM Latest, GLM 5.3 free, INTELLECT-4,
+Particle-1, Lightning, Flint Latest et Claude Sonnet. Les modèles non testés restent autorisés :
+les six payants (Qwen 3.8 Flash, GLM 5.3 Flash, GPT-6 Luna, Muse Ember 1.1, gpt-oss-20b, Hy4
+Flash) et les trois gratuits (Nano Omni, Flint 1.1, ScaleDown Toolcall). La liste effective
+compte 13 routes : DeepSeek Flash, `openrouter/free`, Nemotron 3.5 Super VL, ces trois gratuits,
+Claude Haiku 5.5 et les six payants non testés.
+
+### Règles de retrait appliquées
+
+1. Une route qui échoue plusieurs fois avant réponse n'est plus une voix d'audit (Flint).
+2. Un modèle qui inverse des verdicts factuels, cite un chemin faux ou ne se corrige pas après
+   demande est écarté des rôles de décision (Liquid).
+3. Un modèle qui surqualifie un durcissement en vulnérabilité exploitable, ou utilise un
+   fichier non suivi comme preuve, n'est pas retenu pour le rôle Sécurité tant qu'il n'a pas
+   réussi un nouveau test contrôlé (Lightning sur SOC-02).
+4. Un modèle qui ne lit pas exactement les lignes demandées n'est pas qualifié pour un audit
+   outillé (INTELLECT-4 et Particle-1 à leur premier essai).
+5. Un 429, un timeout ou une coupure est noté comme abstention, jamais comme accord. On ne
+   remplace pas discrètement un modèle manquant par le même modèle que les autres rôles : le
+   repli DeepSeek est marqué « non indépendant ».
+6. Un JSON invalide est renvoyé une fois à son auteur pour correction de forme, sans refaire
+   l'analyse. S'il reste invalide, le rapport est rejeté ; le lead ne transforme pas en silence
+   un JSON non conforme en preuve.
+7. Un modèle payant n'est utilisé qu'avec une enveloppe explicite du propriétaire. Un test
+   réussi ne vaut qualification que pour le rôle et le type de cas testés.
+
+## 3. Historique réellement exécuté
+
+| Date | Cible | Méthode réellement appliquée | Sortie |
+|---|---|---|---|
+| 27 déc. | SOC-01, diff `e68298a..39c77f5` du social | Quatre revues aveugles v1 (Sécurité Nemotron Super VL, Logique et Qualité DeepSeek, Adversaire Flint puis repli DeepSeek après échec), puis contre-expertise croisée. | 6 constats Sécurité surqualifiés ; tous écartés ou requalifiés. LOG-01 de l'aperçu décoré réfuté pour le flux réel. 5 constats qualité confirmés, corrigés PR #2. |
+| 27 déc. | SOC-02, `SecDailyBrief-social` au commit `f13250f` | Sonde ciblée en aveugle, pas le panel complet : d'abord Lightning gratuit, puis Claude Haiku 5.5 payant après échec du premier. | Lightning : constat majeur surqualifié + preuve `.git/config` non suivie. Haiku : `hardening minor` correct, citation `pages.py:31-32`, coût 0,0488 $. Corrigé PR #3 (`f303dcb`), 171 tests. |
+| 27 déc. | SOC-03, social au commit `f303dcb` | **Pas de panel quatre voix** : lead DeepSeek et un seul relecteur indépendant DeepSeek Flash (`revue-soc03-cve`), avec sondes et tests du lead. | Validation stricte des identifiants CVE, deux tests rouges avant correctif. Corrigé PR #4 (`5db4a7c`), 173 tests. Ce passage est moins indépendant que le protocole v2 complet ; ne pas le présenter comme une revue multi-modèle. |
+| 27 déc. | SOC-04 à SOC-06 | **À faire**. Pour SOC-04, évaluer d'abord les agents gratuits disponibles. | Non commencé. |
+
+L'audit initial qui a créé les constats SOC-01 à SOC-06 était un sous-agent DeepSeek sur le
+seul dépôt social, avant que le snapshot complet n'inclue le moteur. Ses constats sont des
+hypothèses de départ, pas des verdicts.
+
+## 4. Leçons à conserver
+
+- **Capacité nouvelle d'abord.** Un sink qui accepte une entrée hostile n'est pas une
+  vulnérabilité si aucun acteur ne peut fournir cette entrée dans le flux. Un attaquant qui
+  peut déjà lire `env.cmd` ne gagne rien en héritant l'environnement de Git. Un lien https
+  externe déjà permis ne devient pas une faille parce qu'on écrit `//hôte`.
+- **Preuves suivies uniquement.** `.git/config`, `.git/hooks`, `site/`, les aperçus et les
+  rapports antérieurs ne sont pas des preuves. Le fait que Git hérite de l'environnement se
+  démontre avec un hook temporaire et un test, pas avec un fichier local ignoré.
+- **La contre-expertise est indispensable.** La première passe v1 Sécurité a produit six
+  « exploitable » ; tous sont tombés ou ont été requalifiés au second tour. Ne pas corriger
+  sur la base d'un accord apparent.
+- **La provenance du modèle est une variable du résultat.** DeepSeek frais a trouvé des
+  constats qualité et des erreurs de raisonnement sur SOC-02 ; Lightning a surqualifié ;
+  Haiku a été discipliné après correction de forme. Un modèle n'est pas « bon » pour toujours.
+- **Les numéros de ligne changent.** Les prompts doivent contenir la révision cible et le
+  relecteur doit relire le fichier au bon commit plutôt que recopier une prémisse du lead.
+- **JSON strict.** Un modèle ajoute parfois des champs utiles mais hors schéma ; le validateur
+  les refuse. Le retour au modèle sert à corriger la forme, pas à réécrire l'analyse.
+- **Le budget n'est pas un plafond de tokens Harness.** `contextWindow` 80K et `maxTokens`
+  8192 sont des garde-fous Harness. Un plafond fournisseur (clé `audit-secdailybrief`, 5 $
+  quotidiens) est la protection monétaire. `maxRetries: 0` évite les relances facturées.
+  Ne pas dépasser 100K d'entrée par requête Haiku, sinon son tarif passe au palier supérieur.
+- **Les tests déterministes gratuits passent d'abord** : 173 tests sociaux, Ruff et gitleaks
+  au dernier point ; Bandit, Semgrep, pip-audit et un navigateur headless restent à intégrer.
+
+## 5. Reprendre dans une autre session
+
+1. Lire `docs/HANDOVER.md`, `docs/AUDIT-LOCAL-V2.md`, `docs/audit-local-v2/PROMPTS.md`,
+   `docs/audit-local-v2/constat-v2.schema.json`,
+   `docs/audit-local-v2/contre-expertise-v2.schema.json`, puis ce journal.
+2. Lire le handover à jour ; vérifier les HEAD et l’état propre des dépôts. Les documents
+   plus récents que le commit audité sont des instructions de contrôle, pas des preuves.
+3. Pour un diff : `python tools/audit_local_v2.py preparer ...` depuis la racine de
+   l'application. Pour un cas ciblé sans diff (comme SOC-02/SOC-03), figer la révision et le
+   périmètre par écrit ; ne pas réutiliser un ancien run comme s'il était neuf.
+4. Exécuter la baseline gratuite. Puis, seulement si nécessaire, les sous-agents. Sauver les
+   réponses dans un dossier de laboratoire sous `.tmp/audit-lab/`, pas dans le dépôt.
+5. Faire valider les quatre JSON, envoyer les candidats à un relecteur autre que l'auteur,
+   vérifier chaque citation, puis seulement corriger. Toute dépense payante est soumise au
+   plafond du propriétaire.
+6. Consigner le résultat : commits, tests, coûts, refus et réserves. Mettre à jour le handover.
+
+Les prompts exacts du tour 1 sont la concaténation des « Règles communes », de la section de
+rôle et des paramètres `BASE/TETE/RUN/BASELINE` ; le tour 2 reçoit les règles communes de
+conduite, la section « Tour 2 » et son schéma. La version courante est **v2.5** dans
+PROMPTS.md. Les modifications v2.1 sont issues des erreurs observées : distinction
+instruction/preuve, un durcissement est un constat valide dans `findings`, schéma strict sans
+clé en trop, numéros de ligne relus, abstention explicite d'un modèle limité et discipline du
+lead.
+
+La version **v2.2** (28 décembre 2026) précise : la sonde va dans `attack_path` (ou
+`test_proposal`), jamais dans `evidence`, qui reste l'extrait exact du code suivi ; pour un
+constat hors sécurité, `entry_point` et `attack_path` décrivent la fonction et le flux
+concernés et `new_capability`/`existing_equivalent` valent « Sans objet (hors sécurité) » ; la
+Sécurité couvre les échecs introduits, aggravés ou rendus atteignables ou exploitables par le
+changement, y compris via du code préexistant ; le tour 2 rend un JSON strict conforme à
+`contre-expertise-v2.schema.json`, avec un verdict par `target_id` et `ABSTENTION` pour un
+modèle défaillant.
+
+La version **v2.3** (28 décembre 2026) resserre le contrat : `TETE` et `reviewed_revision` sont
+le SHA complet (40 ou 64 chiffres hexadécimaux) ; les identifiants font au moins cinq
+caractères et commencent par `SEC-`, `LOG-`, `QUA-` ou `ADV-` ; les définitions de `category`,
+`claim_type`, de la sévérité et de la confiance sont explicitées, de même que l'équivalence
+(même acteur, même périmètre, préconditions identiques ou moins exigeantes) ; un test n'est
+exécuté que localement, hors ligne et isolé, et un secret est remplacé par `[REDACTED]` ; le
+schéma du tour 2 exige `new_claim_type` et `new_severity` dans chaque revue (`null` hors
+`REQUALIFIE`, `new_claim_type` non nul pour `REQUALIFIE`). Le validateur
+`tools/audit_local_v2.py` et ses tests sont alignés sur le SHA complet et les préfixes d'ID.
+
+La version **v2.4** (28 décembre 2026) corrige les contradictions résiduelles : le lead vérifie
+les paramètres et joint le schéma applicable avant tout envoi ; un relecteur bloqué
+(paramètre manquant, SHA invérifiable) ne rend pas de JSON et répond en texte
+`BLOQUE: <motif>`, traité comme rapport manquant ; le format du tour 1 (schéma des constats,
+préfixes d'ID, trois constats) est explicitement remplacé par la section Tour 2 et son
+schéma ; l'unicité des IDs est vérifiée par le lead avec le validateur ; « maximum trois
+constats » vaut toutes sévérités confondues ; Ruff est lancé sans cache ni correction
+(`ruff check --no-cache --no-fix`, `ruff format --check --no-cache`).
+
+Elle ajoute les six **Consignes au lead** (section dédiée de PROMPTS.md) pour chaque
+changement : comportement attendu décrit en français simple et validé avant de coder ;
+étapes de vérification fournies ; résultats réels des tests et contrôles (« non vérifié »
+sinon) ; aucun test ni contrôle supprimé ou assoupli sans accord explicite ; chaque constat
+des relecteurs listé avec décision et motif, un rejet `critical`/`major` étant soumis au
+propriétaire ; clôture en « vérifié / non vérifié / ce qui pourrait mal tourner ».
+
+La version **v2.5** (28 décembre 2026) lève l'ambiguïté sur `evidence`. Lors du run SOC-05, les
+quatre relecteurs (Sécurité, Logique, Qualité, Adversaire) ont d'abord rendu des `evidence`
+recomposées avec étiquettes de fichiers/lignes, prose, plusieurs plages ou mélange de fichiers,
+puis les ont corrigées après une demande unique. La consigne v2.4 disait « une citation » sans
+exiger explicitement un seul bloc contigu : la v2.5 impose un seul extrait contigu du seul
+fichier nommé dans `file`, copié exactement (indentation comprise), sans étiquette, guillemets
+ajoutés, ellipse, prose, autre plage ni mélange de fichiers ; `line` désigne sa plage ; un
+exemple bon/mauvais et un contrôle avant envoi sont ajoutés. Ce n'est pas un défaut propre à un
+modèle.
+Le validateur officiel `tools/audit_local_v2.py valider` relit désormais le fichier au commit
+cible et rejette une `evidence` non littérale ; un test rouge avant le correctif couvre quatre
+formes non conformes (étiquette, ellipse, fragment séparé, mélange de fichiers).
+
+## 6. Clôture des runs SOC-04 à SOC-08 — état au 29 décembre 2026
+
+- SOC-04 (PR sociale #8, merge `e5ffeca`), SOC-05 (PR #9, merge `9d79faa`), SOC-05b (PR #10,
+  merge `0464971`), SOC-06 (PR #5, merge `2ceef19`), SOC-07 (PR #6, merge `0f3f656`) et SOC-08
+  (PR #7, merge `70b10bb`) sont fusionnés. La CI sociale finale est verte sur `0464971`
+  (287 tests, Ruff, politique des dépendances et outils de sécurité).
+- SOC-04 a duré plusieurs cycles : quatre regards, delta, contre-expertise ciblée, puis micro-
+  correctifs sur les valeurs NaN/infinies, les surrogates UTF-8, l'EPSS historique et les
+  compteurs. Les constats `minor` ont été tranchés par le lead. Les décisions et limites
+  restantes sont dans `SecDailyBrief-social/docs/DECISIONS.md`.
+- SOC-05 puis SOC-05b ont été traités en Passe 1 allégée à quatre regards, sans Passe 2 : diff
+  et baseline préchargés, budget de 4 à 6 appels d'outils, une seule correction puis vérification
+  finale. Le résultat est une écriture atomique de tout le lot et, pour Bluesky, la reprise
+  du texte exact mémorisé sous la même clé ; les alertes nouvelles forment un lot séparé.
+- Le regard Qualité a d'abord été tenu par Mistral 5 Flash, puis par Copilot comme sous-agent.
+  Copilot a rendu `findings: []` sur SOC-05 et SOC-05b sans sonde concrète. Décision du
+  propriétaire : il est remplacé par `openai/gpt-oss-20b`, payant le moins cher non encore
+  utilisé (0,03/0,13 $ par million de tokens) ; en cas d'échec, le lead prend le payant non
+  encore utilisé le moins cher suivant. Ce premier passage de gpt-oss-20b reste à observer.
+- Sécurité : Nemotron 3.5 Super VL ; Logique : Hy4.1 Flash ; Adversaire et contrôle décisif :
+  Muse Ember 1.1. Les routes OpenRouter configurées refusent `reasoning_effort` ; le tool
+  `subagent` n'expose pas `maxSteps`/`maxTurns`. Le prompt caching n'a pas été mesuré et n'est
+  pas présenté comme un gain acquis.
+- Les tests application et moteur ont été rejoués le 29 décembre : 912 tests application
+  (886 passed, 26 skipped) et 562 tests moteur (558 passed, 4 skipped). La suite sociale
+  finale compte 287 tests.
+- Points encore ouverts : ouverture publique après clôture locale, scan des données privées
+  et reconstruction des pages/exemple du social ; CodeQL reste skippé tant que les dépôts
+  sont privés ; backlog de fond explicitement différé (3A) ; limites X/états legacy de SOC-05b
+  documentées et non corrigées automatiquement.
+- Le backlog de fond reporté comprend notamment : mesures sur deux semaines des sources
+  silencieuses et du cache HTTP, sémaphores par hôte, manifeste de source strict et harnais de
+  fixtures, typage/fuzzing, manifeste de mise à jour signé et téléchargement vérifié, préflight
+  de release, installation vérifiée/retour arrière, reproductibilité Linux, signatures de tags,
+  Authenticode, OCI, `RunState`, revue du modèle de menace et décisions sur de nouvelles
+  sources. Voir `A-FAIRE-EXAMINER-CHOISIR.md` pour les cases et les décisions.
+- Les prompts ne sont pas parfaits : surveiller surtout la tendance à surqualifier, à citer
+  des artefacts non suivis, à oublier les constats de durcissement dans `findings`, et à
+  produire des clés JSON hors schéma. Toute nouvelle dérive doit être ajoutée à ce journal et,
+  si elle est mécanisable, au validateur ou à un test.

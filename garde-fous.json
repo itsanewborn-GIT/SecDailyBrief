@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "denylist": [
+    ".env",
+    ".env.*",
+    "**/.env",
+    "**/.env.*",
+    "**/secret.dpapi",
+    "**/secret-service",
+    "**/secrets/**",
+    "**/credentials/**",
+    "**/*.pem",
+    "**/*.key",
+    "**/*.p12",
+    "**/*.pfx",
+    "**/*_secret",
+    "**/*_secret.*",
+    "**/*_key",
+    "**/*_key.*"
+  ],
+  "reviewRequired": [
+    "vendor/veille.py",
+    "vendor/engine.json",
+    ".github/workflows/**",
+    "build/**",
+    "src/secdailybrief/engine.py",
+    "src/secdailybrief/secrets.py",
+    "src/secdailybrief/plateforme/**",
+    "tools/fetch_engine.py",
+    "tools/etiqueter.py",
+    "tools/verifier_revue.py",
+    "tools/garde_fous.py",
+    "garde-fous.json",
+    "tests/test_garde_fous.py"
+  ],
+  "maxFiles": 60,
+  "autoMergeAllowlist": []
+}

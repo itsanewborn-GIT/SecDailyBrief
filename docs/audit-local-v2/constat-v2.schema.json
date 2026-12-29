@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rapport de relecture aveugle — audit local v2.3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["role", "reviewed_revision", "findings", "not_reviewed"],
+  "properties": {
+    "role": {"enum": ["securite", "logique", "qualite", "adversaire"]},
+    "reviewed_revision": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id", "category", "claim_type", "severity", "confidence", "file", "line",
+          "title", "evidence", "entry_point", "attack_path", "preconditions",
+          "new_capability", "existing_equivalent", "test_proposal", "recommendation"
+        ],
+        "properties": {
+          "id": {"type": "string", "minLength": 5},
+          "category": {"enum": ["security", "logic", "quality", "robustness"]},
+          "claim_type": {
+            "enum": ["vulnerability_candidate", "functional_defect", "hardening", "quality", "hypothesis"]
+          },
+          "severity": {"enum": ["critical", "major", "minor", "info"]},
+          "confidence": {"enum": ["high", "medium", "low"]},
+          "file": {"type": "string", "minLength": 1},
+          "line": {"type": "string", "minLength": 1},
+          "title": {"type": "string", "minLength": 1},
+          "evidence": {"type": "string", "minLength": 1},
+          "entry_point": {"type": "string", "minLength": 1},
+          "attack_path": {"type": "string", "minLength": 1},
+          "preconditions": {"type": "string", "minLength": 1},
+          "new_capability": {"type": "string", "minLength": 1},
+          "existing_equivalent": {"type": "string", "minLength": 1},
+          "test_proposal": {"type": "string", "minLength": 1},
+          "recommendation": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "not_reviewed": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"role": {"const": "securite"}}},
+      "then": {
+        "properties": {
+          "findings": {"items": {"properties": {"id": {"pattern": "^SEC-.+"}}}}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"role": {"const": "logique"}}},
+      "then": {
+        "properties": {
+          "findings": {"items": {"properties": {"id": {"pattern": "^LOG-.+"}}}
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"role": {"const": "qualite"}}},
+      "then": {
+        "properties": {
+          "findings": {"items": {"properties": {"id": {"pattern": "^QUA-.+"}}}
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"role": {"const": "adversaire"}}},
+      "then": {
+        "properties": {
+          "findings": {"items": {"properties": {"id": {"pattern": "^ADV-.+"}}}
+          }
+        }
+      }
+    }
+  ]
+}

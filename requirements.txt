@@ -1,0 +1,9 @@
+requests==2.34.2
+feedparser==6.0.14
+# La base des fuseaux n'existe pas sous Windows : sans ce paquet, zoneinfo retombe
+# silencieusement sur UTC et les dates du rapport glissent d'une heure.
+tzdata==2026.6
+# Rendu PDF du rapport quotidien joint au courriel.
+reportlab==5.2.0
+# Rendu JPG du rapport quotidien (images jointes, sans liens cliquables dans le JPG).
+Pillow==13.0.0

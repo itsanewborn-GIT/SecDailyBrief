@@ -1,0 +1,102 @@
+# Cas acceptés de tools/relire_tests.py : fichier<TAB>littéral<TAB>raison.
+# Chaque ligne est une décision relue, pas une exemption automatique. Retirer une
+# ligne dont le cas a disparu : le rapport le signale en « périmé ».
+
+test_app_smoke.py	Developed by Hormerty · © 2026	mention légale : le contrat est qu'elle ne soit jamais traduite
+test_app_smoke.py	SHA256SUMS	nom du fichier publié, contrat de la page de version
+test_app_smoke.py	le fichier doit contenir un objet JSON	message d'erreur montré à l'utilisateur ; le test vérifie qu'il nomme la faute
+test_doctor.py	base64	mot du message (le format de stockage), pas une valeur recopiée
+test_doctor.py	chmod 600	conseil affiché, contrat du message de diagnostic
+test_doctor.py	sha256	clé du verrou engine.json, contrat de format
+test_engine_compat.py	sha256	clé du verrou engine.json, contrat de format
+test_historique.py	WEBHOOKS	nom de variable d'environnement du moteur, contrat
+test_i18n.py	Developed by Hormerty · © 2026	mention légale : le contrat est qu'elle ne soit jamais traduite
+test_perimetre.py	le fichier doit contenir un objet JSON	message d'erreur montré à l'utilisateur ; le test vérifie qu'il nomme la faute
+test_perimetre.py	targets : liste non vide attendue	message d'erreur du validateur de périmètre, contrat
+test_runner.py	GITHUB_TOKEN	nom de variable d'environnement, contrat
+test_runner.py	PYTHONPATH	nom de variable d'environnement, contrat
+test_runner.py	PYTHONUTF8	nom de variable d'environnement, contrat
+test_runner.py	WEBHOOKS	nom de variable d'environnement du moteur, contrat
+test_runner.py	cp1252	nom d'encodage, contrat du décodeur
+test_schedule.py	<MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>	contrat du XML : la politique d'instance compte
+test_schedule.py	<StartWhenAvailable>false</StartWhenAvailable>	contrat du XML : le rattrapage manqué compte
+test_schedule.py	<StartWhenAvailable>true</StartWhenAvailable>	contrat du XML : le rattrapage manqué compte
+test_schedule.py	OnBootSec=5min	contrat de l'unité systemd : le délai de démarrage compte
+test_updates.py	v1.2.0	valeur d'entrée du test de numérotation, pas une sortie du code
+test_engine_loader.py	sha256	cle du verrou engine.json, contrat de format
+test_config.py	http://[::1	adresse malformee d entree, pas une valeur produite
+test_canaux.py	http://:8080	URL malformee choisie comme entree du test, pas une valeur recopiee du code
+test_engine_compat.py	http://:8080	URL malformee choisie comme entree du test, pas une valeur recopiee du code
+test_audit_2026_12_11.py	cp1252	page de code du test qui prouve la sortie forcee en UTF-8
+test_audit_2026_12_11.py	fe80::1%eth0	adresse refusee, reprise du corpus de test_engine_compat
+test_audit_2026_12_11.py	sha256	nom du champ du verrou, pas un secret
+test_audit_2026_12_11.py	_forcer_utf8	nom de la fonction dont le test verifie le cablage, pas une chaine recopiee
+test_runner.py	VULNCHECK_API_KEY	nom de la variable d'environnement du tube, pas une valeur
+test_engine_compat.py	VULNCHECK_API_KEY	nom de la variable d'environnement du tube, pas une valeur
+test_app_smoke.py	WEBHOOKS_HTTP	nom de la variable denvironnement de lexception http, pas une valeur
+test_audit_corrections.py	WEBHOOKS_HTTP	nom de la variable denvironnement de lexception http, pas une valeur
+test_canaux.py	WEBHOOKS_HTTP	nom de la variable denvironnement de lexception http, pas une valeur
+test_config.py	WEBHOOKS_HTTP	nom de la variable denvironnement de lexception http, pas une valeur
+test_engine_compat.py	WEBHOOKS_HTTP	nom de la variable denvironnement de lexception http, pas une valeur
+test_secrets_tube.py	WEBHOOKS	nom de variable d'environnement du moteur, contrat
+test_fetch_engine.py	GITHUB_TOKEN	nom de variable d'environnement, pas une valeur
+test_fetch_engine.py	sha256	nom de champ du verrou, contrat
+test_runner.py	WEBHOOKS_HTTP	nom de la variable d'environnement de l'exception http, pas une valeur
+test_audit_2026_12_15.py	WEBHOOKS_HTTP	nom de la variable d'environnement de l'exception http, pas une valeur
+test_exposition.py	cvssMetricV31	cle de protocole NVD lue par le parseur, contrat
+test_exposition.py	ssvcV203	cle de protocole NVD reprise du CISA, contrat
+test_exposition.py	PAUSE_NVD_429	constante de temporisation du client NVD, contrat
+test_pdf_rapport.py	backColor="#b42318"	code couleur attendu du badge critique, contrat visuel
+test_pdf_rapport.py	backColor="#ffe2a8"	code couleur attendu du badge important, contrat visuel
+test_pdf_rapport.py	backColor="#c2410c"	code couleur attendu du badge actif, contrat visuel
+test_app_smoke.py	: Apache-2.0	suffixe attendu de la licence affichee dans About, contrat
+test_formats_rapport.py	JPG du rapport non genere, piece jointe omise	message de journal attendu quand seul le JPG echoue, contrat
+test_formats_rapport.py	PDF du rapport non genere, piece jointe omise	message de journal attendu quand seul le PDF echoue, contrat
+test_suggestions_stack.py	Microsoft 365	nom affiche du catalogue, contrat de suggestion
+test_suggestions_stack.py	Microsoft 365 Copilot	alias de societe/produit attendu, contrat de suggestion
+test_suggestions_stack.py	Microsoft365	alias du catalogue, contrat de suggestion
+test_suggestions_stack.py	Office 365	alias du catalogue, contrat de suggestion
+test_suggestions_stack.py	SAP S/4HANA	nom affiche du catalogue, contrat de suggestion
+test_suggestions_stack.py	microsoft 365	mot-cle attendu du catalogue, contrat de suggestion
+test_suggestions_stack.py	office 365	alias attendu du catalogue, contrat de suggestion
+test_suggestions_stack.py	sap s/4hana	mot-cle attendu du catalogue, contrat de suggestion
+test_suggestions_stack.py	IBM Db2	nom canonique candidat pour un prefixe ambigu, contrat de suggestion
+test_app_smoke.py	IBM Db2	nom canonique candidat affiche dans l'interface, contrat de suggestion
+
+# Audit du 20 décembre 2026 : le cliquet lit aussi vendor/ et les entiers.
+test_audit_2026_12_11.py	FICHIER	champ du format de fichier, contrat de structure
+test_fetch_engine.py	FICHIER	champ du format de fichier, contrat de structure
+test_canaux.py	http://ho st:8080	adresse malformee de test, valeur choisie pour le cas d'erreur
+test_engine_compat.py	http://ho st:8080	adresse malformee de test, valeur choisie pour le cas d'erreur
+test_engine_compat.py	0patch Blog	nom de source du moteur, contrat de flux
+test_engine_compat.py	https://0patch.com/rss.xml	URL de source du moteur, contrat de flux
+test_engine_compat.py	CVE-2026-1	identifiant CVE fictif, contrat de forme
+test_engine_compat.py	Zscaler ThreatLabz (Red Canary)	nom de source du moteur, contrat de flux
+test_exposition.py	CVE-2026-	prefixe CVE fictif, contrat de forme
+test_app_smoke.py	1000000	date de fixture arbitraire en secondes, pas un seuil du code
+test_app_smoke.py	2000000	date de fixture arbitraire en secondes, pas un seuil du code
+test_audit_2026_12_11.py	1000	uid Linux de test ou plafond de sonde, valeur du cas
+test_audit_2026_12_15.py	1024	arithmetique en Kio du test, pas une constante copiee
+test_audit_2026_12_16_passe3.py	1024	plafond de sonde en octets, valeur du cas
+test_audit_2026_12_17.py	8000000	plancher du plafond e-mail vendu, valeur du contrat
+test_doctor.py	1000	marge de sonde du diagnostic, valeur du cas
+test_engine_compat.py	1024	arithmetique en Kio du test, pas une constante copiee
+test_engine_compat.py	12000000	plafond Elastic du moteur, contrat de taille
+test_pdf_rapport.py	126976	borne Unicode privee des glyphes, contrat de police
+test_secrets_tube.py	1024	arithmetique en Kio du test, pas une constante copiee
+test_secrets_tube.py	32000	borne de valeur du tube, contrat documente
+test_reproductibilite.py	sha256	cle du hash dans le rapport de comparaison, contrat de format
+test_app_smoke.py	collecte VulDB toutes les heures	libelle de la tache VulDB testee, contrat de description
+test_engine_compat.py	4000	plafond memoire du cache VulDB, contrat de taille
+test_engine_compat.py	524288	plafond du corps RSS VulDB, contrat de taille
+test_engine_compat.py	VulDB (CC BY-NC-SA 4.0)	nom de source portant la licence, contrat d attribution
+test_engine_compat.py	8000000	plafond ZIP du delta CVEListV5, contrat de taille
+test_engine_compat.py	16000000	plafond JSON du delta CVEListV5, contrat de taille
+test_engine_compat.py	5000	plafond du nombre de fiches CVEListV5, contrat de taille
+test_engine_compat.py	cvelistv5_cache.json	nom du cache CVEListV5, contrat de format
+test_evenements.py	5000	borne de profondeur JSON du test, devenue suspecte avec le vendor enrichi
+test_sbom.py	5000	borne de profondeur JSON du test, devenue suspecte avec le vendor enrichi
+test_synthese_editions.py	font-size:14px;line-height:1.4	contrat de typographie des trois titres prioritaires dans l'aperçu
+test_contrat_sqlite.py	SELECT etat, articles FROM source_runs	contrat SQLite lecture de l'historique source_runs
+test_audit_2026_12_15.py	4096	borne Telegram des messages d'alerte, contrat de taille
+test_secrets_tube.py	4096	borne Telegram des messages d'alerte, contrat de taille

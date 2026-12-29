@@ -1,0 +1,442 @@
+# Handover — SecDailyBrief, 29 décembre 2026
+
+Document de reprise courant. Les journaux d’audits, l’ancien handover chronologique et les
+changements antérieurs à la 1.0.1 ont été archivés hors du dépôt actif. Ce qui reste ici est ce
+qui sert à maintenir, vérifier ou faire évoluer le produit.
+
+## Contrôle des notifications GitHub — règle permanente demandée par le propriétaire
+
+Après **chaque changement** (commit, push, PR, réglage), contrôler les notifications GitHub des trois dépôts et les conclusions des workflows, pas seulement le retour de la commande. `gh api 'notifications?all=false&per_page=50'` liste les non-lues ; `gh run list --repo …` confirme l’état courant. Ne pas marquer une notification comme lue avant d’avoir vérifié que le problème est résolu. Les anciennes notifications CI du 26 décembre ont été marquées lues après confirmation des runs verts. Les alertes Dependabot sont désactivées sur les trois dépôts (API 403 « Dependabot alerts are disabled ») ; les mises à jour Dependabot fonctionnent via la configuration. Signaler un éventuel échec ou une notification non traitée au propriétaire dans la réponse. Ne pas modifier les réglages de sécurité GitHub sans autorisation.
+
+## État actif
+
+- Compte GitHub : **`itsanewborn-GIT`**. Trois dépôts **privés jusqu’à la clôture locale du
+  29 décembre 2026**, puis **publics** après le scan complet des secrets et la reconstruction
+  des pages ; branche par défaut `main` :
+  [SecDailyBrief](https://github.com/itsanewborn-GIT/SecDailyBrief),
+  [Sec_Daily_report-](https://github.com/itsanewborn-GIT/Sec_Daily_report-) et
+  [SecDailyBrief-social](https://github.com/itsanewborn-GIT/SecDailyBrief-social).
+- Aucun tag distant, aucune release. **Décision du 29 décembre 2026 : aucune release ce
+  soir ; la prochaine release, quand elle sera demandée, sera en 1.0.1.** Le tag local `v1.0.0` reste l’objet
+  `c7a71236620364a5aa230df8fc1043c43e322f86`, sur le commit applicatif
+  `b9312ab456811e2be4bc8baaf84da4e24fadc92b`, antérieur aux HEAD courants.
+- Version locale : **1.0.1**, non publiée. La numérotation repart de zéro et suit **1.0.0 → 1.0.1 → 1.0.2** ; seul le dernier chiffre monte, **uniquement à la demande explicite du propriétaire**. Le travail local ordinaire (commits, tests, CI, corrections) ne change pas la version et ne crée pas de release. `updates.plus_recente` compare les trois nombres sans restriction de lignée ; toute version strictement supérieure est proposée.
+- Code de référence au 29 décembre après la clôture SOC-04 à SOC-08 : application `main` au
+  moins **`947cbed`** (le PR de clôture documentaire et PEP 639 suit sans changement
+  fonctionnel ; `git rev-parse HEAD` donne le sommet courant), moteur **`5dba4f8`**, social
+  **`0464971`** (tous poussés).
+- Après le lancement manuel par le propriétaire le 26 décembre, les tâches sont **Ready** pour
+  SecDailyBrief, SecDailyBrief-Alerte et SecDailyBrief-VulDB. SecDailyBrief-AuditInputs-Sync,
+  SecDailyBrief-social-Alerte et SecDailyBrief-social-Jour sont **Disabled**. Ne pas changer
+  ces états sans accord explicite. Le lancement manuel a aussi produit un vrai run.
+- Les données utilisateur restent dans `D:\SecDailyBrief-data`, hors Git. Ne pas les modifier
+  depuis les tests ni les inclure dans un paquet.
+
+## Ouverture publique et historique propre (29 décembre 2026)
+
+- **Décision du propriétaire** : ne pas réécrire l’historique existant. Les trois dépôts
+  historiques, qui contenaient une adresse personnelle dans les métadonnées de commits de
+  fusion, sont renommés en archives privées : `itsanewborn-GIT/SecDailyBrief-archive-2026-12-29`,
+  `itsanewborn-GIT/Sec_Daily_report--archive-2026-12-29` et
+  `itsanewborn-GIT/SecDailyBrief-social-archive-2026-12-29`, puis archivés. Leurs PR et leur
+  historique restent privés.
+- **Nouveaux dépôts publics propres** aux noms définitifs `itsanewborn-GIT/SecDailyBrief`,
+  `itsanewborn-GIT/Sec_Daily_report-` et `itsanewborn-GIT/SecDailyBrief-social`, branche par
+  défaut `main`. Chaque historique public commence par un commit racine créé à partir de
+  l’état final du 29 décembre 2026, avec l’identité GitHub noreply
+  `320090015+itsanewborn-GIT@users.noreply.github.com` ; aucun ancien commit, tag, release ou
+  PR n’y est publié.
+- **Scan avant ouverture** : gitleaks 8.30.1 a scanné l’historique complet des trois dépôts
+  historiques (358, 468 et 54 commits) sans trouver de secret. Le scan des fichiers suivis a
+  trouvé aucun chemin utilisateur, aucune adresse IP privée et, hors contacts publics ou
+  domaines réservés, deux adresses de test non réservées : l’une dans un test de l’application,
+  l’autre dans le README du moteur. Elles ont été remplacées avant le snapshot public par une
+  adresse factice assemblée dans le test et par un domaine réservé dans le README. Aucune
+  adresse personnelle n’existe dans les nouveaux dépôts.
+- Les pages sociales historiques publiées du 19 au 25 décembre et l’exemple versionné sont
+  reconstruits avec le code courant avant publication sur `gh-pages` (CSP, assainissement,
+  logos et conservation contrôlés) ; les rapports sources du 20 au 22 décembre ne sont plus
+  dans l’archive de rétention et sont reconstruits depuis le HTML publié.
+
+## CI GitHub réellement exécutée
+
+- Application : `tests` **vert** sur `947cbed` (run 52338656456) — pytest Windows, pytest Linux,
+  gitleaks, OSV et les autres contrôles du workflow. Le job `dependances` installe
+  OSV-Scanner v2.8.1 par binaire épinglé et SHA-256 vérifié.
+- Moteur : `Vérifier` **vert** sur `5dba4f8` (run 52088806960) — 562 tests, Ruff compris. Le
+  run réel et l’aperçu du 26 décembre restent décrits ci-dessous.
+- Social : `tests` **vert** sur `0464971` (run 52513236645) — 287 tests, Ruff, politique des
+  dépendances et outils de sécurité.
+- CodeQL est **skippé** sur les dépôts privés : GitHub ne fournit pas GHAS sur cette offre.
+  Ce n’est pas un contrôle vert ; il sera à vérifier après l’ouverture publique, ou le cas
+  échéant à consigner comme indisponible. Le social n’a pas de workflow CodeQL propre.
+- La protection de branche et les required checks ne sont pas disponibles sur un dépôt privé
+  de compte personnel sans GitHub Pro : l’API a répondu « Upgrade to GitHub Pro or make this
+  repository public ». Aucune protection n’a été appliquée.
+- `ENGINE_TOKEN` est un secret Actions du dépôt application contenant un PAT de lecture du
+  moteur privé. Il ne doit jamais être affiché. Le jeton OAuth de GitHub CLI est dans le
+  keyring (`gh auth status`), jamais dans le dépôt.
+- Le stockage local chiffré `secret.dpapi` contient les clés de collecte et les identifiants de
+  canaux. Après le remplacement initial par le jeton OAuth court de GitHub CLI, le propriétaire
+  a régénéré un PAT fin granulaire et l’a saisi dans Réglages → Réglages avancés → jeton GitHub.
+  Le 26 décembre, le magasin toujours à 11 entrées (dix autres inchangées) s’authentifie en
+  HTTP 200 comme `itsanewborn-GIT`, avec une expiration GitHub annoncée au **26 mars 2027 à
+  12:02 UTC** ; ce jeton est différent de celui de GitHub CLI. À renouveler avant cette date.
+  Le secret Actions `ENGINE_TOKEN` reste séparé et n’est pas le jeton de l’application locale.
+  Après régénération du PAT, l’ancien `ENGINE_TOKEN` a renvoyé 401 : le nouveau PAT, qui lit
+  bien le moteur privé (HTTP 200), a été remis dans le secret Actions par stdin le 26 décembre
+  à 13:27 UTC, sans affichage. Le propriétaire a aussi remplacé la clé Ransomware.live par une
+  clé liée au nouveau compte ; le coffre contient toujours 11 entrées, aucune valeur affichée.
+
+## Fonctionnement à préserver
+
+- Le moteur est vérifié par empreinte avant exécution. Ne pas modifier `vendor/veille.py` ni
+  `vendor/engine.json` à la main : corriger le moteur, puis ré-épingler avec
+  `tools/fetch_engine.py`. `--verify` local contrôle les octets ; `--verify --reseau` exige
+  une authentification pour les dépôts privés. Le téléchargement passe par l’API Contents en
+  mode brut ; l’envoi du jeton est couvert par les tests.
+- Ne pas publier de tag ni lancer de release sans accord explicite. La version, les numéros et
+  la comparaison des mises à jour restent des décisions du propriétaire.
+- Tests application : **912** (Windows 886 réussis/26 ignorés ; 903/9 sous Linux) ; moteur **562**
+  (Windows 558/4) ; social **287**. Ruff vert. La wheel application 1.0.1 se construit avec
+  les métadonnées PEP 639 (licence SPDX et fichiers LICENSE/NOTICE) et a passé le 29 décembre
+  2026 un smoke test dans un environnement virtuel propre (`version 1.0.1`, `--help` code 0).
+  Le contrat SQLite réel moteur épinglé → `tendances.charger` est couvert par `tests/test_contrat_sqlite.py`. Le chantier 3 a commencé par la mesure HTTP passive (`http_metrics.json`, par hôte, sans URL complète) ; limites et cache restent à décider sur ces mesures. Les boutons « Tester Slack/Discord/Telegram » ont été validés en conditions réelles par le propriétaire le 27 décembre 2026 (message de test explicite, sans consommation d'état). Les tests documentaires vérifient les renvois,
+  les compteurs et les dépendances hachées.
+- `--basetemp` des tests application ne doit pas contenir la lettre `x` (piège de test de
+  masquage des secrets courts).
+- Ne pas installer des outils ou écrire des données hors de `D:` ; les installations locales
+  ponctuelles restent dans `.tmp/`.
+
+## Run réel du 26 décembre et régression de concurrence corrigée
+
+Le propriétaire a lancé l’application puis le moteur. Run réel : début 13:04:52, fin
+13:06:47, durée 115 s, **statut `sent`**, code 0, courriel + PDF livrés, archive locale
+enregistrée. 204 sources tentées, 202 OK, 2 erreurs (Ransomware.live PRO TAXII et RansomLook).
+Cause confirmée : le pool API phase 2 entre concurremment dans `ipv4_only()`, qui utilisait un
+verrou non bloquant et levait `RuntimeError`. Ransomware.live (victims) a obtenu le verrou et
+récupéré 92 nouvelles revendications ; les deux autres collecteurs ont échoué avant collecte.
+Six reprises `RemoteDisconnected` sur des flux RSS ont réussi. Le rapport a été envoyé malgré
+l’erreur, avec une couverture rançongiciel incomplète.
+
+**Corrigé** sur le moteur commit **`c5dd73e`** : acquisition bloquante du verrou DNS entre fils,
+refus conservé seulement pour un imbriquement dans le même fil. Nouveau test dans
+`tests/test_api_pool.py` : trois collecteurs concurrents (dont la clé PRO TAXII simulée)
+doivent réussir et sérialiser leur section DNS. Moteur **553** tests (Windows 549 passed/4
+skipped), Ruff vert. Application ré-épinglée : `vendor/veille.py` **528 514 octets**, SHA-256
+**`e5b34d95a68bc72e35749f13bd73d48fedf2681bfe4dd325c610beaef77e7d1e`**. Les tests de
+compatibilité/chargement passent (81 passed/2 skipped) ; la CI GitHub est verte sur le moteur
+et l’application.
+
+**Validation réelle après correction (preview du 26 décembre, 15:05:53–15:07:39 locale)** :
+exécution `--preview` du programme, code 0, durée 106,5 s, statut `preview`, raison
+`preview_written`. **204 sources tentées, 204 OK, 0 erreur** ; 2 désactivées. Aucune erreur
+`RuntimeError`, aucun traceback. Ransomware.live (victims) : 99 new ; Ransomware.live
+(PRO TAXII) : 0 new sans erreur ; RansomLook : 54 new. Six reprises RSS `RemoteDisconnected`
+ont récupéré. Le journal indique « nothing sent, state untouched » ; `deliveries` est vide,
+aucun courriel ni publication. Le preview contient 370 éléments / 123 CVE. Le run précédent de
+13:04 reste incomplet pour PRO TAXII et RansomLook et ne doit pas servir de preuve pour ces
+deux collecteurs.
+
+**Validation réelle planifiée après correction (alerte du 26 décembre, 15:17:00–15:18:31)** :
+la tâche `--alerte --planifie` a utilisé le nouveau vendor et la nouvelle clé. Statut `noop`,
+raison `nothing_to_send` (51 candidats examinés, 0 majeur sous le seuil 14), code 0, 89,8 s.
+**49 sources tentées, 49 OK, 0 erreur**, 2 désactivées, aucune livraison (normal en `noop`).
+Ransomware.live (victims) : 19 new ; Ransomware.live (PRO TAXII) : 0 new sans erreur ;
+RansomLook : 47 new. Un timeout transitoire INCIBE a été retraité et la source a terminé OK.
+Aucun `RuntimeError` ni traceback.
+
+**Validation réelle complète, livraison incluse (alerte planifiée du 26 décembre,
+17:17:01–17:18:49)** : code 0, durée 107,5 s, mode `alerte`, **statut `sent`**. Le journal
+confirme « E-mail sent successfully », « Alerte publiee sur Discord » et « Alerte publiee sur
+Telegram ». Ransomware.live (victims) : 19 new ; Ransomware.live (PRO TAXII) : 0 new sans
+erreur ; RansomLook : 51 new. Un read timeout NVD transitoire a été retenté par la stratégie
+de gigue ; aucun `RuntimeError` ni traceback. Les alertes de 16:17, 18:17 et 19:17 ont terminé
+en `noop` code 0, sans anomalie. La collecte et la livraison réelles sont donc confirmées
+après le correctif de concurrence et le renouvellement des identifiants.
+
+## Sécurité : règles et risques encore pertinents
+
+La mémoire détaillée des décisions d’audit est dans [AUDITS.md](AUDITS.md) et les règles de
+travail dans [RELEASE.md](RELEASE.md). Points à ne pas régresser :
+
+- échapper `html.escape` les titres tiers avant toute insertion HTML (rapport social) ;
+- tout téléchargement/parse tiré d’une API tierce est borné en taille, durée et nombre
+  d’objets ; le delta CVEListV5 est validé par SHA puis décompressé avec budget cumulé ;
+- ne pas dépendre d’octets ou de tailles déclarés par le ZIP lui-même ;
+- ne jamais ajouter une source au catalogue sans provenance, licence et test ; les idées
+  locales non validées restent des candidates ;
+- les écritures d’état sont atomiques et les connexions de diagnostic à SQLite sont en
+  lecture seule ;
+- les secrets ne vont ni dans les journaux, ni dans les arguments, ni dans Git ; le diagnostic
+  doit signaler toute limite (base64 Linux sans keyring, HTTP consenti, etc.) ;
+- préserver le budget global de collecte, le pool API borné et une session HTTP par fil ; un
+  échec réseau ne doit pas empêcher le rapport ;
+- une preuve ou un contrôle non exécuté se déclare comme tel. Ne pas transformer un workflow
+  local ou un rapport non probant en résultat vert.
+
+## Audit coopératif SOC-01 et correctif social (27 décembre 2026)
+
+Le pilote d’audit contradictoire a porté sur le constat SOC-01 : le social réinjectait le HTML
+archivé sans échappement. La revue initiale, limitée au social, le donnait conditionnel ;
+après lecture du snapshot complet, les modèles gratuits et Claude Sonnet 5.5 ont convenu que
+le sink acceptait bien le HTML brut mais qu’**aucune chaîne tierce non échappée n’était
+démontrée** : le moteur échappe les champs et ne produit de liens que http(s). Le constat est
+donc « sink non défensif, sans exploit démontré », pas une vulnérabilité exploitable établie.
+
+Le durcissement a été livré par la PR sociale #1, fusionnée en **`ea18857`** : assainissement
+`nh3==0.3.8` au point d’insertion (listes blanches HTML/CSS, https seulement pour les schémas
+actifs, liens relatifs légitimes conservés, images limitées aux logos des origines
+`itsanewborn-git.github.io` et historiques `hormerty.github.io`, `rel="noopener noreferrer"`),
+CSP sans script sur les pages, le tout avec 3 tests rouges devenus verts, 170 tests et Ruff
+verts localement et en CI. La revue indépendante du diff est favorable ; aucun bloquant.
+Claude Sonnet 5.5 a coûté environ 0,73 $ pour son arbitrage (338 137 tokens d’entrée,
+5 537 de sortie, aucun cache).
+
+Le premier passage du protocole local à quatre regards (Sécurité Nemotron, Logique et
+Qualité DeepSeek frais, Adversaire en repli DeepSeek après échec Flint ; sans Claude) a
+ensuite examiné le diff SOC-01. Les constats de sécurité ont été écartés après contre-expertise
+(liens protocol-relative/userinfo sans capacité nouvelle, fermetures orphelines supprimées par
+nh3, dimensions et casse CSS sans exploit, hash direct impossible dans PEP 621). La perte
+éventuelle de la décoration d'aperçu a été réfutée pour le flux réel : le social lit
+`archive/<jour>.html`, pas l'aperçu décoré. Les constats qualité confirmés ont été corrigés
+dans la PR sociale #2, fusionnée en **`f13250f`** : installation `nh3` documentée, portée exacte
+de nh3 et des filtres de valeur, liste exacte des quatre logos sur les deux origines dérivée
+d'un seul tuple pour le filtre et la CSP, test d'un PNG non listé, sept rapports réels qualifiés
+de vérification manuelle ponctuelle. 170 tests et Ruff verts ; CI sociale et application vertes.
+Rapport local : `.tmp/audit-lab/pipeline-v1/runs/2026-12-27-social-soc01/synthese.md`.
+
+Le protocole est passé en **v2** dans [AUDIT-LOCAL-V2.md](AUDIT-LOCAL-V2.md) avec ses prompts
+[PROMPTS.md](audit-local-v2/PROMPTS.md) et son schéma [constat-v2.schema.json](audit-local-v2/constat-v2.schema.json).
+Le détail des modèles utilisés, des exclusions, des runs SOC-01 à SOC-03 et des limites des
+prompts est dans [AUDIT-LOCAL-JOURNAL.md](AUDIT-LOCAL-JOURNAL.md).
+Le 28 décembre 2026, les prompts sont passés en **v2.2** (sonde dans `attack_path` ou
+`test_proposal`, jamais dans `evidence` ; convention de remplissage hors sécurité ; portée
+Sécurité élargie aux échecs aggravés ou rendus atteignables par le changement ; JSON strict du
+tour 2), puis en **v2.3** : `TETE` et `reviewed_revision` exigent le SHA complet (40 ou 64
+chiffres), les IDs font au moins cinq caractères et portent le préfixe du rôle, les définitions
+de catégorie/type/sévérité/confiance et de l'équivalence sont explicitées, les tests ne
+s'exécutent que localement, hors ligne et isolés, les secrets sont remplacés par `[REDACTED]`,
+et le tour 2 exige `new_claim_type`/`new_severity` (`null` hors `REQUALIFIE`). Le validateur
+`tools/audit_local_v2.py` et ses tests sont alignés ; voir
+[contre-expertise-v2.schema.json](audit-local-v2/contre-expertise-v2.schema.json). Le même
+jour, la **v2.4** précise : le lead vérifie les paramètres et joint le schéma applicable avant
+tout envoi ; un relecteur bloqué répond en texte `BLOQUE: <motif>`, traité comme rapport
+manquant ; le format du tour 1 est explicitement remplacé au tour 2 ; l'unicité des IDs est
+vérifiée par le lead/le validateur ; « maximum trois constats » vaut toutes sévérités
+confondues ; Ruff utilisé pour la revue est sans cache ni correction
+(`ruff check --no-cache --no-fix`, `ruff format --check --no-cache`).
+La v2.4 porte aussi les six **Consignes au lead** pour chaque changement : validation
+préalable du comportement attendu, étapes de vérification, résultats réels, aucun test ou
+contrôle assoupli sans accord, constats des relecteurs triés avec motif, clôture en trois
+volets.
+Le même jour, la **v2.5** lève l'ambiguïté sur `evidence` : un seul extrait contigu du seul
+fichier nommé dans `file`, copié exactement (indentation comprise), sans étiquette de fichier ou
+de ligne, sans prose, plusieurs plages ni mélange de fichiers ; `line` donne sa plage, avec un
+exemple bon/mauvais et un contrôle avant envoi. Constat de départ : les quatre relecteurs du
+run SOC-05 avaient d'abord recomposé ce champ, puis l'ont corrigé après une demande unique.
+Le validateur `tools/audit_local_v2.py valider` refuse en outre une `evidence` qui n'est pas une
+sous-chaîne exacte du fichier au commit cible (fins de ligne normalisées) ; un test rouge→vert
+couvre les citations étiquetées, en prose et en plusieurs fragments.
+Le 27 décembre, Flint a été retiré des routes autorisées aux sous-agents. Quatre candidats
+gratuits OpenRouter ont été ajoutés au profil : `z-ai/glm-5.3:free`,
+`prime-intellect/intellect-4:free`, `particle-ai/particle-1:free`,
+`nvidia/nemotron-3.5-lightning:free`. Seul **Nemotron 3.5 Lightning** a réussi la sonde texte
+et la lecture outillée exacte ; GLM 5.3 et Particle-1 ont renvoyé 429 au test outillé (Particle
+avait réussi la sonde texte), INTELLECT-4 a réussi le texte mais renvoyé 429 en lecture.
+Lightning a ensuite échoué au test réel SOC-02 (surqualification et preuve non suivie) : il
+n’est pas retenu comme relecteur de sécurité fiable. Aucun remplaçant gratuit fiable n’est
+établi ; le détail est dans [AUDIT-LOCAL-JOURNAL.md](AUDIT-LOCAL-JOURNAL.md).
+
+`tools/audit_local_v2.py preparer` fige diff, révisions et empreinte d’un run ;
+`tools/audit_local_v2.py valider` vérifie les quatre JSON (schéma strict, révision, fichiers
+suivis, catégories, plafond de trois constats par rôle) et écrit `validation.json`. Trois tests
+ajoutés ; la règle des preuves suivies uniquement, le critère de capacité nouvelle et les
+prompts v2 sont dans la documentation durable ci-dessus. Depuis, SOC-07 a ajouté Bandit et
+OSV-Scanner au social, et SOC-08 le test navigateur réel de la CSP ; Semgrep reste dans une
+branche locale de travail, pas dans `main`.
+Le protocole et l'outil ont été fusionnés par la PR #3 en **`6867525`** après revue
+indépendante ACCEPT et CI verte.
+
+Le fournisseur distinct `openrouter-paid` a été ajouté au profil Harness avec sept candidats
+payants : Claude Haiku 5.5, Qwen 3.8 Flash, GLM 5.3 Flash, GPT-6 Luna (choisi plutôt que Sol,
+plus cher), Muse Ember 1.1, gpt-oss-20b et Hy4 Flash par le routeur générique OpenRouter. Tous
+ont `contextWindow: 80000`, `maxTokens: 8192`, et aucun retry automatique. Le routeur générique
+Hy4 est moins cher que Pearl Research ; Harness ne permet pas d'épingler ce fournisseur dans
+le profil. Une clé OpenRouter dédiée audit-secdailybrief a un plafond de crédits de 5 $
+réinitialisé quotidiennement et expire le 14 janvier 2027.
+
+Seul **Claude Haiku 5.5** a été testé en aveugle sur SOC-02. Sa première réponse contenait un
+JSON hors schéma, corrigé par lui-même sans nouvelle analyse. Le rapport conforme conclut à
+aucune vulnérabilité nouvelle : `pages.py:31-32` fait hériter aux sous-processus Git des
+variables `SECD_SOCIAL_*`, mais un acteur capable d’écrire un hook/config locale lit déjà
+`env.cmd`. C’est un durcissement `minor`, pas un exploit. Coût mesuré : 11 appels, 417 336
+tokens d’entrée cumulés, 14 138 de sortie, maximum 45 291 par appel, environ **0,0488 $**
+estimé — en dessous de l’enveloppe de 0,20 $. À la date du 27 décembre, les six autres
+modèles payants étaient non qualifiés. Le tri de ce jour-là a conservé `openrouter/free`
+(consultatif) et supprimé les douze modèles testés puis écartés ou inutilisables ; les six
+payants non testés et les trois gratuits non testés (Nano Omni, Flint 1.1, ScaleDown Toolcall)
+restaient autorisés comme sous-agents. Treize routes étaient alors au total : DeepSeek Flash,
+`openrouter/free`, Nemotron 3.5 Super VL, ces trois gratuits, Claude Haiku 5.5 et les six
+payants non testés. L’état courant des modèles et des routes est décrit dans la section
+« Audit local — règles de coût, modèles et clôture (29 décembre 2026) » ci-dessous.
+Nemotron 3.5 Lightning avait surqualifié ce même SOC-02 en vulnérabilité majeure et
+ajouté un constat non suivi ; il n’est pas retenu comme relecteur de sécurité fiable.
+
+## Audit local — règles de coût, modèles et clôture (29 décembre 2026)
+
+La porte du dépôt conserve les quatre regards (Sécurité, Logique, Qualité, Adversaire) et le
+schéma `constat-v2.schema.json` ; le lead vérifie les citations et rejoue les sondes décisives.
+L'échelonnement et les modèles ont été ajustés pendant la clôture SOC-04 à SOC-05b :
+
+- **Passe 1** : quatre regards pour tout changement touchant publication, idempotence, réseau,
+  secret, plafond, fichier persisté, parseur, sécurité ou comparaison de versions. Pour un
+  petit changement sans nouvelle surface, le lead peut réduire le jury.
+- **Passe 2** : réservée aux constats `critical`/`major`, aux `vulnerability_candidate` et aux
+  découvertes sérieuses de l'Adversaire nécessitant une correction. Les constats `minor`/`info`
+  sont tranchés par le lead (corrigés, rejetés ou acceptés autrement avec motif). Un delta propre
+  s'arrête après la Passe 1 ; une correction mineure ne relance pas une passe complète.
+- **Contexte préchargé** : le diff figé, la baseline, les extraits utiles et les résultats de
+  tests sont fournis aux relecteurs, avec un budget de 4 à 6 appels d'outils. Les relecteurs ne
+  rejouent pas la suite complète ; le lead la rejoue.
+- **Modèles (29 décembre 2026)** : Sécurité Nemotron 3.5 Super VL ; Logique Hy4.1 Flash ;
+  Qualité **gpt-oss-20b** (`openai/gpt-oss-20b`, payant, 0,03/0,13 $ par million de tokens),
+  qui remplace Copilot après deux passes Qualité sans constat concret ; Adversaire et contrôle
+  décisif Muse Ember 1.1. Copilot n'est plus le relecteur Qualité ; il reste un sous-agent
+  ponctuel possible. Mistral 5 Flash n'est plus affecté à la Qualité. Si gpt-oss-20b ne rend pas
+  un JSON conforme ou ne produit pas de constat exploitable, le lead prend le payant non encore
+  utilisé le moins cher de la liste du profil, sans nouvelle validation.
+- **Limites d'outillage** : les routes OpenRouter configurées n'acceptent pas
+  `reasoning_effort` et le tool `subagent` n'expose pas `maxSteps`/`maxTurns` ; ces leviers ne
+  sont donc pas annoncés comme actifs. Le prompt caching n'a pas été mesuré et ne doit pas être
+  présenté comme acquis.
+- **Sortie** : JSON strict conforme au schéma ; `evidence` est un extrait contigu exact du seul
+  fichier nommé ; une preuve est obligatoire, « JSON conforme » ne signifie pas « JSON minimal ».
+
+Le correctif SOC-02 est fusionné par la PR sociale #3 en **`f303dcb`** :
+`pages._environnement_git()` retire de l’environnement copié toute variable commençant par
+`SECD_SOCIAL_` (casse ignorée) avant de lancer Git, sans muter `os.environ` ni retirer PATH ou
+les variables Git. Le test installe un vrai hook pre-commit temporaire avec sentinelle : rouge
+avant, vert après. 171 tests sociaux et Ruff verts, revue indépendante ACCEPT, CI de la PR
+verte.
+
+SOC-03 a ensuite été corrigé comme validation d'intégrité, sans vulnérabilité distante
+démontrée. `construire_alertes()` acceptait un identifiant `cve:` arbitraire, y compris avec un
+saut de ligne, et `lire_cles()` le conservait avant mémorisation. La PR sociale #4, fusionnée
+en **`5db4a7c`**, impose `CVE-[0-9]{4}-[0-9]{4,}` en correspondance complète et des chiffres
+ASCII uniquement, un identifiant de 32 caractères au plus (clé complète 36 au plus), écarte et
+canonicalise les clés dans `lire_cles()`, valide aussi les appels directs et le CVE extrait du
+journal, et n'accepte le repli sans CVE que pour une clé http(s). Le fichier réel comptait
+358 clés CVE valides sur 358, longueur maximale 19. Deux tests ajoutés (injection par saut de
+ligne, formats et bornes 32/33, Unicode, déduplication, état) : **173 tests sociaux** et Ruff
+verts, revue indépendante ACCEPT, CI de la PR verte.
+
+## SOC-04 à SOC-08 — clôture (29 décembre 2026)
+
+Les cinq sujets d'audit sont fusionnés et la CI de `main` est verte :
+
+- **SOC-04** (PR sociale #8, merge `e5ffeca`) : validation atomique des textes du digest,
+  rejet des scores non finis ou débordants, helper `_score_fini` partagé entre le digest et la
+  lecture historique, tests de repli et de surrogates.
+- **SOC-05** (PR #9, merge `9d79faa`) : une seule écriture d'état pour marquer toutes les clés
+  d'un lot d'alertes `publie`, sans seconde écriture dans la boucle.
+- **SOC-05b** (PR #10, merge `0464971`) : le lot d'alertes mémorise avant l'appel réseau son
+  ordre de clés (`cles_lot`) et son texte exact (`texte_lot`). Bluesky rejoue ce texte sous
+  la même clé après une coupure ou une réponse incertaine, puis publie les alertes arrivées
+  entre-temps dans un lot séparé. X conserve le refus volontaire de renvoi automatique.
+  Limites acceptées et documentées : X reste bloqué en `en_cours`/`incertain` jusqu'à
+  vérification manuelle ; un état legacy sans `cles_lot`/`texte_lot` ou un lot suspendu
+  devenu hors limite exige aussi une réconciliation manuelle.
+- **SOC-06** (PR #5, merge `2ceef19`) : verrous de build et de développement.
+- **SOC-07** (PR #6, merge `0f3f656`) : outils de sécurité déterministes.
+- **SOC-08** (PR #7, merge `70b10bb`) : vérification CSP réelle dans Chromium.
+
+La clôture a utilisé une Passe 1 allégée à quatre regards pour SOC-05 et SOC-05b, sans Passe 2
+systématique ; les constats mineurs ont été corrigés, ou acceptés autrement avec motif dans
+les décisions du lead. La suite sociale finale compte **287 tests**. Les suites application
+et moteur ont été rejouées le 29 décembre : **912** tests application (886 passed, 26 skipped)
+et **562** tests moteur (558 passed, 4 skipped). La wheel 1.0.1 se construit avec les
+métadonnées PEP 639 et a passé le smoke test dans un environnement virtuel propre.
+
+**Ouverture publique — décidée le 29 décembre 2026** : les trois dépôts sont ouverts publics
+après la clôture locale, le scan complet des secrets et des données privées (fichiers suivis
+et historique Git), et la reconstruction avec le code courant de toutes les pages historiques
+du social et de l'exemple versionné, avec vérification de la CSP, de l'assainissement, des
+logos et de la conservation du contenu. Les anciennes pages ne doivent pas être annoncées
+comme protégées avant leur republication sur `gh-pages`.
+
+## Limites et contrôles non encore prouvés
+
+- Les runs réels, l’aperçu et les envois du 26 décembre sont décrits plus haut ; aucune
+  nouvelle collecte réelle n’a été relancée pendant la clôture et l’état des tâches
+  planifiées est resté inchangé.
+- Le workflow de release, les attestations, les artefacts figés, le déploiement Pages et les
+  tests de mise à jour sur l’API réelle ne sont pas rejoués depuis la migration.
+- Reproductibilité Linux non mesurée ; les archives Windows ont été mesurées deux fois
+  identiques auparavant. La limite de glibc reste suivie.
+- OSV couvre les dépendances épinglées avec une exception unique et expirante pour Pillow
+  (`GHSA-rr9w-vmjp-9cg9`, `not_used`, échéance 2027-01-31) ; un nouvel avis ou l’expiration doit
+  rouvrir la revue. ReportLab 5.2.0 et son verrou haché ont été validés localement et en CI.
+- Le dernier paquet d’audit complet est antérieur à la migration et à ReportLab 5.2.0 : il ne
+  représente pas le HEAD courant. En reconstruire un seulement après stabilisation, sans le
+  présenter comme un audit externe réussi.
+- CodeQL n’a pas tourné avant l’ouverture publique ; sur le social, aucun workflow CodeQL
+  n’est encore présent. Les résultats post-bascule sont à vérifier et à consigner, jamais à
+  présumer verts.
+- Le backlog de fond non réalisé le 29 décembre est explicitement différé (source_runs et
+  seuils sur deux semaines, sémaphores par hôte, cache HTTP, manifeste de source/typage/fuzzing,
+  manifeste de mise à jour signé, préflight/rollback, reproductibilité Linux,
+  signatures/Authenticode/OCI, `RunState`, revue du modèle de menace) ; il est listé dans
+  [A-FAIRE-EXAMINER-CHOISIR.md](A-FAIRE-EXAMINER-CHOISIR.md).
+
+## Reste à faire ou à choisir
+
+Le backlog unique est [A-FAIRE-EXAMINER-CHOISIR.md](A-FAIRE-EXAMINER-CHOISIR.md).
+
+Décisions du propriétaire du 29 décembre 2026 :
+
+- **clôture locale** aujourd’hui ; **aucune release ni tag ce soir** ; la prochaine release,
+  quand elle sera demandée, sera en **1.0.1** et la version n’est pas changée aujourd’hui ;
+- **ouverture publique des trois dépôts** après la clôture locale, le scan complet des secrets
+  et des données privées, et la reconstruction vérifiée des pages et de l’exemple du social ;
+- **backlog de fond explicitement différé (3A)** : il ne bloque pas la clôture ni l’ouverture
+  publique, et reste suivi dans [A-FAIRE-EXAMINER-CHOISIR.md](A-FAIRE-EXAMINER-CHOISIR.md) ;
+- **Qualité** : `openai/gpt-oss-20b` remplace Copilot (deux Passes Qualité sans constat
+  concret) ; si ce modèle ne répond pas ou ne produit pas de constat exploitable, le lead prend
+  le payant non encore utilisé le moins cher du profil, sans nouvelle validation.
+
+## Décisions de backlog conservées
+
+- Clôture du 29 décembre 2026 : aucune release ce soir, future release **1.0.1** ; trois
+  dépôts publics après clôture locale, scan et reconstruction des pages ; backlog de fond
+  différé (3A) ; Qualité confiée à gpt-oss-20b avec repli payant automatique en cas d’échec.
+- OpenCTI : jamais une dépendance du cœur ; intégration aval facultative seulement. Export
+  STIX 2.1 optionnel en fichier et connecteur `pycti` séparé opt-in, à étudier plus tard.
+- Malpedia : enrichissement optionnel en backlog uniquement (accès sur invitation, CC BY-NC-SA
+  3.0) ; pas de collecteur ni de copie de données maintenant.
+- MISP public : laissé de côté ; le manifeste CIRCL testé était ancien.
+- CERT@VDE : **écarté comme source le 26 décembre 2026**, sans autorisation explicite de
+  rediffusion. Les flux publics existent, mais la notice légale VDE réserve les droits sur
+  les contenus ; pas de collecteur, de copie ni de rediffusion dans nos rapports.
+- Wormsign : candidat spécialisé supply-chain pour plus tard, sans intégration ; JSON 24 h
+  avec ETag si repris, jamais de blocage automatique. OpenSSF Malicious Packages serait la
+  source primaire à vérifier d’abord.
+- CVEListV5 : reste une référence optionnelle désactivée par défaut (`CVE_LIST_V5_ENABLED`).
+  Elle enrichit seulement la description absente d’une CVE déjà corroborée par au moins deux
+  sources distinctes ; elle n’ajoute ni ligne, ni score, ni alerte. **Décision du propriétaire
+  le 26 décembre 2026 : garder le code, désactivé par défaut et hors interface pour le moment**,
+  tant que le bénéfice mesuré reste faible.
+- Debian DSA/DLA : **pas d’intégration en attente d’une licence claire**. La page officielle
+  du Security Tracker ne donne pas de licence explicite de réutilisation ; à réexaminer
+  seulement si une autorisation écrite est obtenue. Décision du propriétaire le 26 décembre.
+- WPScan : **gardé en réserve comme enrichissement optionnel**, le 27 décembre 2026. L’API
+  gratuite est limitée à 25 requêtes par jour et interroge un composant WordPress précis, pas
+  un flux de nouveautés ; ses conditions interdisent stockage permanent et cache sans accord.
+  Aucun collecteur actif, aucune clé dans GitHub, aucun résultat WPScan dans les archives.
+- Patchstack : **mis de côté le 27 décembre 2026**. Sa Threat Intelligence API (recherche par
+  produit, lots, `/latest`) est commerciale payante et ses conditions réservent les données
+  aux opérations du client ; le scraping des pages publiques n’est pas une alternative
+  autorisée. Aucun collecteur, aucune archive, aucun appel automatisé.
+- ECC et Greenbone ne sont pas des sources de veille. OSV-Scanner sert à auditer nos propres
+  dépendances ; il est dans la CI avec l’exception ciblée ci-dessus. Vulnerability-Lookup est
+  déjà utilisé pour les sightings par CVE.

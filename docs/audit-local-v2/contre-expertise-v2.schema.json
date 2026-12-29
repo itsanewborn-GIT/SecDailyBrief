@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Contre-expertise — tour 2, audit local v2.3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reviewed_revision", "reviews", "not_reviewed"],
+  "properties": {
+    "reviewed_revision": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "reviews": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target_id", "verdict", "new_claim_type", "new_severity", "proof", "rationale"
+        ],
+        "properties": {
+          "target_id": {"type": "string", "minLength": 1},
+          "verdict": {"enum": ["CONFIRME", "REQUALIFIE", "REFUTE", "ABSTENTION"]},
+          "new_claim_type": {
+            "enum": [
+              "vulnerability_candidate",
+              "functional_defect",
+              "hardening",
+              "quality",
+              "hypothesis",
+              null
+            ]
+          },
+          "new_severity": {
+            "enum": ["critical", "major", "minor", "info", null]
+          },
+          "proof": {"type": "string", "minLength": 1},
+          "rationale": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "not_reviewed": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"reviews": {"contains": {"properties": {"verdict": {"const": "REQUALIFIE"}}}}}},
+      "then": {
+        "properties": {
+          "reviews": {
+            "items": {
+              "if": {"properties": {"verdict": {"const": "REQUALIFIE"}}},
+              "then": {
+                "properties": {
+                  "new_claim_type": {"enum": [
+                    "vulnerability_candidate", "functional_defect", "hardening", "quality", "hypothesis"
+                  ]}
+                }
+              },
+              "else": {
+                "properties": {
+                  "new_claim_type": {"type": "null"},
+                  "new_severity": {"type": "null"}
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "reviews": {
+            "items": {
+              "properties": {
+                "new_claim_type": {"type": "null"},
+                "new_severity": {"type": "null"}
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
