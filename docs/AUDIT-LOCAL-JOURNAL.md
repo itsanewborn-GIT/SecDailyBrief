@@ -430,8 +430,10 @@ formes non conformes (étiquette, ellipse, fragment séparé, mélange de fichie
   205 ok, 1 erreur (SEC EDGAR bloqué), 2 désactivées, `deliveries: []`, journal
   `nothing sent, state untouched`. L'ouverture graphique CUA a réussi ; le clic
   « Voir un aperçu » n'a pas produit d'aperçu visible (le processus CUA n'hérite pas de
-  `SECDailyBrief_DATA`). Aucun tag, aucune release ; les tâches planifiées restent sur
-  l'ancien build jusqu'à la décision de repointage du propriétaire.
+  `SECDailyBrief_DATA`). Cette ouverture a aussi déclenché la migration automatique des
+  trois tâches Ready vers le nouvel exécutable (XML modifiés à 21:49:56–57) ; elles ont
+  été rétablies aussitôt vers le premier build. Aucun tag, aucune release ; les tâches
+  planifiées restent sur l'ancien build dans l'attente de la décision du propriétaire.
 - **Idée retenue.** Canal presse/incident distinct pour The Hacker News, BleepingComputer
   et Krebs on Security (déjà catalogués au rapport quotidien), avec une classification
   séparée du filtrage stack/CVE. Noté pour plus tard dans

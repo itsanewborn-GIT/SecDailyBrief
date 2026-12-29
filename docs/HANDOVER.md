@@ -189,7 +189,11 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   122,7 s. L'ouverture graphique via CUA a réussi ; le clic « Voir un aperçu » n'a pas
   déclenché d'aperçu visible (le processus lancé par CUA n'hérite pas de
   `SECDailyBrief_DATA`) : aperçu interactif non vérifié, comme pour les builds
-  précédents. Les tâches planifiées n'ont pas été repointées.
+  précédents. **Attention :** l'ouverture graphique de ce build a déclenché sa migration
+  automatique des trois tâches Ready vers le nouvel exécutable (XML modifiés à
+  21:49:56–57). Elles ont aussitôt été rétablies vers le premier build
+  `...-non-publie-2026-12-29`, le propriétaire ayant dit décider du repointage plus tard.
+  Ne pas ouvrir ce build comme application principale tant que ce choix n'est pas fait.
 - **Limites retenues.** Détection par mots-clés : des formulations rares peuvent échapper
   et un faux positif résiduel reste possible ; EDGAR est un flux réglementaire, tout
   déposant 8-K est traité comme source officielle (périmètre demandé), pas un blog

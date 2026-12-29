@@ -548,6 +548,14 @@ shape itself, not only the six questions above.
   contracts. Likewise, do not use a one-character dummy password in a launcher test:
   `_masquer` masks the whole line when a short secret occurs anywhere in it, including
   the temporary directory path.
+- **Opening a pending build is not read-only for the host's scheduled tasks.** On 29
+  December 2026, opening the newly deposited unpublished build through CUA triggered
+  `Application._migrer_taches`: the three Ready tasks were silently reinstalled to the new
+  executable (their XML timestamps changed within seconds), while the owner had said the
+  repointing decision would come later. They were restored to the previous build
+  immediately. The migration is intentional and also covers profile tasks; verify or
+  restore the task actions whenever a pending build is opened without a repointing
+  decision, and do not open a build you do not intend to make the active one.
 - **A blocking step before the timeout is still a missing timeout.** A write to a child that
   did not read its stdin blocked before `wait(timeout=...)` started (A15-L1); the subprocess
   wrappers had no deadline (15 December M-5); two NVD callers read and wrote the same
