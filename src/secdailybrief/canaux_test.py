@@ -4,6 +4,9 @@ from __future__ import annotations
 import json
 import urllib.error
 import urllib.request
+from datetime import datetime, timezone
+
+import requests
 
 from . import config as configuration
 
@@ -30,6 +33,66 @@ def _requete(canal: str, jetons: dict[str, str], reglages: dict | None = None) -
     raise ValueError("canal inconnu")
 
 
+def _envoyer_test_bluesky(jetons: dict[str, str], *, timeout: float = 10.0) -> str:
+    """Message de test via AT Protocol : session, puis creation d'un post explicite."""
+    identifiant = str(jetons.get("bluesky_identifier") or "").strip()
+    motdepasse = str(jetons.get("bluesky_app_password") or "").strip()
+    if not configuration.bluesky_valide(identifiant, motdepasse):
+        raise ValueError("identifiant ou mot de passe d'application Bluesky invalide")
+    if identifiant.startswith("@"):
+        identifiant = identifiant[1:]
+    pds = "https://bsky.social"
+    try:
+        reponse = requests.post(
+            pds + "/xrpc/com.atproto.server.createSession",
+            json={"identifier": identifiant, "password": motdepasse},
+            timeout=timeout, allow_redirects=False)
+    except requests.RequestException as exc:
+        raise ValueError("service injoignable") from exc
+    try:
+        code = int(reponse.status_code)
+        corps = reponse.content
+    finally:
+        reponse.close()
+    if code != 200:
+        raise ValueError(f"Bluesky a refuse la session (HTTP {code})")
+    try:
+        session = json.loads(corps.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        raise ValueError("reponse Bluesky illisible") from exc
+    did = session.get("did") if isinstance(session, dict) else None
+    jeton = session.get("accessJwt") if isinstance(session, dict) else None
+    if not isinstance(did, str) or not did.startswith("did:") or not isinstance(jeton, str):
+        raise ValueError("session Bluesky incomplete")
+    charge = {
+        "repo": did,
+        "collection": "app.bsky.feed.post",
+        "validate": True,
+        "record": {
+            "$type": "app.bsky.feed.post",
+            "text": MESSAGE_TEST,
+            "createdAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "langs": ["fr"],
+        },
+    }
+    try:
+        reponse = requests.post(
+            pds + "/xrpc/com.atproto.repo.createRecord",
+            json=charge,
+            headers={"Authorization": f"Bearer {jeton}", "Content-Type": "application/json",
+                     "Accept": "application/json"},
+            timeout=timeout, allow_redirects=False)
+    except requests.RequestException as exc:
+        raise ValueError("service injoignable") from exc
+    try:
+        code = int(reponse.status_code)
+    finally:
+        reponse.close()
+    if not 200 <= code < 300:
+        raise ValueError(f"Bluesky a refuse le message de test (HTTP {code})")
+    return "Message de test accepté par le service."
+
+
 def envoyer_test(canal: str, jetons: dict[str, str], reglages: dict | None = None,
                  *, timeout: float = 10.0) -> str:
     """Envoie le message de test et leve ValueError si le service refuse.
@@ -37,6 +100,8 @@ def envoyer_test(canal: str, jetons: dict[str, str], reglages: dict | None = Non
     Aucun fichier d'etat, historique ou compteur de livraisons n'est touche : seul le
     message explicite part sur le canal choisi.
     """
+    if canal == "bluesky":
+        return _envoyer_test_bluesky(jetons, timeout=timeout)
     url, charge = _requete(canal, jetons, reglages)
     requete = urllib.request.Request(
         url, data=json.dumps(charge, ensure_ascii=False).encode("utf-8"), method="POST",

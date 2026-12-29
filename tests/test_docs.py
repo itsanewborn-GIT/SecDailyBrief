@@ -137,14 +137,18 @@ def test_le_readme_contient_le_guide_illustre_des_canaux():
             assert etape in bloc
     assert "### Testing a channel" in section
     assert "testing-a-channel" in titres
-    assert "if-a-webhook-leaks" in titres
-    for bouton in ("Tester Slack", "Tester Discord", "Tester Telegram"):
+    assert "if-a-credential-leaks" in titres
+    assert '<a id="if-a-webhook-leaks"></a>' in texte
+    assert "bluesky" in titres
+    assert "App Passwords" in _sous_section(section, "BlueSky")
+    for bouton in ("Tester Slack", "Tester Discord", "Tester Telegram", "Tester Bluesky"):
         assert bouton in _sous_section(section, "Testing a channel")
     chemin_redirection = RACINE / "docs" / "ALERTES.md"
     redirection = chemin_redirection.read_text(encoding="utf-8")
     assert "../README.md#connecting-the-alert-channels" in redirection
     ancres = _titres(chemin_redirection)
-    for ancre in ("discord", "slack", "telegram", "checking-that-it-works", "if-a-webhook-leaks"):
+    for ancre in ("bluesky", "discord", "slack", "telegram", "checking-that-it-works",
+                  "if-a-webhook-leaks"):
         assert ancre in ancres
 
 
@@ -241,5 +245,4 @@ def test_le_changelog_courant_porte_la_version_1_0_1_et_conserve_la_1_0_0():
     courant = (RACINE / "CHANGELOG.md").read_text(encoding="utf-8")
 
     assert re.findall(r"^## (.+)$", courant, re.MULTILINE) == [
-        "1.0.1, 25 December 2026", "1.0.0, 25 December 2026"]
-    assert "## Unreleased" not in courant
+        "Unreleased", "1.0.1, 25 December 2026", "1.0.0, 25 December 2026"]

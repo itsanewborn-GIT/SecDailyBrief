@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **BlueSky alert channel.** Settings and the setup wizard gain a BlueSky checkbox with an
+  account identifier and an app password (both stored in the encrypted secret store, never in
+  `config.json`), a **Tester Bluesky** button that sends only an explicit test message, and
+  nine-language labels. The pinned engine gains a `bluesky` webhook target: AT Protocol
+  session on `https://bsky.social`, deterministic TID derived from the text, `getRecord`
+  before `putRecord`, 300-grapheme / 3,000-byte bound, no secret in logs or in the retry
+  queue. Same text is never posted twice; an existing record with different text is refused.
+  Engine **583** tests (Windows local 579 passed/4 skipped, CI 581 passed/2 skipped). The
+  audit corrections align password trimming, replace the unreachable assertion by a clean
+  fallback, and document the conservative local count and the retry of failed channels.
+  No real send was made; activation remains a separate owner decision.
+
+### Changed
+
+- **Alert and share hashtag.** Engine and Social alert headers become
+  `🚨 New #Cybersecurity alerts`; the hashtag is in the header, with no final hashtag line.
+  The mail “Partager sur” texts for X, BlueSky and Telegram are recomposed with the same
+  template (up to three priorities or alerts, short `Details:` link) and fit the X 280 /
+  BlueSky 300 limits. Discord keeps its email logo without a pre-filled message; Orca alerts
+  keep their existing `AI security alert` format. Social **341** tests in CI; engine **566**
+  tests in CI (564 passed/2 skipped on Linux) for the hashtag commit.
+
 ## 1.0.1, 25 December 2026
 
 Version publiée le 29 décembre 2026 sous le tag `v1.0.1` et la release GitHub du même jour, après accord explicite du propriétaire. Le code est public depuis le 29 décembre 2026. Elle succède à la version unifiée 1.0.0. Complétée le 29 décembre 2026 par la clôture SOC-04 à SOC-08, les métadonnées PEP 639 et la correction des alertes CodeQL de qualité.

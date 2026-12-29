@@ -138,7 +138,8 @@ looks for it, which is the diagnostic, not a box at start-up.
 ## What the journal shows, and what it hides
 
 The parent masks every line the engine writes before it reaches journal.log: the SMTP password,
-the webhook URLs, the Telegram token and the API keys are replaced by *** when they are four
+the webhook URLs, the Telegram token, the BlueSky identifier and app password, and the API keys
+are replaced by *** when they are four
 characters or longer; a shorter secret makes the whole line `[ligne masquee : secret court]`
 (since 1.8.47). The engine itself never writes the URL of a webhook (a failed request is reduced
 to a fixed reason by _raison_courte), and the child process does not open the journal at all.

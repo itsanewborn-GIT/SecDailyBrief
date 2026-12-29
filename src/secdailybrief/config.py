@@ -243,6 +243,7 @@ CHAMPS: tuple[Champ, ...] = (
     Champ("alerte_slack", False),
     Champ("alerte_discord", False),
     Champ("alerte_telegram", False),
+    Champ("alerte_bluesky", False),
     Champ("taille_texte", 10),
     # Un consentement donné une fois n'a pas à être redemandé à chaque retour sur la page.
     Champ("consentement", False),
@@ -538,6 +539,18 @@ def _webhook_utilisable(url: str, reglages: dict | None = None) -> bool:
             and (port is None or 0 < port < 65536))
 
 
+def bluesky_valide(identifiant: str, motdepasse: str) -> bool:
+    """Identifiant (pseudo, @pseudo ou DID) et mot de passe d'application plausibles."""
+    identifiant = (identifiant or "").strip()
+    motdepasse = (motdepasse or "").strip()
+    if not identifiant or not motdepasse or len(identifiant) > 253 or len(motdepasse) > 256:
+        return False
+    if not (re.fullmatch(r"@?[A-Za-z0-9][A-Za-z0-9._-]{0,252}", identifiant)
+            or re.fullmatch(r"did:[a-z]+:[A-Za-z0-9._:-]{1,240}", identifiant)):
+        return False
+    return not any(c.isspace() for c in motdepasse)
+
+
 def canaux_invalides(actifs: dict[str, bool], valeurs: dict[str, str],
                      reglages: dict | None = None
                      ) -> tuple[str, str] | None:
@@ -583,6 +596,11 @@ def canaux_invalides(actifs: dict[str, bool], valeurs: dict[str, str],
             return ("telegram", "vide")
         if not re.fullmatch(r"@\w+|-\d+|\d+", chat):
             return ("telegram", "chat")
+    if actifs.get("bluesky"):
+        identifiant = (valeurs.get("bluesky") or "").strip()
+        motdepasse = (valeurs.get("bluesky_app_password") or "").strip()
+        if not bluesky_valide(identifiant, motdepasse):
+            return ("bluesky", "bluesky")
     return None
 
 
