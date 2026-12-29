@@ -16,7 +16,14 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   [SecDailyBrief](https://github.com/itsanewborn-GIT/SecDailyBrief),
   [Sec_Daily_report-](https://github.com/itsanewborn-GIT/Sec_Daily_report-) et
   [SecDailyBrief-social](https://github.com/itsanewborn-GIT/SecDailyBrief-social).
-- **Release publique 1.0.1 publiée le 29 décembre 2026** :
+- **Release publique 1.0.2 publiée le 29 décembre 2026** :
+  <https://github.com/itsanewborn-GIT/SecDailyBrief/releases/tag/v1.0.2>. Le tag annoté
+  `v1.0.2` pointe le merge de la PR #17, `3bb467ce2f5b8d0c4cd83fb52d56eb76d397019a` ; le
+  workflow `release` run **52633445885** est vert (`revue`, `windows`, `linux`, `sbom`,
+  `publier`). La release est publiée le **29 décembre 2026 à 23:09:14 UTC**, non brouillon
+  et non préversion. Quatre archives, le SBOM CycloneDX et `SHA256SUMS` sont attachés ; les
+  six attestations Sigstore ont été vérifiées. Détail dans la section « Release 1.0.2 ».
+- **Release publique précédente 1.0.1 publiée le 29 décembre 2026** :
   <https://github.com/itsanewborn-GIT/SecDailyBrief/releases/tag/v1.0.1>. Le tag annoté
   `v1.0.1` pointe le commit applicatif `5533e4756b6681a13d16000f28e116f0b2b7037b` ; le
   workflow `release` run **52551395319** a d'abord échoué sur `linux` (réponse 504 de
@@ -27,21 +34,22 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   Sigstore sont vérifiées. Le tag local `v1.0.0` reste l’objet
   `c7a71236620364a5aa230df8fc1043c43e322f86`, sur
   `b9312ab456811e2be4bc8baaf84da4e24fadc92b`.
-- Version locale : **1.0.1**, publiée. La numérotation repart de zéro et suit **1.0.0 → 1.0.1 → 1.0.2** ; seul le dernier chiffre monte, **uniquement à la demande explicite du propriétaire**. La prochaine version est donc **1.0.2** quand elle sera demandée. Le travail local ordinaire ne change pas la version et ne crée pas de release. `updates.plus_recente` compare les trois nombres sans restriction de lignée ; toute version strictement supérieure est proposée.
-- Code de référence : application publique `main` **`4ff43b5`** (PR #15, garde-fou de
-  migration des tâches planifiées ; la release publiée 1.0.1 reste sur `5533e47`), moteur public `main`
+- Version locale : **1.0.2**, publiée. La numérotation repart de zéro et suit **1.0.0 → 1.0.1 → 1.0.2**, puis le même incrément du dernier chiffre ; seul le dernier chiffre monte, **uniquement à la demande explicite du propriétaire**. La prochaine version est donc **1.0.3** quand elle sera demandée. Le travail local ordinaire ne change pas la version et ne crée pas de release. `updates.plus_recente` compare les trois nombres sans restriction de lignée ; toute version strictement supérieure est proposée.
+- Code de référence : application publique `main` **`3bb467ce`** (merge de la PR #17,
+  release 1.0.2 ; la documentation post-release suit sur une PR séparée), moteur public `main`
   **`5fb0b28`** (l’application épingle ce commit dans `vendor/engine.json`,
   `vendor/veille.py` 564 308 octets, SHA-256
   `9d4a3f9081d500bf7539eef24598edea3749731f97f8f68104b3ff86fe6cc33a`), social public
   `main` **`46facbc`** (PR #3, Discord retiré de la CSP et des logos).
-- État des tâches vérifié le 29 décembre 2026 vers 23 h 15 : SecDailyBrief, SecDailyBrief-Alerte
+- État des tâches vérifié le 29 décembre 2026 après la publication de 1.0.2 : SecDailyBrief, SecDailyBrief-Alerte
   et SecDailyBrief-VulDB sont **Ready**, toutes pointant vers le build local non garde-fou
   `D:\SecDailyBrief\SecDailyBrief-1.0.1-non-publie-2026-12-29-divulgations-incident\SecDailyBrief.exe`.
   Ce build avait été rouvert par le propriétaire vers 22 h 24 ; sa migration automatique,
   antérieure au garde-fou, a de nouveau repointé les trois tâches. Aucune modification des
-  tâches n’a été faite par l’assistant depuis. Le nouveau build garde-fou
-  `...divulgations-incident-garde-taches` n’est pas celui des tâches et n’a pas été ouvert en
-  interface graphique.
+  tâches n’a été faite par l’assistant depuis. Ni le build local garde-fou
+  `...divulgations-incident-garde-taches` ni la release déposée `SecDailyBrief-1.0.2-win64`
+  ne sont ceux des tâches. L’ouverture graphique de 1.0.2 n’a pas eu lieu (demande d’accès
+  CUA expirée avant lancement) ; son aperçu CLI est vérifié.
   SecDailyBrief-AuditInputs-Sync, SecDailyBrief-social-Alerte et SecDailyBrief-social-Jour
   sont **Disabled**. La configuration de `D:\SecDailyBrief-data` a été modifiée par le
   propriétaire après son test : `alertes_immediates=true`, `alerte_mail=true`,
@@ -260,7 +268,8 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   `2cd842517bf303941c3bbf12266cb8e80b83acf8f01f778668e16ddbcda3157a` ; archive `win64`
   SHA-256 `8f49e9eb3506c74c718dc9cc06aa72c5e627c1dfd4d952db31ff62e664b94f68` ;
   moteur embarqué SHA-256 `9d4a3f9081d500bf7539eef24598edea3749731f97f8f68104b3ff86fe6cc33a`,
-  version 1.0.1.0. Aucun tag, aucune release, aucune version 1.0.2.
+  version 1.0.1.0. Ce build local n’a créé aucun tag ni release ; depuis, la release 1.0.2
+  a été publiée (voir la section « Release 1.0.2 »).
   `--preview` CLI avec `SECDailyBrief_DATA=D:\SecDailyBrief-data` : code 0, mode
   `preview`, raison `preview_written`, 206 sources tentées, 205 OK, 1 erreur (SEC EDGAR
   403 connu), 2 désactivées, 0 livraison, durée 163,2 s ; journal
@@ -268,6 +277,66 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   été ouverte pour ce build : elle demanderait confirmation puisque les tâches pointent
   vers un autre exécutable valide, et aucune réponse n’a été donnée. Le repointage des
   tâches reste une décision du propriétaire.
+
+## Release 1.0.2 — publication et vérification (29 décembre 2026)
+
+- **Accord et publication.** Le propriétaire a explicitement autorisé la publication en
+  1.0.2 le 29 décembre 2026. La PR #17 a été fusionnée par merge commit
+  `3bb467ce2f5b8d0c4cd83fb52d56eb76d397019a` ; le tag annoté `v1.0.2` a été posé via
+  `tools/etiqueter.py` avec l’arbre relu `5ec7710ca52fbfd933b0d54f8d14ec1531000f8d`, le
+  commit relu `a5033b58e0bfe5a364d6124bd9299dc7e0fa0952`, `revue: aller` et le verdict des
+  quatre regards (Sécurité Nemotron 3.5 Super VL, Logique Hy4.1 Flash, Qualité Mistral 5
+  Flash, Adversaire Muse Ember 1.1 ; arbitrage lead DeepSeek). Le workflow `release` run
+  **52633445885** est vert sur `revue`, `windows`, `linux`, `sbom` et `publier` ; la release
+  GitHub est publiée le 29 décembre 2026 à 23:09:14 UTC, non brouillon et non préversion.
+  CI de `main` sur le merge : `tests` run **52633386851** et `CodeQL` run **52633386755**
+  verts ; 0 alerte Code Scanning ouverte sur l’application et le moteur ; notifications
+  contrôlées, aucune non lue.
+- **Audit de release.** Run `2026-12-29-release-1.0.2-app` (`5533e47..271f3d3`) : six
+  constats validés (Sécurité 0, Logique 2, Qualité 2, Adversaire 2), aucun `critical` ni
+  `major`. ADV-01-R102, qui redemandait une confirmation pour les tâches legacy, a été
+  refusé : ce comportement est exactement la spécification validée par le propriétaire,
+  testée et déjà documentée. Les cinq constats documentaires (annonce de publication
+  prématurée, backlog encore en 1.0.1, total de tests du handover) ont été corrigés dans
+  `a5033b5`. Contrôle final `2026-12-29-release-1.0.2-final` (`271f3d3..a5033b5`) :
+  **0 constat** dans les quatre rapports validés. Décisions dans
+  `.tmp/audit-lab/v2-runs/2026-12-29-release-1.0.2-app/decision-lead.md`.
+- **Contrôles du candidat.** Application locale : **941 tests, 915 passed / 26 skipped**
+  (chemin temporaire sans `x`) ; CI PR #17 : Windows **916/25**, Linux **932/9** ; tests
+  documentaires 10 passed ; Ruff vert ; cliquet 103/103 ; `bump_version.py --check`
+  cohérent 1.0.2 ; `fetch_engine.py --verify` et `--reseau` OK pour `5fb0b28` ; wheel 1.0.2
+  installée dans un venv propre (import 1.0.2, `--help` code 0) ; `gitleaks` sans secret.
+  `audit_sortie.py` et `--reseau` lus : aucune contradiction documentation/code ; les
+  entrées répétées sont des reprises réseau ou des erreurs historiques, SEC EDGAR 403 est
+  connu, sept sources sans nouvel article dépassent 45 jours et deux sources sont muettes
+  avec le réseau (EDGAR, Fortinet Threat Research) ; ces points préexistaient au lot et ne
+  bloquent pas la release, limites consignées.
+- **Actifs vérifiés.** Les empreintes de `SHA256SUMS` et les six attestations Sigstore sont
+  conformes. Empreintes publiées : `win64.zip` `6bb2de318cedfeeec502bcb9e18bd9fd56b629f6ec3eb3b1f0359ee2e9fe68e7`
+  (26 329 634 octets), `win64-portable.zip`
+  `970ef3e654f768e036c27b3b44f09430645ed94b84637c30a459411188519123` (26 329 738),
+  `linux-x86_64.tar.gz` `c34c5ba2900b3b0c53a49255e4fa7f5f9dbd8c18b6114c00c30f0e12f5880fb6`
+  (26 170 269), `linux-x86_64-portable.tar.gz`
+  `823f94ca6eb80c04358b7eb5ce0b557d1c799d420865481503ceb134d6a19a24` (26 170 534),
+  `SecDailyBrief-1.0.2.cdx.json` `39ec83ab18746baad7ba69f8e69670911209981c7f1eca8c36385ed94da3ce27`,
+  `SHA256SUMS` `660258fd694649f5efc549b69f64c062d6ae8ddc7870d08e54c84282461ddddb`.
+- **Dépôt et test local.** Archive Windows normale extraite dans
+  `D:\SecDailyBrief\SecDailyBrief-1.0.2-win64` : **1 626 fichiers, 0 absent, 0 en plus,
+  0 différent** du ZIP. `SecDailyBrief.exe` : 7 454 447 octets, SHA-256
+  `68fad52d945b6007d5fc8e9ff898f6b88557113acc3b555bb4b039d09ca12d59`, version 1.0.2.0 ;
+  moteur embarqué SHA-256
+  `9d4a3f9081d500bf7539eef24598edea3749731f97f8f68104b3ff86fe6cc33a`. `--preview` CLI
+  avec `SECDailyBrief_DATA=D:\SecDailyBrief-data` : code 0, `mode=preview`,
+  `status=preview`, `reason=preview_written`, 206 tentées, 205 OK, 1 erreur (SEC EDGAR
+  403 connu), 2 désactivées, 0 livraison, durée 202,1 s ; journal
+  `Preview: ... written, nothing sent, state untouched`. Les actifs téléchargés dans
+  `.tmp/release-verification/1.0.2/downloads` ont été supprimés après comparaison ;
+  attestations et rapport de vérification conservés dans le dossier de vérification.
+- **Limite restante.** L’ouverture graphique de 1.0.2 et son aperçu depuis l’interface n’ont
+  pas été vérifiés : la demande d’accès Computer Use a expiré sans réponse avant le
+  lancement. Aucun processus n’a été laissé ouvert et aucune tâche n’a été modifiée. À
+  refaire dans une session utilisateur normale ; le CLI est vérifié. Les envois réels,
+  planificateurs réels et la restauration systemd réelle restent hors de ce test.
 
 ## Release 1.0.1 — archive téléchargée, extraite et testée (29 décembre 2026)
 
