@@ -496,3 +496,54 @@ formes non conformes (étiquette, ellipse, fragment séparé, mélange de fichie
   2 désactivées, 0 livraison, journal `nothing sent, state untouched`. L'interface
   graphique n'a pas été ouverte. Les tâches restent sur l'ancien build local ; le
   repointage n'est pas décidé.
+
+## 13. Release 1.0.2 (29-30 décembre 2026)
+
+- **Accord et préparation.** Le propriétaire a explicitement autorisé la publication en
+  **1.0.2** le 29 décembre 2026, après avoir été informé qu'aucun correctif critique ne
+  l'imposait. Branche `release-1.0.2`, commit de préparation `271f3d3` (version aux cinq
+  emplacements, CHANGELOG cumulatif, README, `docs/TESTS.md` et test des compteurs alignés),
+  PR #17. Le propriétaire a été prévenu que la publication ne repointe pas les tâches de la
+  machine et que l'application locale reste séparée.
+- **Revue de release.** Run `2026-12-29-release-1.0.2-app` (`5533e47..271f3d3`) : six
+  constats validés (Sécurité 0, Logique 2, Qualité 2, Adversaire 2), aucun `critical` ni
+  `major`. Le rapport Logique a d'abord été refusé par le validateur pour un `claim_type`
+  hors contrat ; son auteur l'a corrigé en `quality`. Cinq constats documentaires réels
+  (CHANGELOG annonçant la publication avant le tag, backlog encore en 1.0.1, total de tests
+  du handover) ont été corrigés dans `a5033b5`. ADV-01-R102 (migration silencieuse des
+  tâches legacy) a été refusé : ce comportement est la spécification validée du garde-fou,
+  testée et déjà documentée. Contrôle final `2026-12-29-release-1.0.2-final`
+  (`271f3d3..a5033b5`) : **0 constat** dans les quatre rapports validés. Les décisions sont
+  dans le `decision-lead.md` du run.
+- **Publication.** PR #17 fusionnée par merge commit `3bb467ce2f5b8d0c4cd83fb52d56eb76d397019a`.
+  Tag annoté `v1.0.2` posé par `tools/etiqueter.py` avec l'arbre relu
+  `5ec7710ca52fbfd933b0d54f8d14ec1531000f8d`, le commit relu
+  `a5033b58e0bfe5a364d6124bd9299dc7e0fa0952` et le verdict `aller` des quatre regards
+  (Nemotron 3.5 Super VL, Hy4.1 Flash, Mistral 5 Flash, Muse Ember 1.1 ; lead DeepSeek).
+  Workflow `release` run **52633445885** vert sur `revue`, `windows`, `linux`, `sbom` et
+  `publier` ; la release GitHub est publiée le **29 décembre 2026 à 23:09:14 UTC**, non
+  brouillon et non préversion. Quatre archives, SBOM CycloneDX et `SHA256SUMS` sont
+  attachés ; les six attestations Sigstore sont vérifiées. CI `main` sur le merge : `tests`
+  run 52633386851 et `CodeQL` run 52633386755 verts ; 0 alerte Code Scanning ouverte sur
+  l'application et le moteur ; aucune notification non lue.
+- **Contrôles avant tag.** Suite locale : 941 tests (915 passed/26 skipped, chemin
+  temporaire sans `x`) ; CI PR #17 : Windows 916/25, Linux 932/9 ; docs 10 passed ; Ruff
+  vert ; cliquet 103/103 ; `bump_version.py --check` 1.0.2 ; moteur `5fb0b28` vérifié
+  hors ligne et par réseau ; wheel 1.0.2 smoke-testée dans un venv propre ; gitleaks sans
+  secret. `audit_sortie.py` et `--reseau` lus : aucune contradiction documentation/code,
+  reprises réseau et erreurs historiques, SEC EDGAR 403 connu, sept sources sans nouvel
+  article au-delà de 45 jours et deux sources muettes avec le réseau (EDGAR, Fortinet
+  Threat Research) ; limites préexistantes, décision de non-blocage.
+- **Vérification après publication.** Tous les actifs téléchargés, `SHA256SUMS` recoupé et
+  six attestations Sigstore vérifiées. Archive Windows normale extraite dans
+  `D:\SecDailyBrief\SecDailyBrief-1.0.2-win64` : 1 626 fichiers identiques au ZIP, exe
+  7 454 447 octets version 1.0.2.0, SHA-256
+  `68fad52d945b6007d5fc8e9ff898f6b88557113acc3b555bb4b039d09ca12d59`, moteur embarqué
+  SHA-256 `9d4a3f...` conforme. `--preview` CLI réel : code 0, mode preview, 206 tentées,
+  205 OK, 1 erreur EDGAR, 2 désactivées, 0 livraison, journal
+  `nothing sent, state untouched`. Actifs téléchargés supprimés après comparaison.
+- **Limite ouverte.** L'aperçu graphique de la release 1.0.2 n'a pas pu être exercé : la
+  demande d'accès Computer Use a expiré sans réponse avant le lancement. Aucun processus
+  n'a été laissé ouvert et les tâches restent sur `...divulgations-incident` ; l'aperçu
+  interactif reste à refaire dans une session utilisateur normale. Les envois réels,
+  planificateurs réels et restauration systemd réelle restent non exercés.

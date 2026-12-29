@@ -1,8 +1,8 @@
 # À faire / à examiner / à choisir — état au 29 décembre 2026
 
 Liste de reprise après la clôture SOC-04 à SOC-08 et l’ouverture publique du 29 décembre 2026.
-Version candidate **1.0.2**, autorisée le 29 décembre 2026 ; tag, archives et publication en
-attente de la porte de release. Dépôts publics `itsanewborn-GIT` à historique propre ; les anciens dépôts privés,
+Version **1.0.2**, publiée le 29 décembre 2026 ; la prochaine release, quand elle sera
+demandée, sera en **1.0.3**. Dépôts publics `itsanewborn-GIT` à historique propre ; les anciens dépôts privés,
   leur historique et leurs PR restent dans les archives privées. CI réelle verte, CodeQL sans
   alerte ouverte sur l’application et le moteur. Trois tâches planifiées Ready (quotidien, alertes, VulDB),
 trois Disabled ; ne pas changer leur état sans accord explicite.
@@ -106,8 +106,10 @@ trois Disabled ; ne pas changer leur état sans accord explicite.
   proposée, y compris une future version mineure ou majeure autorisée par le propriétaire.
 - [x] **Version et release — 29 décembre 2026** : release **1.0.1** publiée après accord
   explicite ; tag annoté, workflow, archives, SBOM, empreintes et attestations vérifiés.
-- [ ] Release **1.0.2** : autorisée le 29 décembre 2026 ; tag, build figé, attestations et
-  publication en attente de la porte de release.
+- [x] Release **1.0.2** : autorisée le 29 décembre 2026 et publiée le même jour ; tag annoté
+  `v1.0.2` sur `3bb467c` (merge PR #17), workflow `release` run 52633445885 vert, quatre
+  archives, SBOM, `SHA256SUMS` et six attestations Sigstore vérifiés, `--preview` CLI du
+  Windows déposé sous `D:\SecDailyBrief\SecDailyBrief-1.0.2-win64` avec code 0 et 0 livraison.
 - [x] **CVEListV5 — décidé le 26 décembre 2026** : garder le code, désactivé par défaut
   (`CVE_LIST_V5_ENABLED`) et **hors interface pour le moment**, le bénéfice mesuré restant faible.
 - [x] **CERT@VDE écarté comme source le 26 décembre 2026** : flux publics existants, mais
@@ -150,3 +152,9 @@ trois Disabled ; ne pas changer leur état sans accord explicite.
   et lit `%APPDATA%` ; à refaire dans une session utilisateur normale. Le build non publié
   du `main` courant a passé `--preview` (204/204, 0 livraison) et est déposé dans
   `D:\SecDailyBrief\SecDailyBrief-1.0.1-non-publie-2026-12-29`.
+- [ ] Aperçu interactif de la release 1.0.2 déposée sous
+  `D:\SecDailyBrief\SecDailyBrief-1.0.2-win64` avec le vrai dossier de données : la demande
+  d'accès Computer Use a expiré sans réponse avant le lancement, aucun processus ni aucune
+  tâche n'a été modifié. L'aperçu CLI est vérifié (code 0, 206 tentées, 205 OK, 1 erreur
+  SEC EDGAR, 2 désactivées, 0 livraison, `nothing sent, state untouched`) ; l'aperçu
+  graphique reste à refaire.
