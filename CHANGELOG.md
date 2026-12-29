@@ -28,6 +28,11 @@
 
 ### Changed
 
+- **Alert cap raised to 10.** `ALERT_MAX` now defaults to 10 (ordinary and Orca alerts),
+  and the alert workflow sets 10; the rest still waits for the next pass. Official incident
+  disclosures remain ordered first, so ten of them can fill the pass. Engine **591 passed,
+  4 skipped** locally after the test-isolation fix; four-regards audit with two minor test
+  findings corrected.
 - **Alert and share hashtag.** Engine and Social alert headers become
   `🚨 New #Cybersecurity alerts`; the hashtag is in the header, with no final hashtag line.
   The mail “Partager sur” texts for X, BlueSky and Telegram are recomposed with the same
