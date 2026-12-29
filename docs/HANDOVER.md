@@ -28,26 +28,27 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   `c7a71236620364a5aa230df8fc1043c43e322f86`, sur
   `b9312ab456811e2be4bc8baaf84da4e24fadc92b`.
 - Version locale : **1.0.1**, publiée. La numérotation repart de zéro et suit **1.0.0 → 1.0.1 → 1.0.2** ; seul le dernier chiffre monte, **uniquement à la demande explicite du propriétaire**. La prochaine version est donc **1.0.2** quand elle sera demandée. Le travail local ordinaire ne change pas la version et ne crée pas de release. `updates.plus_recente` compare les trois nombres sans restriction de lignée ; toute version strictement supérieure est proposée.
-- Code de référence : application publique `main` **`0e82bff`** (PR #13, reprise du moteur
-  avec `ALERT_MAX` à 10 ; le tag v1.0.1 reste sur `5533e47`), moteur public `main`
+- Code de référence : application publique `main` **`4ff43b5`** (PR #15, garde-fou de
+  migration des tâches planifiées ; la release publiée 1.0.1 reste sur `5533e47`), moteur public `main`
   **`5fb0b28`** (l’application épingle ce commit dans `vendor/engine.json`,
   `vendor/veille.py` 564 308 octets, SHA-256
   `9d4a3f9081d500bf7539eef24598edea3749731f97f8f68104b3ff86fe6cc33a`), social public
   `main` **`46facbc`** (PR #3, Discord retiré de la CSP et des logos).
-- État des tâches vérifié le 29 décembre 2026 au soir : SecDailyBrief, SecDailyBrief-Alerte
-  et SecDailyBrief-VulDB sont **Ready**, toutes pointant vers le premier build en attente
-  `D:\SecDailyBrief\SecDailyBrief-1.0.1-non-publie-2026-12-29\SecDailyBrief.exe`.
+- État des tâches vérifié le 29 décembre 2026 vers 23 h 15 : SecDailyBrief, SecDailyBrief-Alerte
+  et SecDailyBrief-VulDB sont **Ready**, toutes pointant vers le build local non garde-fou
+  `D:\SecDailyBrief\SecDailyBrief-1.0.1-non-publie-2026-12-29-divulgations-incident\SecDailyBrief.exe`.
+  Ce build avait été rouvert par le propriétaire vers 22 h 24 ; sa migration automatique,
+  antérieure au garde-fou, a de nouveau repointé les trois tâches. Aucune modification des
+  tâches n’a été faite par l’assistant depuis. Le nouveau build garde-fou
+  `...divulgations-incident-garde-taches` n’est pas celui des tâches et n’a pas été ouvert en
+  interface graphique.
   SecDailyBrief-AuditInputs-Sync, SecDailyBrief-social-Alerte et SecDailyBrief-social-Jour
   sont **Disabled**. La configuration de `D:\SecDailyBrief-data` a été modifiée par le
   propriétaire après son test : `alertes_immediates=true`, `alerte_mail=true`,
   `alerte_discord=true`, `alerte_telegram=true`, `alerte_bluesky=true`. Aucune publication
   Bluesky réelle n'est encore journalisée ; le dernier run d'alerte journalisé est 17:19.
-  Le nouveau build `...-sans-logo-discord` n'est pas encore celui des tâches ; ne pas
-  changer les états sans accord explicite. Le moteur des divulgations officielles et la
-  hausse du plafond sont fusionnés (`5fb0b28`, application `0e82bff`) ; un build local non
-  publié a été déposé (voir la section « Divulgations officielles d'incident »), mais les
-  trois tâches Ready utilisent toujours le premier build. Aucun repointage n'a été fait :
-  le propriétaire a dit qu'il déciderait du repointage plus tard.
+  Ne pas changer les états ni repointer les tâches sans accord explicite du propriétaire,
+  qui a dit qu'il déciderait du repointage plus tard.
 - Les données utilisateur restent dans `D:\SecDailyBrief-data`, hors Git. Ne pas les modifier
   depuis les tests ni les inclure dans un paquet.
 
@@ -202,6 +203,72 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   est prioritaire avant `ALERT_MAX` (défaut 10) : dix divulgations officielles ou plus dans
   un même passage peuvent occuper les dix places d'alerte.
 
+## Garde-fou de migration des tâches planifiées (29 décembre 2026)
+
+- **Défaut observé.** Ouvrir le build local non publié `...divulgations-incident` a une
+  seconde fois repointé automatiquement les trois tâches Ready vers son exécutable
+  (dernier constat vers 22 h 24). Le propriétaire avait pourtant indiqué qu’il déciderait
+  du repointage plus tard. L’ancien `_migrer_taches` appelait `_programmer`, qui réécrivait
+  la planification de toute tâche dont la commande différait.
+- **Comportement livré (PR #15, merge `4ff43b5`).** Sans question, l’application ne migre
+  plus que les tâches legacy (interpréteur console Windows `python.exe`,
+  `pythonN.exe`, `pythonN.N.exe`, ou jeton `--moteur`) et celles dont l’exécutable a
+  réellement disparu. Tout autre exécutable valide déclenche un dialogue de confirmation
+  dans les neuf langues, listant l’ancien chemin, le nouveau et les tâches concernées ;
+  un refus ne change rien. L’acceptation relit chaque tâche juste avant de la modifier et
+  ne migre que celles annoncées ; une tâche modifiée ou disparue entre-temps est ignorée
+  et journalisée. Aucune tâche absente n’est créée, `_programmer` n’est plus appelé et les
+  tâches d’édition orphelines ne sont plus supprimées au démarrage. Le remplacement ne
+  touche que `Command`/`Arguments` du XML Windows (exactement une action `Exec`) ou
+  l’`ExecStart` de l’unité systemd (exactement un `ExecStart`), en conservant déclencheurs
+  et timer. Une erreur de statut d’exécutable (permission, E/S) reste « incertain » et
+  demande confirmation, et une commande résolue par `PATH` n’est plus vue comme disparue.
+  En cas d’échec de `daemon-reload`, l’ancien contenu systemd est restauré puis rechargé ;
+  le message distingue l’échec du rechargement, de la restauration et du rechargement de
+  la version restaurée.
+- **Audit local v2.** Quatre regards (Sécurité Nemotron 3.5 Super VL, Logique Hy4.1 Flash,
+  Qualité Mistral 5 Flash, Adversaire Muse Ember 1.1 ; lead DeepSeek) :
+  - `2026-12-29-app-garde-taches` (`4bf3ea2..7b7b716`) : 7 constats (Sécurité 0, Logique 2,
+    Qualité 2, Adversaire 3), dont 1 majeur QUA-001-GT (une erreur d’état assimilée à une
+    disparition). Rapports validés, corrigé dans `3923a6a`.
+  - `2026-12-29-app-garde-taches-passe2` (`7b7b716..3923a6a`) : 7 constats (Sécurité 0,
+    Logique 2, Qualité 2, Adversaire 3), le majeur confirmé corrigé ; trois défauts mineurs
+    réels corrigés dans `c1cc142` (exception du premier `daemon-reload`, erreur d’écriture
+    masquée, chiffres Unicode dans le nom d’interpréteur). Décisions du lead :
+    LOG-1167-GT2 refusé comme défaut fonctionnel (la reconnaissance des noms console
+    `.exe` est fondée sur la forme de la commande, pas sur la plateforme ; la phrase de
+    baseline était imprécise), ADV-02-GT2 accepté autrement (relecture juste avant
+    l’écriture ; les API du planificateur n’offrent pas de comparaison-échange atomique,
+    la fenêtre étroite résiduelle est documentée).
+  - `2026-12-29-app-garde-taches-final` (`3923a6a..c1cc142`) : Sécurité et Adversaire sans
+    constat ; 2 constats mineurs de test, même cause (assertion « refus » déjà contenue
+    dans « rechargement refuse »), corrigés dans `24fc8ac` par un marqueur distinct.
+    Les quatre rapports de ce contrôle final sont valides.
+- **Contrôles.** Application : **915 passed, 26 skipped** sur `24fc8ac` (chemin temporaire
+  sans la lettre `x`), Ruff vert, `relire_tests.py --exceptions` 103/103 et 0 nouveau,
+  `bump_version.py --check` cohérent (1.0.1), gitleaks sur les quatre commits sans
+  secret. PR #15 : tests Windows/Linux, dépendances, secrets et CodeQL verts ; après
+  fusion, runs `tests` `52624850299` et `CodeQL` `52624850258` verts sur `4ff43b5`,
+  0 alerte Code Scanning ouverte. Non vérifié : planificateurs Windows/Linux réels,
+  boîte Tk réelle, scénarios réels de permission et de `daemon-reload` en erreur ; aucun
+  test ni contrôle existant n’a été supprimé ou assoupli.
+- **Build local non publié (29 décembre 2026).** Construit depuis `main` `4ff43b5`
+  (moteur `5fb0b28`) et déposé dans
+  `D:\SecDailyBrief\SecDailyBrief-1.0.1-non-publie-2026-12-29-divulgations-incident-garde-taches` :
+  1 578 fichiers, 0 absent, 0 en plus, 0 écart avec la sortie de build.
+  `SecDailyBrief.exe` : 7 461 475 octets, SHA-256
+  `2cd842517bf303941c3bbf12266cb8e80b83acf8f01f778668e16ddbcda3157a` ; archive `win64`
+  SHA-256 `8f49e9eb3506c74c718dc9cc06aa72c5e627c1dfd4d952db31ff62e664b94f68` ;
+  moteur embarqué SHA-256 `9d4a3f9081d500bf7539eef24598edea3749731f97f8f68104b3ff86fe6cc33a`,
+  version 1.0.1.0. Aucun tag, aucune release, aucune version 1.0.2.
+  `--preview` CLI avec `SECDailyBrief_DATA=D:\SecDailyBrief-data` : code 0, mode
+  `preview`, raison `preview_written`, 206 sources tentées, 205 OK, 1 erreur (SEC EDGAR
+  403 connu), 2 désactivées, 0 livraison, durée 163,2 s ; journal
+  `Preview: ... written, nothing sent, state untouched`. L’interface graphique n’a pas
+  été ouverte pour ce build : elle demanderait confirmation puisque les tâches pointent
+  vers un autre exécutable valide, et aucune réponse n’a été donnée. Le repointage des
+  tâches reste une décision du propriétaire.
+
 ## Release 1.0.1 — archive téléchargée, extraite et testée (29 décembre 2026)
 
 - **Procédure demandée par le propriétaire** : après publication, télécharger l'archive dans
@@ -342,8 +409,8 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   les tests.
 - Ne pas publier de tag ni lancer de release sans accord explicite. La version, les numéros et
   la comparaison des mises à jour restent des décisions du propriétaire.
-- Tests application courants : **917** (Windows local 891 réussis/26 ignorés ; CI Windows
-  892/25, CI Linux 908/9) ; la release 1.0.1 publiée a été construite avec **912** tests
+- Tests application courants : **915** en local Windows (915 réussis/26 ignorés) ; CI
+  de la PR #15 : Windows 916/25, Linux 932/9. La release 1.0.1 publiée a été construite avec **912** tests
   (886/26, Linux 903/9). Moteur **583** (Windows local 579/4, CI 581/2) ; social **341**.
   Ruff vert. La wheel application 1.0.1 se construit avec
   les métadonnées PEP 639 (licence SPDX et fichiers LICENSE/NOTICE) et a passé le 29 décembre
