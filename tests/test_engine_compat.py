@@ -1116,7 +1116,9 @@ def test_la_copie_vendorisee_porte_les_quick_wins_de_la_phase_1():
     sources = re.findall(r'<img\b[^>]*\bsrc="([^"]+)"', html, re.IGNORECASE)
     assert sources == [
         f"{veille.PARTAGE_LOGO_BASE}{cle}.png"
-        for cle in ("x", "bluesky", "telegram", "discord")]
+        for cle in ("x", "bluesky", "telegram")]
+    assert "discord.png" not in html
+    assert 'title="Partager sur Discord"' in html and ">Discord</a>" in html
     assert f'href="{veille.PARTAGE_URL_DISCORD}"' in html
     assert veille.PARTAGE_URL_DISCORD == "https://discord.com/app"
     assert callable(veille.construire_partage_alerte)

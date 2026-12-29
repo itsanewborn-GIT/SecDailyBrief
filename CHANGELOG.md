@@ -22,7 +22,8 @@
   `🚨 New #Cybersecurity alerts`; the hashtag is in the header, with no final hashtag line.
   The mail “Partager sur” texts for X, BlueSky and Telegram are recomposed with the same
   template (up to three priorities or alerts, short `Details:` link) and fit the X 280 /
-  BlueSky 300 limits. Discord keeps its email logo without a pre-filled message; Orca alerts
+  BlueSky 300 limits. Discord becomes a plain text link, without its logo or a pre-filled
+  message; Orca alerts
   keep their existing `AI security alert` format. Social **341** tests in CI; engine **566**
   tests in CI (564 passed/2 skipped on Linux) for the hashtag commit.
 

@@ -37,8 +37,10 @@ def _seuls_logos_partage_distants(document: str) -> None:
     sources = re.findall(r'<img\b[^>]*\bsrc="([^"]+)"', document, re.IGNORECASE)
     assert sources == [
         f"{veille.PARTAGE_LOGO_BASE}{cle}.png"
-        for cle in ("x", "bluesky", "telegram", "discord")]
-    assert document.count("<img ") == 4
+        for cle in ("x", "bluesky", "telegram")]
+    assert document.count("<img ") == 3
+    assert "discord.png" not in document
+    assert 'title="Partager sur Discord"' in document and ">Discord</a>" in document
 
 
 def test_le_courriel_html_livre_ne_charge_que_les_logos_de_partage():

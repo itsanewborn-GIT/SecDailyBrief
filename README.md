@@ -65,10 +65,11 @@
   `preview.txt`, changes no state and shows that nothing was sent.
 - **Only the share logos are remote images.** The daily HTML e-mail, its local preview and
   dated archive pages, and the ordinary and AI alert e-mails end with the same “Partager sur”
-  footer: four 20×20 X, Bluesky, Telegram and Discord logos hosted on GitHub Pages. Loading
-  them reveals your IP to that host; a mail client that blocks images shows the alt text
-  and keeps the link usable. Discord has no official pre-filled web intent: its logo opens
-  the Discord web client and you paste the alert there. The archive index and plain-text
+  footer: 20×20 X, Bluesky and Telegram logos hosted on GitHub Pages, then **Discord as a
+  plain text link** (no Discord logo). Loading the logos reveals your IP to that host; a mail
+  client that blocks images shows the alt text and keeps the link usable. Discord has no
+  official pre-filled web intent: its text link opens the Discord web client and you paste the
+  alert there. The archive index and plain-text
   versions have no image.
 - **Several editions, one engine**: an optional `editions.json` names profiles with their own
   recipient, window, format, title or perimeter. `--run --edition direction` and
@@ -91,7 +92,7 @@
 
 The engine itself lives in [`Sec_Daily_report-`](https://github.com/itsanewborn-GIT/Sec_Daily_report-)
 and is used here **without modifying it**: fetched at a pinned commit, checksummed, and
-configured from the outside. [`SOURCES.md`](https://github.com/itsanewborn-GIT/Sec_Daily_report-/blob/327d5dadf80e013d0cb7889b9ee633a9cfd67392/SOURCES.md)
+configured from the outside. [`SOURCES.md`](https://github.com/itsanewborn-GIT/Sec_Daily_report-/blob/f03a0040c0c9727b91bc8e6869ce5a9442469778/SOURCES.md)
 lists every source, and every candidate examined and refused with its measurements.
 
 The program does not run continuously: it wakes up, works for three to six minutes, then
