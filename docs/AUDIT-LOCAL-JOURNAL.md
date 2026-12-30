@@ -547,3 +547,38 @@ formes non conformes (étiquette, ellipse, fragment séparé, mélange de fichie
   n'a été laissé ouvert et les tâches restent sur `...divulgations-incident` ; l'aperçu
   interactif reste à refaire dans une session utilisateur normale. Les envois réels,
   planificateurs réels et restauration systemd réelle restent non exercés.
+
+## 14. DOCTYPE HTML et contrôle vnu optionnel (30 décembre 2026)
+
+- **Origine.** L'essai local du Nu Html Checker `validator/validator` 26.12.22 (MIT) sur
+  `preview.html` et `rapport.html` ne relevait qu'une erreur sur chacun : l'absence de
+  `<!DOCTYPE html>`. Le propriétaire a autorisé uniquement ce correctif et un contrôle vnu
+  optionnel en CI. vnu est un outil de conformité HTML, jamais une source de veille ni une
+  corroboration.
+- **Moteur — PR #7, merge `215e0be`.** `render_html()` commence par `<!DOCTYPE html>` ; test
+  ajouté dans `tests/test_veille.py`. Le test optionnel `tests/test_vnu_html.py` est ignoré
+  sans `VNU_BIN` ; fourni par le workflow **manuel** `vnu.yml`, il valide un rapport
+  représentatif avec `vnu --errors-only --format json --stdout`. Le workflow ne contient
+  aucun secret, a `contents: read`, télécharge `vnu.linux.zip` depuis la release officielle
+  et vérifie son SHA-256
+  `3b43462f997404c67e1d8f2f0c7e86029fbe7bed9c065f35617237165b25f6e8` (version 26.12.22).
+  Run manuel sur `main` : **52698346440**, vert sur Linux. Avant correction, les deux
+  rapports réels n'avaient que l'erreur DOCTYPE ; le test passe localement avec le binaire
+  Windows. Suite moteur : **592 passed, 5 skipped** ; `_check_veille.py` OK ; `Vérifier`
+  run 52698318461 et CodeQL run 52698318510 verts après fusion.
+- **Application — PR #19, merge `4f3753a`.** Ré-épinglage sur `215e0be` (`vendor/veille.py`
+  564 335 octets, SHA-256
+  `1f45c5a6000b2a53fe32917cce10aaf957d08ecae1cc396ce8d2be10ae4eb28d`), lien README mis à
+  jour, `CHANGELOG` en `Unreleased`, test documentaire des rubriques ajusté sans retirer de
+  contrôle. Le test de compatibilité
+  `test_la_copie_vendorisee_declare_le_doctype_html` était **rouge** sur l'ancien moteur et
+  est **vert** après le repin. Suite application : **916 passed, 26 skipped** (942 tests) ;
+  CI PR #19 Windows 917/25, Linux 933/9 ; tests documentaires 10 passed ; Ruff vert ;
+  cliquet 103/103 ; version 1.0.2 cohérente. `fetch_engine.py --verify` et `--reseau` OK.
+- **Revue et clôture.** Run `2026-12-30-engine-doctype-vnu` (`5fb0b28..ee4b192`) : quatre
+  rapports validés, **0 constat**. Run `2026-12-30-app-doctype-vnu`
+  (`f7ffb4f..90aebb0`) : quatre rapports validés, **0 constat**. Aucun `critical`, `major`
+  ou `vulnerability_candidate`, pas de Passe 2. CI post-fusion application sur `4f3753a` :
+  `tests` run 52699732823 et CodeQL run 52699732836 verts ; 0 alerte Code Scanning ouverte
+  sur l'application et le moteur. Aucun changement de version, aucun tag et aucune release
+  1.0.3 : les deux changements restent dans `Unreleased`.
