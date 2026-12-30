@@ -529,6 +529,16 @@ shape itself, not only the six questions above.
   added symmetry, mapping and state tests. Run the four-regards pass before pushing any code
   change, including a cleanup presented as quality-only; green tests and a clean CodeQL run do
   not replace it.
+- **A preservation branch is not an exit from publication.** On 30 December 2026, the
+  page-only Social fix returned early when it correctly kept an existing complete page; the
+  index and a possibly stranded `gh-pages` push were skipped. Changing the control marker from
+  visible copy to a `<meta>` tag then misclassified alert-only pages built before the change.
+  Keep preservation separate from publication: skip rewriting the page, then run the common
+  index and push path. Distinguish "nothing to write" from "nothing to push"; a failed push
+  leaves a local commit to retry and a clone only behind needs a fast-forward. Use a structural
+  marker, test a literal legacy fixture, and test that a complete page quoting the legacy
+  sentence is preserved. After the 30 December correction the four-regards runs still caught
+  these three majors before PR #4 was merged.
 - **A threshold bypass is not a delivery.** The official-incident channel first let a
   disclosure pass `preselect` and `choose_alerts`, but it could still be cut by
   `majors[:ALERT_MAX]`; a later version even lost it when a duplicate link kept a

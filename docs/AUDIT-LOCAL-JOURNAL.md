@@ -582,3 +582,68 @@ formes non conformes (étiquette, ellipse, fragment séparé, mélange de fichie
   `tests` run 52699732823 et CodeQL run 52699732836 verts ; 0 alerte Code Scanning ouverte
   sur l'application et le moteur. Aucun changement de version, aucun tag et aucune release
   1.0.3 : les deux changements restent dans `Unreleased`.
+
+## 15. Pages Sociales, liens d’alertes et tâche de page seule (30 décembre 2026)
+
+- **Origine et réparation immédiate.** Le lien
+  `https://itsanewborn-git.github.io/SecDailyBrief/social/2026-12-30.html#alerte-CVE-2026-60004`
+  répondait 404. Les données et le rapport du 30 existaient, mais les deux tâches Social
+  historiques étaient **Disabled** depuis le 25 ; aucune page du 30 n’avait été publiée. La
+  page et l’index ont été reconstruits depuis `alertes_publiees.json` et publiés seuls sur
+  `gh-pages` (`bbbd60c`, 7 alertes), sans post ni écriture de `state/publications.json`. Une
+  alerte livrée à 08:21 a ensuite été rattrapée par le nouveau mode (`gh-pages` `2a4fcde`,
+  8 alertes, index 19→30).
+- **Changement Social — PR #4, fusion `309a99a`.** Commits `c399bd1`, `6779575`, `edf65e4`,
+  `65a403d`, `b397280`. La commande `pages` publie la page du jour et l’index sur `gh-pages`
+  sans charger `env.cmd`, sans client de réseau social et sans état d’idempotence. Elle valide
+  les dates de l’index, préserve une page complète quand le rapport devient illisible en
+  poursuivant l’index et la publication, reconnaît les pages d’annonce héritées, reprend un
+  commit local après un échec de push, avance par fast-forward un clone seulement en retard et
+  recalcule alors l’index avec les pages distantes. Le lanceur `outils/tache_pages.cmd` ne
+  charge aucun secret. Suite Social : **357 passed**, Ruff vert, gitleaks sans fuite. CI PR #4
+  run `52710020746` et CI post-fusion `main` run `52710698970` vertes.
+- **Run `2026-12-30-social-pages-seules` (`46facbc..c399bd1`).** Quatre rapports validés :
+  **7 constats** (Sécurité 0, Logique 1 majeur, Qualité 3 dont 2 mineurs et 1 information, Adversaire
+  3 dont 1 majeur). Acceptés et corrigés dans `6779575` : page complète préservée quand le
+  rapport devient illisible (LOG-001, ADV-03) ; commit local repoussé après un échec de push
+  (ADV-02) ; noms de dates invalides ignorés dans l’index (ADV-01) ; dossier de sortie non
+  créé sans contenu (QUA-DOC-001) ; inventaire de commandes du module complété (QUA-DOC-002).
+  **Refusé** : factorisation des trois lanceurs CMD (QUA-MAIN-001) — le lanceur de page reste
+  volontairement séparé pour ne contenir aucun chargement de secrets, et les deux lanceurs
+  historiques désactivés ne sont pas modifiés. Les six reproductions (faux noms de date,
+  préservation avec et sans alerte, dossier vide, reprise de push, divergence distante) étaient
+  rouges avant correction puis vertes.
+- **Run `2026-12-30-social-pages-seules-corrections` (`c399bd1..6779575`).** Quatre rapports
+  validés : **7 constats**, dont 2 majeurs de même racine (QUA-001, ADV-001) et LOG-001
+  mineur : le retour anticipé de préservation sautait l’index et la publication. Autres
+  constats : marqueur de page fondé sur une phrase visible (QUA-002), test de divergence trop
+  large (QUA-003), page locale non UTF-8 non rattrapée (ADV-002), clone seulement en retard
+  déclaré « à pousser » (ADV-003). Corrigés dans `edf65e4` : préservation sans sortie anticipée,
+  marqueur `<meta>` structurel, `UnicodeDecodeError` rattrapé, fast-forward et recalcul de
+  l’index, test de divergence resserré. Les cinq nouveaux scénarios étaient rouges avant
+  correction puis verts ; suite à **355 passed**.
+- **Run `2026-12-30-social-pages-seules-final` (`6779575..edf65e4`).** Quatre rapports
+  validés : **5 constats**, dont 1 majeur : la nouvelle balise méta faisait classer les pages
+  d’annonce de l’ancien format comme pages complètes (LOG-01 majeur, ADV-LEGACY-001 mineur).
+  Qualité : détection des commits dupliquée (QUA-001 info), fixture Git trop couplée au moteur
+  HTML (QUA-002 mineur), test de conservation sans changement d’index (QUA-003 mineur).
+  Corrigés dans `65a403d` : reconnaissance de l’ancien texte d’attente encadrée par les titres
+  du rapport complet, détection Git factorisée, fixtures de publication isolées, test d’index
+  renforcé ; le test de page héritée était rouge avant correction puis vert ; suite à
+  **356 passed**.
+- **Contrôle final `2026-12-30-social-pages-seules-controle` (`edf65e4..65a403d`).** Quatre
+  rapports validés : **2 constats** — Sécurité 0, Logique 0, Qualité 1 mineur (fixture
+  héritée fabriquée avec le générateur courant), Adversaire 1 information (garde du marqueur
+  méta asymétrique). Aucun majeur. Traités dans `b397280` : les marqueurs du rapport complet
+  priment désormais sur tout marqueur d’alerte, la fixture héritée est un HTML littéral et un
+  test unitaire du prédicat a été ajouté ; suite à **357 passed**. Ce commit est postérieur à
+  la TETE du contrôle ; ses contrôles sont les tests et la CI, sans nouveau tour complet.
+  Aucun `critical` ni `vulnerability_candidate` sur les quatre passes.
+- **Tâche et état opérationnel.** `SecDailyBrief-social-Pages` est **Ready**, déclencheur
+  unique toutes les 5 minutes (premier 30 décembre 2026 09:25, `StartWhenAvailable`, limite
+  10 minutes), action `cmd.exe /c call "D:\Security Code GitHub\SecDailyBrief-social\outils\tache_pages.cmd"`.
+  Essai manuel : code 0, `state\tache-pages.log` indique « Page GitHub Pages : rien de neuf ».
+  Les tâches `SecDailyBrief-social-Alerte` et `SecDailyBrief-social-Jour` restent Disabled ;
+  les trois tâches applicatives restent sur `SecDailyBrief-1.0.2-win64`, avec
+  `SecDailyBrief-Alerte` active. Les canaux de l’application restent actifs. Aucune release
+  applicative, aucun tag et aucun changement de version.
