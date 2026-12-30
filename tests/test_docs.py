@@ -242,9 +242,9 @@ def test_les_compteurs_de_tests_de_tests_md_suivent_le_changelog():
     assert int(declares.group(1)) == int(declares.group(4)) + int(declares.group(5))
 
 
-def test_le_changelog_courant_porte_la_version_1_0_2_et_conserve_les_versions_publiees():
+def test_le_changelog_courant_porte_unreleased_et_conserve_les_versions_publiees():
     courant = (RACINE / "CHANGELOG.md").read_text(encoding="utf-8")
 
     assert re.findall(r"^## (.+)$", courant, re.MULTILINE) == [
-        "1.0.2, 29 December 2026", "1.0.1, 25 December 2026",
-        "1.0.0, 25 December 2026"]
+        "Unreleased", "1.0.2, 29 December 2026",
+        "1.0.1, 25 December 2026", "1.0.0, 25 December 2026"]
