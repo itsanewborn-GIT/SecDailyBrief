@@ -1,4 +1,4 @@
-# Handover — SecDailyBrief, 29 décembre 2026
+# Handover — SecDailyBrief, 30 décembre 2026
 
 Document de reprise courant. Les journaux d’audits, l’ancien handover chronologique et les
 changements antérieurs à la 1.0.1 ont été archivés hors du dépôt actif. Ce qui reste ici est ce
@@ -40,14 +40,16 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   **`215e0be`** (PR #7, DOCTYPE et contrôle vnu optionnel ; l’application épingle ce commit
   dans `vendor/engine.json`, `vendor/veille.py` 564 335 octets, SHA-256
   `1f45c5a6000b2a53fe32917cce10aaf957d08ecae1cc396ce8d2be10ae4eb28d`), social public
-  `main` **`46facbc`** (PR #3, Discord retiré de la CSP et des logos).
-- État des tâches vérifié le 30 décembre 2026 vers 07 h 40 : SecDailyBrief, SecDailyBrief-Alerte
+  `main` **`309a99a`** (PR #4, publication des pages seules ; 357 tests).
+- État des tâches vérifié le 30 décembre 2026 vers 09 h 20 : SecDailyBrief, SecDailyBrief-Alerte
   et SecDailyBrief-VulDB sont **Ready** et pointent toutes vers la release publiée
   `D:\SecDailyBrief\SecDailyBrief-1.0.2-win64\SecDailyBrief.exe`. Le propriétaire a ouvert
   l’application 1.0.2 le matin ; l’assistant n’a pas modifié les actions des tâches. Les
   builds précédents restent déposés à côté.
+  La nouvelle tâche `SecDailyBrief-social-Pages` (page HTML seule, toutes les 5 minutes) est
+  **Ready** ; elle appelle `outils\tache_pages.cmd` sans charger `env.cmd`.
   SecDailyBrief-AuditInputs-Sync, SecDailyBrief-social-Alerte et SecDailyBrief-social-Jour
-  sont **Disabled**. La configuration de `D:\SecDailyBrief-data` a été modifiée par le
+  restent **Disabled**. La configuration de `D:\SecDailyBrief-data` a été modifiée par le
   propriétaire après son test : `alertes_immediates=true`, `alerte_mail=true`,
   `alerte_discord=true`, `alerte_telegram=true`, `alerte_bluesky=true`. Les livraisons
   réelles du 30 décembre par e-mail, Discord, Telegram et BlueSky sont journalisées
@@ -55,6 +57,44 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   du propriétaire.
 - Les données utilisateur restent dans `D:\SecDailyBrief-data`, hors Git. Ne pas les modifier
   depuis les tests ni les inclure dans un paquet.
+
+## Pages Sociales, liens d'alertes et tâche de page seule (30 décembre 2026)
+
+- **Symptôme et réparation immédiate.** Le lien
+  `social/2026-12-30.html#alerte-CVE-2026-60004` répondait 404 : la page du 30 n'avait pas été
+  publiée, les deux tâches Social historiques étant **Disabled** depuis le 25 décembre. La page
+  du 30 et l'index ont été reconstruits depuis les alertes réellement livrées puis publiés sur
+  `gh-pages` (commit `bbbd60c`, 7 alertes), sans post Social et sans toucher
+  `state/publications.json`. Après une nouvelle alerte livrée à 08:21, le nouveau mode a
+  republié la page (`gh-pages` `2a4fcde`) avec les 8 alertes du jour et l'index 19→30.
+- **Mode page seule.** Social PR #4, fusion `309a99a` (commits `c399bd1`, `6779575`,
+  `edf65e4`, `65a403d`, `b397280`). La commande
+  `python -m secdailybrief_social pages` régénère la page du jour et l'index puis les pousse
+  sur `gh-pages` ; elle ne charge pas `env.cmd`, n'appelle aucun client de réseau social et
+  n'écrit pas `state/publications.json`. Elle valide les noms de dates de l'index, préserve une
+  page complète quand le rapport devient illisible tout en poursuivant l'index et la
+  publication, reconnaît les pages d'alerte de l'ancien format, reprend un commit local après
+  un échec de push, avance par fast-forward un clone seulement en retard et recalcule l'index
+  avec les pages distantes.
+- **Tâche planifiée.** `SecDailyBrief-social-Pages` est **Ready** et exécute
+  `cmd.exe /c call "D:\Security Code GitHub\SecDailyBrief-social\outils\tache_pages.cmd"` toutes
+  les 5 minutes (premier déclencheur le 30 décembre 2026 à 09:25, `StartWhenAvailable`, limite
+  de 10 minutes, instances ignorées). L'essai manuel a rendu le code 0 et le journal
+  `state\tache-pages.log` indique « Page GitHub Pages : rien de neuf ». Les tâches
+  `SecDailyBrief-social-Alerte` et `SecDailyBrief-social-Jour` restent **Disabled** ; les trois
+  tâches de l'application sont inchangées et `SecDailyBrief-Alerte` reste active. Les canaux
+  `alertes_immediates=true`, `alerte_mail=true`, `alerte_discord=true`,
+  `alerte_telegram=true` et `alerte_bluesky=true` restent actifs : les posts automatiques de
+  l'application sont conservés.
+- **Vérifications et revue.** Suite Social **357 passed**, Ruff, `git diff --check`, gitleaks
+  sans secret. CI de la PR #4 et CI post-fusion de `main` vertes. Quatre passes locales à
+  quatre regards (runs `2026-12-30-social-pages-seules`,
+  `2026-12-30-social-pages-seules-corrections`, `2026-12-30-social-pages-seules-final` et
+  `2026-12-30-social-pages-seules-controle`), aucun `critical` ni `vulnerability_candidate`.
+  Les constats majeurs corrigés avant fusion sont : commit local jamais repoussé après un échec
+  de push, page complète rétrogradée quand le rapport devenait illisible, et page d'alerte
+  héritée confondue avec une page complète. Le détail et les décisions sont dans
+  `docs/AUDIT-LOCAL-JOURNAL.md`, section 15. Aucune release applicative n'a été créée.
 
 ## BlueSky, hashtag et règle de dépôt (29 décembre 2026)
 
@@ -511,7 +551,7 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   la comparaison des mises à jour restent des décisions du propriétaire.
 - Tests application courants : **942** en local Windows (916 réussis/26 ignorés) ; CI
   de la PR #19 : Windows 917/25, Linux 933/9. La release 1.0.1 publiée a été construite avec **912** tests
-  (886/26, Linux 903/9). Moteur **592 passed, 5 skipped** ; social **341**.
+  (886/26, Linux 903/9). Moteur **592 passed, 5 skipped** ; social **357**.
   Ruff vert. La wheel application 1.0.2 se construit avec
   les métadonnées PEP 639 (licence SPDX et fichiers LICENSE/NOTICE) et a passé le 29 décembre
   2026 un smoke test dans un environnement virtuel propre (`version 1.0.2`, `--help` code 0).
