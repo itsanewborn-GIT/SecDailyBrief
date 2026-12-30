@@ -35,28 +35,24 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   `c7a71236620364a5aa230df8fc1043c43e322f86`, sur
   `b9312ab456811e2be4bc8baaf84da4e24fadc92b`.
 - Version locale : **1.0.2**, publiée. La numérotation repart de zéro et suit **1.0.0 → 1.0.1 → 1.0.2**, puis le même incrément du dernier chiffre ; seul le dernier chiffre monte, **uniquement à la demande explicite du propriétaire**. La prochaine version est donc **1.0.3** quand elle sera demandée. Le travail local ordinaire ne change pas la version et ne crée pas de release. `updates.plus_recente` compare les trois nombres sans restriction de lignée ; toute version strictement supérieure est proposée.
-- Code de référence : application publique `main` **`3bb467ce`** (merge de la PR #17,
-  release 1.0.2 ; la documentation post-release suit sur une PR séparée), moteur public `main`
-  **`5fb0b28`** (l’application épingle ce commit dans `vendor/engine.json`,
-  `vendor/veille.py` 564 308 octets, SHA-256
-  `9d4a3f9081d500bf7539eef24598edea3749731f97f8f68104b3ff86fe6cc33a`), social public
+- Code de référence : application publique `main` **`4f3753a`** (PR #19, ré-épinglage sur le
+  moteur qui déclare le DOCTYPE ; changements dans `Unreleased`), moteur public `main`
+  **`215e0be`** (PR #7, DOCTYPE et contrôle vnu optionnel ; l’application épingle ce commit
+  dans `vendor/engine.json`, `vendor/veille.py` 564 335 octets, SHA-256
+  `1f45c5a6000b2a53fe32917cce10aaf957d08ecae1cc396ce8d2be10ae4eb28d`), social public
   `main` **`46facbc`** (PR #3, Discord retiré de la CSP et des logos).
-- État des tâches vérifié le 29 décembre 2026 après la publication de 1.0.2 : SecDailyBrief, SecDailyBrief-Alerte
-  et SecDailyBrief-VulDB sont **Ready**, toutes pointant vers le build local non garde-fou
-  `D:\SecDailyBrief\SecDailyBrief-1.0.1-non-publie-2026-12-29-divulgations-incident\SecDailyBrief.exe`.
-  Ce build avait été rouvert par le propriétaire vers 22 h 24 ; sa migration automatique,
-  antérieure au garde-fou, a de nouveau repointé les trois tâches. Aucune modification des
-  tâches n’a été faite par l’assistant depuis. Ni le build local garde-fou
-  `...divulgations-incident-garde-taches` ni la release déposée `SecDailyBrief-1.0.2-win64`
-  ne sont ceux des tâches. L’ouverture graphique de 1.0.2 n’a pas eu lieu (demande d’accès
-  CUA expirée avant lancement) ; son aperçu CLI est vérifié.
+- État des tâches vérifié le 30 décembre 2026 vers 07 h 40 : SecDailyBrief, SecDailyBrief-Alerte
+  et SecDailyBrief-VulDB sont **Ready** et pointent toutes vers la release publiée
+  `D:\SecDailyBrief\SecDailyBrief-1.0.2-win64\SecDailyBrief.exe`. Le propriétaire a ouvert
+  l’application 1.0.2 le matin ; l’assistant n’a pas modifié les actions des tâches. Les
+  builds précédents restent déposés à côté.
   SecDailyBrief-AuditInputs-Sync, SecDailyBrief-social-Alerte et SecDailyBrief-social-Jour
   sont **Disabled**. La configuration de `D:\SecDailyBrief-data` a été modifiée par le
   propriétaire après son test : `alertes_immediates=true`, `alerte_mail=true`,
-  `alerte_discord=true`, `alerte_telegram=true`, `alerte_bluesky=true`. Aucune publication
-  Bluesky réelle n'est encore journalisée ; le dernier run d'alerte journalisé est 17:19.
-  Ne pas changer les états ni repointer les tâches sans accord explicite du propriétaire,
-  qui a dit qu'il déciderait du repointage plus tard.
+  `alerte_discord=true`, `alerte_telegram=true`, `alerte_bluesky=true`. Les livraisons
+  réelles du 30 décembre par e-mail, Discord, Telegram et BlueSky sont journalisées
+  (`delivered`, entrées de 01:20 et 06:18). Ne pas changer les états sans accord explicite
+  du propriétaire.
 - Les données utilisateur restent dans `D:\SecDailyBrief-data`, hors Git. Ne pas les modifier
   depuis les tests ni les inclure dans un paquet.
 
@@ -338,6 +334,41 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   refaire dans une session utilisateur normale ; le CLI est vérifié. Les envois réels,
   planificateurs réels et la restauration systemd réelle restent hors de ce test.
 
+## DOCTYPE HTML et contrôle vnu optionnel (30 décembre 2026)
+
+- **Origine et portée.** Après l’essai du Nu Html Checker (`validator/validator`, version
+  26.12.22, licence MIT) sur les rapports réels, le propriétaire a autorisé seulement
+  l’ajout du `DOCTYPE` manquant et un contrôle vnu optionnel en CI. vnu n’est pas une source
+  de veille, ne corrobore aucune CVE et n’est pas compté dans les sources. Les deux deltas
+  ont été relus par les quatre regards (Sécurité Nemotron 3.5 Super VL, Logique Hy4.1 Flash,
+  Qualité Mistral 5 Flash, Adversaire Muse Ember 1.1 ; lead DeepSeek).
+- **Moteur (PR #7, merge `215e0be`).** `render_html()` commence désormais par
+  `<!DOCTYPE html>` ; test de non-régression dans `tests/test_veille.py`. Le workflow
+  **manuel** `vnu.yml` (`workflow_dispatch` seulement, sans secret, hors CI bloquante)
+  télécharge `vnu.linux.zip` 26.12.22 depuis `validator/validator`, vérifie son empreinte
+  SHA-256 `3b43462f997404c67e1d8f2f0c7e86029fbe7bed9c065f35617237165b25f6e8` et exécute
+  `tests/test_vnu_html.py` avec `VNU_BIN` ; sans `VNU_BIN`, ce test est simplement ignoré.
+  Le run manuel **52698346440** est vert sur Linux (téléchargement, empreinte et validation).
+  Essai local Windows 26.12.22 : le test passe avec `VNU_BIN`; avant correction, les deux
+  rapports réels ne produisaient qu’une erreur, l’absence de DOCTYPE.
+- **Application (PR #19, merge `4f3753a`).** Moteur ré-épinglé `215e0be` : `vendor/veille.py`
+  564 335 octets, SHA-256
+  `1f45c5a6000b2a53fe32917cce10aaf957d08ecae1cc396ce8d2be10ae4eb28d` ; `fetch_engine.py
+  --verify` et `--reseau` OK. Test de compatibilité dans `tests/test_engine_compat.py` rouge
+  sur l’ancien moteur, vert après le repin. README pointe le nouveau moteur ; le
+  `CHANGELOG` place les deux changements dans `Unreleased` et la version publiée reste
+  **1.0.2**. Aucun tag ni release 1.0.3.
+- **Audits et contrôles.** Run moteur `2026-12-30-engine-doctype-vnu`
+  (`5fb0b28..ee4b192`) : **0 constat** dans les quatre rapports validés. Run application
+  `2026-12-30-app-doctype-vnu` (`f7ffb4f..90aebb0`) : **0 constat** dans les quatre rapports
+  validés. Moteur : 592 passed / 5 skipped (le 5e est le test vnu optionnel), `_check_veille.py`
+  OK, `Vérifier` run 52698318461 et CodeQL run 52698318510 verts sur `215e0be`. Application :
+  942 tests (local Windows 916 passed/26 skipped ; CI PR #19 Windows 917/25, Linux 933/9) ;
+  tests documentaires 10 passed ; Ruff vert ; cliquet 103/103 ; version 1.0.2 cohérente ;
+  gitleaks sans secret. CI post-fusion de `main` (`4f3753a`) : `tests` run 52699732823 et
+  CodeQL run 52699732836 verts ; 0 alerte Code Scanning sur les deux dépôts. Le contrôle vnu
+  reste volontairement optionnel et manuel ; il ne bloque aucune PR.
+
 ## Release 1.0.1 — archive téléchargée, extraite et testée (29 décembre 2026)
 
 - **Procédure demandée par le propriétaire** : après publication, télécharger l'archive dans
@@ -478,9 +509,9 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   les tests.
 - Ne pas publier de tag ni lancer de release sans accord explicite. La version, les numéros et
   la comparaison des mises à jour restent des décisions du propriétaire.
-- Tests application courants : **941** en local Windows (915 réussis/26 ignorés) ; CI
-  de la PR #17 : Windows 916/25, Linux 932/9. La release 1.0.1 publiée a été construite avec **912** tests
-  (886/26, Linux 903/9). Moteur **591 passed, 4 skipped** ; social **341**.
+- Tests application courants : **942** en local Windows (916 réussis/26 ignorés) ; CI
+  de la PR #19 : Windows 917/25, Linux 933/9. La release 1.0.1 publiée a été construite avec **912** tests
+  (886/26, Linux 903/9). Moteur **592 passed, 5 skipped** ; social **341**.
   Ruff vert. La wheel application 1.0.2 se construit avec
   les métadonnées PEP 639 (licence SPDX et fichiers LICENSE/NOTICE) et a passé le 29 décembre
   2026 un smoke test dans un environnement virtuel propre (`version 1.0.2`, `--help` code 0).
