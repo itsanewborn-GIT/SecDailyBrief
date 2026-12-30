@@ -65,6 +65,12 @@ def test_points_accroche_utilises_par_l_application():
     assert isinstance(veille.STACK_PRODUCTS, dict)
 
 
+def test_la_copie_vendorisee_declare_le_doctype_html():
+    """Le rapport HTML vendu doit commencer par un doctype (conformité vnu)."""
+    html = veille.render_html({}, [])
+    assert html.startswith('<!DOCTYPE html>\n<html lang="en">')
+
+
 def test_chaque_source_du_moteur_a_un_poids():
     """Le moteur doit ponderer chaque source : une absente vaut 0 et sort plus bas.
 

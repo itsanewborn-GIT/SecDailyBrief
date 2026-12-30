@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Optional HTML validation with vnu.** The pinned engine adds the manual, non-blocking
+  workflow `vnu.yml`: it downloads Nu Html Checker 26.12.22 (MIT) with a pinned SHA-256 and
+  validates a representative report. The test is skipped unless `VNU_BIN` is set, needs no
+  secret and is not a watch source.
+
+### Fixed
+
+- **HTML report declares its doctype.** `render_html()` now starts with `<!DOCTYPE html>`,
+  the only vnu error found on the real report and preview. The application pins the engine
+  merge `215e0be8b28b509039104da74ee3fe408dab5bb7` (564 335 bytes, SHA-256
+  `1f45c5a6000b2a53fe32917cce10aaf957d08ecae1cc396ce8d2be10ae4eb28d`), with a
+  compatibility test red before the repin and green after.
+
 ## 1.0.2, 29 December 2026
 
 Version 1.0.2 du 29 décembre 2026. Elle succède à la version 1.0.1.
