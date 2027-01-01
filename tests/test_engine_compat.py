@@ -1169,7 +1169,9 @@ def test_la_copie_vendorisee_porte_le_repli_frenchbreaches_et_reactive_zataz():
     assert french["url_secours"] == "https://frenchbreaches.com/blog/feed.xml"
     assert not french.get("disabled")
     assert not zataz.get("disabled")
-    assert len(actifs) == 189
+    # 190 flux déclarés, dont CERT Santé désactivée : 189 actifs, EDGAR étant passé au
+    # collecteur (`collect_edgar_item_105`) et ne comptant donc plus parmi les flux.
+    assert len(actifs) == 188
     assert "Zataz" in {s["name"] for s in actifs}
     threat = next(s for s in veille.RSS_SOURCES if s["name"] == veille.SOURCE_THREATCLUSTER)
     assert threat["url"] == "https://threatcluster.io/dark-web/feed.xml"
@@ -1198,7 +1200,7 @@ def test_la_copie_vendorisee_porte_le_collecteur_vuldb_optionnel_sans_credit():
     assert veille.VULDB_RETENTION_HOURS == 72 and veille.VULDB_STATE_MAX == 4000
     assert veille.VULDB_MAX_RESPONSE == 524_288
     assert veille.VULDB_STATE_VERSION == 1
-    assert veille.EXTRA_SOURCES == 17
+    assert veille.EXTRA_SOURCES == 18          # SEC EDGAR est un collecteur depuis le 1/1/2027
     assert veille.SOURCE_VULDB in veille.EXTRA_SOURCE_NAMES
     assert veille.SOURCE_VULDB in {nom for nom, _ in veille.COLLECTEURS}
     assert veille.SOURCE_WEIGHTS[veille.SOURCE_VULDB] == 1
@@ -1367,12 +1369,15 @@ def test_la_copie_vendorisee_n_enrichit_que_les_cve_corroborees_par_deux_sources
 def test_la_copie_vendorisee_porte_le_canal_des_divulgations_officielles():
     """Le canal d'alertes officielles doit être présent dans les octets vendus."""
     noms = {source["name"] for source in veille.RSS_SOURCES}
-    assert {"OpenAI News", "SEC EDGAR 8-K (Item 1.05)"} <= noms
-    edgar = next(s for s in veille.RSS_SOURCES
-                 if s["name"] == "SEC EDGAR 8-K (Item 1.05)")
-    assert "action=getcurrent" in edgar["url"] and "type=8-K" in edgar["url"]
-    assert edgar["require_any_texte"] == (
-        "item 1.05", "items 1.05", "material cybersecurity incident")
+    assert "OpenAI News" in noms
+    # SEC EDGAR a quitté les flux : `getcurrent` ne servait que 1 h 28 de dépôts (mesure du
+    # 1er janvier 2027), donc la source est lue par un collecteur à plage de dates. Le nom
+    # de la source ne change pas : poids, lien affiché et ordre des alertes la suivent.
+    assert "SEC EDGAR 8-K (Item 1.05)" not in noms
+    assert veille.SOURCE_EDGAR in veille.EXTRA_SOURCE_NAMES
+    assert veille.SOURCE_EDGAR in {nom for nom, _ in veille.COLLECTEURS}
+    assert veille.urlsplit(veille.EDGAR_RECHERCHE).hostname == "efts.sec.gov"
+    assert veille.EDGAR_DAYS >= 1 and veille.SOURCE_EDGAR in veille.SOURCE_WEIGHTS
     assert {"Google Security Blog", "Microsoft Security", "AWS Security Blog",
             "Apple Security Research", "OpenAI News", "SEC EDGAR 8-K (Item 1.05)"} <= set(
                 veille.OFFICIAL_INCIDENT_SOURCES)

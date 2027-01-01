@@ -391,8 +391,13 @@ formes non conformes (étiquette, ellipse, fragment séparé, mélange de fichie
   IPv4, chemins utilisateur, jetons) : rien trouvé. Sonde en direct du 29 décembre 2026 en
   lecture seule sur le flux Google : l'article réel est collecté, marqué
   `incident_officiel` (score 5), retenu par `preselect` et `choose_alerts` ; aucun envoi.
-- **Limites.** SEC EDGAR répond 403 depuis cet environnement (aucun contournement, fixture
-  hors ligne seulement) ; Anthropic n'a pas de RSS officiel ; détection heuristique par
+- **Limites.** ~~SEC EDGAR répond 403 depuis cet environnement~~ — **levée le 1er janvier
+  2027** : le 403 venait d'un `User-Agent` non déclaré, pas du réseau ; la SEC accepte
+  `SecDailyBrief/1.0 (contact@…)` et refuse le navigateur imité comme l'agent portant l'URL
+  du projet (mesure, cinq agents). Corrigé au moteur et vérifié en direct (200, 100
+  entrées) ; la source lit désormais la recherche plein texte sur une plage de dates, la
+  fenêtre de `getcurrent` ne couvrant que 1 h 28. Anthropic n'a pas de RSS officiel ;
+  détection heuristique par
   mots-clés (formulations rares possibles, faux positif résiduel borné aux sources
   officielles) ; tout déposant EDGAR 8-K est traité comme source officielle, périmètre
   demandé ; cinq divulgations officielles ou plus dans un passage peuvent remplir

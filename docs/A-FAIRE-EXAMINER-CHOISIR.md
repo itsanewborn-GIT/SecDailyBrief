@@ -60,8 +60,15 @@ trois Disabled ; ne pas changer leur état sans accord explicite.
 - [x] Plafond d'alertes porté à 10 (`ALERT_MAX` et workflow d'alerte) : moteur PR #6
   (`5fb0b28`), application PR #13 (`0e82bff`), build local non publié déposé ; repointage
   des tâches laissé à la décision ultérieure du propriétaire.
-- [ ] Vérifier le flux SEC EDGAR en direct depuis un réseau autorisé : HTTP 403 depuis cet
-  environnement, couverture hors ligne uniquement.
+- [x] Vérifier le flux SEC EDGAR en direct : **le 403 n'était pas un réseau non autorisé,
+  c'était un `User-Agent` non déclaré.** La SEC refuse un client qui ne se nomme pas, refuse
+  aussi un navigateur imité, et refuse même la forme recommandée par la RFC 9110
+  (`SecDailyBrief/1.0 (+https://github.com/…)`) ; seul `SecDailyBrief/1.0 (contact@…)`
+  répond 200. Mesuré le 1er janvier 2027 depuis Amsterdam, cinq agents, même URL. Corrigé
+  dans le moteur (`HOTES_AGENT_DECLARE`, agent déclaré construit depuis `EMAIL_USER`, aucun
+  repli d'agent sur un 403 SEC), vérifié en direct depuis le poste d'évaluation : 200,
+  100 entrées. Le champ de couverture a suivi : `getcurrent` ne servait que 1 h 28 de
+  dépôts, la source lit désormais la recherche plein texte d'EDGAR sur une plage de dates.
 - [ ] Sémaphores par hôte et cache HTTP conditionnel ETag/Last-Modified — différés (3A).
 - [ ] Manifeste de source strict + harnais de fixtures avec cliquet ; inventaire par lot et
   éditions par rôle ; typage statique/fuzzing/couverture — différés (3A).

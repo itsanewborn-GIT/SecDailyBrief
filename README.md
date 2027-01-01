@@ -26,7 +26,7 @@
 
 ## What it does
 
-- **208 sources** catalogued (191 feeds and 17 API collectors), **up to 206 attempted** in a fully configured run (two feeds are voluntarily disabled: CERT Santé temporarily and NÚKIB in offline observation; FrenchBreaches keeps its main feed with an official blog fallback; four API collectors wait for optional keys and the optional VulDB RSS monitor is off by default). The report denominator counts only the sources actually attempted. Includes CERT and public-authority advisory feeds such as CERT-FR,
+- **208 sources** catalogued (190 feeds and 18 API collectors), **up to 206 attempted** in a fully configured run (two feeds are voluntarily disabled: CERT Santé temporarily and NÚKIB in offline observation; FrenchBreaches keeps its main feed with an official blog fallback; four API collectors wait for optional keys and the optional VulDB RSS monitor is off by default). The report denominator counts only the sources actually attempted. Includes CERT and public-authority advisory feeds such as CERT-FR,
   CERT-EU, NCSC, BSI, CSIRT Italia, INCIBE, CERT.at, NSM, NCSC-FI, NKI, DNSC, SK-CERT and more.
   Foreign advisory titles are **translated to English** by tables written from real titles, not
   guessed vocabulary.
@@ -50,9 +50,11 @@
   [below](#connecting-the-alert-channels).
 - **Official incident disclosures** from Google, Microsoft, AWS, Apple, OpenAI and SEC EDGAR
   8-K Item 1.05 also alert on their own, below the usual score threshold and ahead of other
-  alerts in the hourly pass (the alert cap defaults to 10 items). The matching is
-  keyword-based; the engine README documents the limits and the EDGAR source may be
-  unreachable from some networks.
+  alerts in the hourly pass (the alert cap defaults to 10 items). EDGAR filings are read from
+  the full-text search over a date range rather than from `getcurrent`, which served only
+  about an hour and a half of filings, so a Sunday filing reaches the Monday pass. The
+  matching stays keyword-based for the five vendor blogs; the engine README documents the
+  limits.
 - **Nine interface languages**: French, English, Dutch, German, Spanish, Italian, Portuguese,
   Hindi, Chinese.
 - **Windows and Linux**, both built and tested in CI, and the Linux build verified by hand.
@@ -97,7 +99,7 @@
 
 The engine itself lives in [`Sec_Daily_report-`](https://github.com/itsanewborn-GIT/Sec_Daily_report-)
 and is used here **without modifying it**: fetched at a pinned commit, checksummed, and
-configured from the outside. [`SOURCES.md`](https://github.com/itsanewborn-GIT/Sec_Daily_report-/blob/215e0be8b28b509039104da74ee3fe408dab5bb7/SOURCES.md)
+configured from the outside. [`SOURCES.md`](https://github.com/itsanewborn-GIT/Sec_Daily_report-/blob/8ae4ba1a75f2e59bcf72501d3558f06ecbfbc539/SOURCES.md)
 lists every source, and every candidate examined and refused with its measurements.
 
 The program does not run continuously: it wakes up, works for three to six minutes, then
