@@ -1376,7 +1376,7 @@ def test_la_copie_vendorisee_porte_le_canal_des_divulgations_officielles():
     assert "SEC EDGAR 8-K (Item 1.05)" not in noms
     assert veille.SOURCE_EDGAR in veille.EXTRA_SOURCE_NAMES
     assert veille.SOURCE_EDGAR in {nom for nom, _ in veille.COLLECTEURS}
-    assert "efts.sec.gov" in veille.EDGAR_RECHERCHE
+    assert veille.urlsplit(veille.EDGAR_RECHERCHE).hostname == "efts.sec.gov"
     assert veille.EDGAR_DAYS >= 1 and veille.SOURCE_EDGAR in veille.SOURCE_WEIGHTS
     assert {"Google Security Blog", "Microsoft Security", "AWS Security Blog",
             "Apple Security Research", "OpenAI News", "SEC EDGAR 8-K (Item 1.05)"} <= set(
