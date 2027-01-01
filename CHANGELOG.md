@@ -4,6 +4,20 @@
 
 ### Added
 
+- **SEC EDGAR reads its filings over a date range.** The pinned engine replaces the
+  `getcurrent` Atom feed with a collector, `collect_edgar_item_105`: EDGAR's full-text
+  search accepts a date range (`q="Item 1.05"`, `forms=8-K`, `dateRange=custom`), returns
+  the filings of the period and carries an `items` list, so a deposit is kept only when it
+  declares 1.05 instead of guessing the item from a summary — Soluna Holdings (17 December
+  2026, items 1.01/3.02/8.01/9.01) came back only because an exhibit mentions the item, and
+  is dropped. The window is `EDGAR_DAYS` (7 days) and never narrower than the report window,
+  so a Sunday filing reaches the Monday pass; the reported link is the filing's primary
+  document under `/Archives/edgar/data/<cik>/<accession>/<file>`. The source name is
+  unchanged, so weight 3, the displayed link and the alert ordering follow. `getcurrent`
+  served 100 filings covering **1 h 28** (measured 1 January 2027): a daily pass missed
+  everything outside that hour, and the previous keyword filter kept 0 of those 100.
+  Catalogue counters follow: 190 RSS feeds and 18 API collectors, 208 catalogued and 206
+  attempted unchanged.
 - **Optional HTML validation with vnu.** The pinned engine adds the manual, non-blocking
   workflow `vnu.yml`: it downloads Nu Html Checker 26.12.22 (MIT) with a pinned SHA-256 and
   validates a representative report. The test is skipped unless `VNU_BIN` is set, needs no
@@ -11,6 +25,16 @@
 
 ### Fixed
 
+- **The SEC 403 was an undeclared tool, not a network block.** The SEC refuses a client that
+  does not declare its traffic in the `User-Agent`, and also refuses two declarations that
+  look right: a `Mozilla/5.0 … Chrome/122` string answered 403, and so did
+  `SecDailyBrief/1.0 (+https://github.com/…)` — the form RFC 9110 recommends. Only
+  `SecDailyBrief/1.0 (contact@example.com)` answered **200** (same URL, same minute, five
+  agents, measured 1 January 2027). The engine now declares that agent to `sec.gov` hosts
+  only, builds the contact from the sender address the launcher already passes
+  (`EMAIL_USER`, never written in a tracked file), tries no second agent on a 403 — SEC
+  rejects both fallbacks — and reports `403 SEC: undeclared tool` instead of counting a
+  network retry. Verified live rather than on a fixture: 200, 100 entries, 75 118 bytes.
 - **HTML report declares its doctype.** `render_html()` now starts with `<!DOCTYPE html>`,
   the only vnu error found on the real report and preview. The application pins the engine
   merge `215e0be8b28b509039104da74ee3fe408dab5bb7` (564 335 bytes, SHA-256

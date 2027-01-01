@@ -240,12 +240,20 @@ Après **chaque changement** (commit, push, PR, réglage), contrôler les notifi
   `...-non-publie-2026-12-29`, le propriétaire ayant dit décider du repointage plus tard.
   Ne pas ouvrir ce build comme application principale tant que ce choix n'est pas fait.
 - **Limites retenues.** Détection par mots-clés : des formulations rares peuvent échapper
-  et un faux positif résiduel reste possible ; EDGAR est un flux réglementaire, tout
-  déposant 8-K est traité comme source officielle (périmètre demandé), pas un blog
-  d'éditeur ; SEC EDGAR répond HTTP 403 depuis l'environnement d'évaluation, la source
-  n'est couverte que par fixture hors ligne ; Anthropic n'a pas de RSS officiel. Le canal
+  et un faux positif résiduel reste possible ; EDGAR est une source réglementaire, tout
+  déposant 8-K qui déclare l'Item 1.05 est traité comme source officielle (périmètre
+  demandé), pas un blog d'éditeur ; Anthropic n'a pas de RSS officiel. Le canal
   est prioritaire avant `ALERT_MAX` (défaut 10) : dix divulgations officielles ou plus dans
   un même passage peuvent occuper les dix places d'alerte.
+- **SEC EDGAR : le 403 est corrigé, pas contourné.** Le refus venait d'un `User-Agent` non
+  déclaré, pas du réseau d'évaluation : `SecDailyBrief/1.0 (contact@…)` répond 200 là où le
+  défaut de `requests`, un navigateur imité et l'agent portant l'URL du projet répondent 403
+  (mesure du 1er janvier 2027). Le moteur ne déclare cet agent qu'aux hôtes `sec.gov`, le
+  contact vient de `EMAIL_USER` (aucune adresse dans un fichier suivi) et aucun second agent
+  n'est tenté sur un 403. La source a quitté `RSS_SOURCES` : `getcurrent` ne servait que
+  1 h 28 de dépôts, le collecteur `collect_edgar_item_105` lit la recherche plein texte sur
+  une plage de dates (`EDGAR_DAYS`, 7 jours) et retient un dépôt sur son champ `items`, si
+  bien qu'un Item 1.05 déposé un dimanche apparaît au passage du lundi.
 
 ## Garde-fou de migration des tâches planifiées (29 décembre 2026)
 
