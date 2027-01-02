@@ -8922,7 +8922,11 @@ def _preuve_exploitation(a: Article) -> int:
     tags = a.tags or ""
     if "SSVC:active" in tags or a.source == SOURCE_KEV:
         return 3
-    if "🔥" in tags or a.corroborated_forts >= 2:
+    # Etre repris par deux redactions n'est pas une exploitation : c'est une couverture. Le
+    # niveau 2 demande un fait d'exploitation, pas un echo — constate sur le terrain par un
+    # operateur (CIRCL/Shadowserver), revendique par un groupe de rancon, ou qualifie comme tel.
+    if ("🔥" in tags or a.exploitation_externe == "confirmee"
+            or a.circl_exploitation_confirmee or a.rancon_confirmee):
         return 2
     # La couverture seule n'est pas une preuve : dix rédactions qui reprennent un avis GitHub
     # restent dix reprises d'un avis. Seule une probabilité d'exploitation mesurée compte ici.
@@ -9338,6 +9342,17 @@ def _lien_html(url: str, texte: str) -> str:
 # trois produits au plus, textes anglais sous les limites de chaque réseau.
 
 PARTAGE_VERSION = 1
+
+# Contrat de lecture de l'edition du jour : `archive/AAAA-MM-JJ.edition.json`, ecrit a cote du
+# `.txt` et du `.partage.json`. C'est le fichier que lit le programme desktop pour afficher la
+# journee sans relancer le moteur. Le format est donc versionne : ajouter un champ ne casse
+# rien, en retirer ou en changer le sens demande de monter `EDITION_VERSION`.
+EDITION_SCHEMA = "secdailybrief.edition"
+EDITION_VERSION = 1
+EDITION_FICHIER = "{jour}.edition.json"
+EDITION_INDEX = "editions.json"
+#: Le resume garde l'essentiel du detail ; le texte integral reste dans le `.txt` du jour.
+EDITION_RESUME_MAX = 800
 PARTAGE_LIMITE_X = 280
 PARTAGE_LIMITE_BLUESKY = 300
 PARTAGE_POIDS_URL_X = 23
@@ -9712,6 +9727,100 @@ def construire_partage(groups: dict[str, list[Article]], *, max_articles: int | 
         "textes": {reseau: _partage_composer(retenus, url, reseau)
                    for reseau in ("x", "bluesky")},
     }
+
+
+def _article_edition(a: Article) -> dict:
+    """Un article tel que le rapport l'affiche, sans les champs internes de collecte."""
+    quand = a.date.astimezone(timezone.utc) if isinstance(a.date, datetime) else None
+    return {
+        "titre": a.title,
+        "lien": a.link,
+        "source": a.source,
+        "date": quand.strftime("%Y-%m-%dT%H:%M:%SZ") if quand else None,
+        "score": a.score,
+        "severite": a.severity,
+        "etiquettes": a.tags,
+        "cves": [str(c) for c in a.cves],
+        "pays": list(a.countries),
+        "stack": list(a.stack),
+        "ttps": list(a.ttps),
+        "acteurs": list(a.actors),
+        "epss": a.epss,
+        "cvss": a.cvss,
+        "produit": a.product,
+        "corrobore": a.corroborated,
+        "corrobore_forts": a.corroborated_forts,
+        "volume": a.volume,
+        # La meme echelle que l'ordre du rapport, pour que le lecteur puisse expliquer un rang
+        # au lieu de le subir.
+        "preuve": _preuve_exploitation(a),
+        "ssvc": dict(a.ssvc or {}),
+        "resume": (a.detail or "")[:EDITION_RESUME_MAX],
+    }
+
+
+def construire_edition(groups: dict[str, list[Article]], *, jour: str | None = None,
+                       max_articles: int | None = None,
+                       maintenant: datetime | None = None) -> dict:
+    """Edition du jour, telle qu'elle part : sections, ordre, plafonds et masques.
+
+    Meme chaine que ``construire_partage`` — `limit_for_email`, `inject_section_articles`,
+    `top_priorities` — pour que le fichier lu par le programme desktop dise exactement ce que
+    le courriel disait. Un `.txt` reparse par expressions regulieres casserait au premier
+    changement de rendu ; ce fichier-la est le contrat.
+    """
+    jour = jour or datetime.now(TZ).date().isoformat()
+    maintenant = maintenant or datetime.now(timezone.utc)
+    compteurs = compute_totals(groups)
+    affiches = inject_section_articles(groups, limit_for_email(groups, max_articles))
+    # `_plafonner_par_source` vient d'etre appele par `limit_for_email` : le compte des masques
+    # decrit donc exactement la selection ci-dessus.
+    masques = dict(PLAFONDS_DEPASSES)
+    top = top_priorities(affiches)
+    sections = [{
+        "source": source,
+        "affiches": len(articles),
+        "plafond": PLAFONDS_SOURCE.get(source),
+        "masques": masques.get(source, 0),
+        "articles": [_article_edition(a) for a in articles],
+    } for source, articles in affiches.items() if articles]
+    return {
+        "schema": EDITION_SCHEMA,
+        "version": EDITION_VERSION,
+        "date": jour,
+        "genere_le": maintenant.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "fuseau": TIMEZONE_NAME,
+        "compteurs": {
+            "total": compteurs["total"],
+            "critiques": compteurs["critical"],
+            "importants": compteurs["important"],
+            "cves": compteurs["cves"],
+            "sources_actives": compteurs["active_sources"],
+            "sources_totales": compteurs["total_sources"],
+            "masques": sum(masques.values()),
+        },
+        "priorites": [dict(_article_edition(a), rang=rang) for rang, a in enumerate(top, 1)],
+        "sections": sections,
+        "regles": {
+            "ordre": "preuve d'exploitation, puis score, volume et date, decroissants",
+            "plafonds": {source: plafond for source, plafond in sorted(PLAFONDS_SOURCE.items())},
+        },
+    }
+
+
+def ecrire_index_editions(dossier: Path) -> Path | None:
+    """Liste des editions presentes, pour que le lecteur sache quoi demander.
+
+    Reconstruit apres la purge : l'index ne cite donc que des jours qui existent encore.
+    """
+    jours = sorted(chemin.name[:10] for chemin in dossier.iterdir()
+                   if chemin.is_file()
+                   and re.fullmatch(r"\d{4}-\d{2}-\d{2}\.edition\.json", chemin.name))
+    chemin = dossier / EDITION_INDEX
+    if not _write_json_atomic(chemin, {"schema": EDITION_SCHEMA + ".index",
+                                       "version": EDITION_VERSION, "jours": jours}):
+        return None
+    return chemin
 
 
 def liens_partage(partage: dict) -> dict[str, str]:
@@ -12081,7 +12190,8 @@ def _rendre_rapport_borne(groups: dict[str, list[Article]], errors,
 
 
 def archiver_rapport(jour: str, html_report: str, text_report: str,
-                     partage: dict | None = None) -> list[Path]:
+                     partage: dict | None = None,
+                     edition: dict | None = None) -> list[Path]:
     """Écrit le rapport envoyé dans l'archive du jour, puis purge les vieux fichiers.
 
     Trois fichiers, un contrat : `archive/AAAA-MM-JJ.html` (le corps HTML de la page),
@@ -12104,6 +12214,12 @@ def archiver_rapport(jour: str, html_report: str, text_report: str,
         chemin = dossier / f"{jour}.partage.json"
         _write_json_atomic(chemin, partage)
         ecrits.append(chemin)
+    if edition is not None:
+        chemin = dossier / EDITION_FICHIER.format(jour=jour)
+        if _write_json_atomic(chemin, edition):
+            ecrits.append(chemin)
+        else:
+            log.warning("%s: edition non ecrite, le lecteur ne verra pas ce jour", EDITION_FICHIER.format(jour=jour))
     # Purge : seuls les noms qui sont de vraies dates sont candidats, et l'âge se compte en
     # jours de calendrier — un fichier d'un autre nom n'est jamais touché.
     limite = datetime.now(timezone.utc).date() - timedelta(days=ARCHIVE_JOURS)
@@ -12119,6 +12235,10 @@ def archiver_rapport(jour: str, html_report: str, text_report: str,
                 chemin.unlink()
             except OSError as exc:
                 log.warning("Purge de l'archive impossible pour %s : %s", chemin, exc)
+    # L'index est un fichier du dossier, pas un fichier du jour : il n'entre pas dans le
+    # retour, qui decrit ce qui a ete ecrit pour cette date-la.
+    if ecrire_index_editions(dossier) is None:
+        log.warning("%s: index des editions non ecrit", EDITION_INDEX)
     return ecrits
 
 
@@ -12334,6 +12454,14 @@ def _main_sous_verrou() -> int:
         if PREVIEW:
             for extension, corps in ((".html", html_report), (".txt", text_report)):
                 _write_text_atomic(Path(PREVIEW_OUT + extension), corps)
+            # Sans envoi, l'edition JSON s'ecrit quand meme : c'est elle que le programme
+            # desktop lira, et elle doit pouvoir se verifier sur un apercu.
+            try:
+                _write_json_atomic(Path(PREVIEW_OUT + ".edition.json"),
+                                   construire_edition(groups, jour=today,
+                                                      max_articles=email_limit))
+            except (KeyError, TypeError, ValueError, OSError) as exc:
+                log.warning("Edition JSON d'apercu non ecrite : %s", exc)
             log.info("Preview: %s.html and %s.txt written, nothing sent, state untouched",
                      PREVIEW_OUT, PREVIEW_OUT)
             _etat_run("preview", "preview_written")
@@ -12363,9 +12491,17 @@ def _main_sous_verrou() -> int:
         # Archive du rapport envoyé : la page sociale du jour y lira le corps, le digest et
         # les textes de partage. Sous `try` : une archive manquante ne justifie pas de perdre
         # le passage, mais elle est signalée.
+        # Edition lisible par le programme desktop : meme selection que le courriel. Un echec
+        # ici ne doit pas couter le passage — l'archive HTML et le texte restent la reference.
+        try:
+            edition = construire_edition(groups, jour=today, max_articles=email_limit)
+        except (KeyError, TypeError, ValueError, OSError) as exc:
+            edition = None
+            log.warning("Edition JSON non calculee : %s", exc)
         try:
             archiver_rapport(today, html_report, text_report,
-                             construire_partage(groups, max_articles=email_limit, jour=today))
+                             construire_partage(groups, max_articles=email_limit, jour=today),
+                             edition)
         except OSError as exc:
             log.warning("Archive du rapport %s non écrite : %s", today, exc)
         _marquer_journee(conn, today)   # la base, et le marqueur qui la double

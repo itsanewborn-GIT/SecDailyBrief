@@ -4,6 +4,20 @@
 
 ### Added
 
+- **Le moteur publie une edition JSON versionnee : `archive/AAAA-MM-JJ.edition.json`.** Le
+  moteur epingle passe au commit `638f0e6` (2 janvier 2027). Le fichier porte les compteurs,
+  les priorites avec leur niveau de preuve, les sections dans l'ordre du courriel, le plafond
+  et le nombre d'articles masques de chaque flux, et les regles d'ordre publiees avec les
+  donnees ; `archive/editions.json` liste les jours disponibles. Il ne contient ni chemin
+  local, ni etat de collecte, ni score fantome. C'est ce fichier, et non le `.txt` reparse,
+  que lira la version lecteur de cette application : le format est documente cote moteur
+  (`EDITION.md`) et sa version monte quand un champ disparait ou change de sens.
+- **L'echelle de preuve d'exploitation est resserree au niveau 2.** Constat de l'apercu reel :
+  trois des cinq priorites etaient des avis WordPress notes « corrobores » parce que deux
+  redactions les avaient repris. Deux reprises sont une couverture, pas une exploitation ; le
+  niveau 2 demande desormais un fait d'exploitation (revendication de rancongiciel, exploitation
+  constatee par CIRCL ou Shadowserver, ou qualifiee comme telle).
+
 - **Le moteur epingle passe au commit `2eec514` (2 janvier 2027).** Resynchronisation
   demandee par le proprietaire, apres un ecart mesure de **55 fonctions manquantes et 15
   divergentes** entre `vendor/veille.py` et le moteur vivant. La copie embarquee gagne l'ordre
