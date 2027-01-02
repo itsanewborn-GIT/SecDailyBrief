@@ -350,3 +350,36 @@ Contrôle demandé sur les dépôts. Mesures et décisions :
   Code security and analysis, 2 minutes par dépôt.
 - **PR #12 restée ouverte** : le jeton n'a pas « Pull requests : write » (403 au commentaire et
   à la fermeture). Commentaire prêt à coller dans `/home/user/commentaire-pr-12.md`.
+
+### Sources : trois rôles attribués et livrés (2 janvier 2027)
+
+Suite à une proposition d'extension du catalogue (trous géographiques, PSIRT, ThreatFox,
+endoflife.date), contrôle endpoint par endpoint — et **trois recommandations sur quatre ne
+survivent pas à la mesure** :
+
+- **Citrix, Atlassian, Progress** : aucun flux exploitable (page rendue par JavaScript, page HTML
+  de 1,8 Mo sans Atom, 500). Rien n'a donc été ajouté comme source ; ils entrent par le périmètre
+  de la **CVE List**, dont les mots-clés ont été complétés (`netscaler`, `bitbucket`, `moveit`,
+  `progress software`, `sonicwall`, `zimbra`, `connectwise`, `solarwinds`, `netweaver`,
+  `sap hana`, `palo alto`). Jamais `sap` ni `progress` seuls : le filtre est une sous-chaîne.
+- **CCCS** : six URL essayées, toutes mortes (`200 application/xml` dont le titre est
+  « 404 - ERROR »). Classé sans flux utilisable.
+- **`endoflife.date`** : **référentiel, hors compteur** — `collecter_fin_de_support` produit une
+  fiche par cycle dont la fin de support est passée depuis moins d'un an ou tombe dans les
+  90 jours. Mesure du premier passage : 711 cycles déjà sortis, ramenés à 81 candidats puis
+  12 fiches retenues (`Confluence 9.4` dans 89 jours, `Citrix ADC 2203` dans 80, `GitLab 19.7`
+  dans 75). Cache de 24 h, exclu des sources actives comme Orca.
+- **ThreatFox** : **corroboration de poids 1** — `corroborer_infrastructure` ajoute au plus
+  « IOC liés : <famille> » aux alertes déjà retenues. Aucun article créé, aucun score, aucune voix
+  indépendante ; muet sans clé, sans réponse ou sans résultat ; six requêtes par passage, cache
+  de 24 h. Mesure sur l'API réelle : clé fausse → `unknown_auth_key` (traité comme définitif),
+  absence de clé → `{"error": "Unauthorized"}`.
+
+**Vérifié** : 737 tests verts ; `--preview` réel montre la section « Fin de support
+(endoflife.date) (12) » avec ses libellés lisibles ; passage d'alerte de 14:23 terminé en 4 min
+avec 9 candidats et 0 retenu, sans erreur (la corroboration ne s'exerce que sur une alerte
+retenue : ce chemin sera exercé à la première alerte réelle).
+
+**Reste à observer** : le premier rapport quotidien complet avec la section fin de support, et le
+premier passage où ThreatFox a réellement quelque chose à corroborer (ou une clé refusée, qui
+laisserait un avertissement dans le journal).
