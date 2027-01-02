@@ -305,7 +305,14 @@ laisser en l'état pour le moment** et de consigner ici ce qui reste à surveill
   interrogées à chacun — les quotas GitHub et NVD sont larges, la courtoisie envers les
   éditeurs l'est moins), et que la page sociale déclenchée à chaque passage ne republie jamais
   deux fois le même post (elle s'appuie sur `state/publications.json`).
-  **Reste à faire, côté propriétaire** : définir le secret `HEALTHCHECK_URL_ALERTE` (le
-  garde-fou existe dans `alerte.yml` mais s'arrête sur « non défini : ping ignoré ») pour être
-  prévenu si la chaîne casse complètement ; et vérifier en conditions réelles le déclenchement
-  du rapport quotidien par la relance après 06:00 (code écrit, jamais encore exercé un matin).
+  **Supervision branchée le 2 janvier** : le propriétaire a créé un check healthchecks.io
+  (`Simple`, période 30 min, grâce 20 min) et le secret `HEALTHCHECK_URL_ALERTE` est posé.
+  Vérifié en réel : le passage de 13:22 fournit bien `HC_URL: ***` à l'étape de supervision et
+  la ping passe (`hc-ping.com` répond 200). Reste à créer le second check, celui du rapport
+  quotidien (période 24 h, grâce 3 h, secret `HEALTHCHECK_URL`) : sans lui, une panne du seul
+  rapport du matin n'est signalée par personne.
+  Confirmation du diagnostic au passage : le cron de 05:58 du rapport quotidien a fini par
+  arriver à **12:57**, soit ~7 h de retard — exactement la mesure qui a motivé la chaîne.
+  **Reste à vérifier en conditions réelles** : le déclenchement du rapport quotidien par la
+  relance après 06:00 (code écrit, jamais encore exercé un matin ; la branche « déjà parti » a
+  bien été exercée, elle, à 13:03).
