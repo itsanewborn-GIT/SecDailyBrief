@@ -135,28 +135,46 @@ trois Disabled ; ne pas changer leur état sans accord explicite.
   API payante : l'accès commercial reste écarté (aucun scraping, aucune `PSKey`), mais un
   collecteur d'attribution a été ajouté — il lit les avis Patchstack déjà republiés par GitHub
   Advisory et confirme le CNA par l'API CVE. Voir la section E, point à contrôler.
-- [ ] **Devenir du programme desktop — ouvert le 2 janvier 2027, en attente de la décision du
-  propriétaire.** Question posée par le propriétaire lui-même : « je me demande si le programme
-  reste nécessaire… mais si on le garde, il faut le mettre à jour ». Constat mesuré le
-  2 janvier 2027 : le moteur fait **14 108 lignes et 417 fonctions**, la copie embarquée dans
-  l'application (`vendor/veille.py`) **12 253 lignes et 362 fonctions**, soit **55 fonctions
-  manquantes et 15 divergentes** (CVE List, Patchstack, HIBP, fin de support, ThreatFox, ordre
-  par preuve d'exploitation) ; l'écart était de 51 le 1er janvier. En face, l'application a
-  **deux releases, toutes deux du 29 décembre 2026, pour 25 téléchargements cumulés**
-  (`v1.0.2` 12, `v1.0.1` 13), alors que le dépôt du moteur a bougé six fois depuis.
-  Trois issues, aucune tranchée :
-  (a) **geler** et l'annoncer dans le README — 10 minutes, mais les installations existantes
-  gardent une veille périmée ;
-  (b) **resynchroniser** la copie embarquée et ajouter un garde-fou en CI qui échoue dès que
-  le moteur diverge — 20 minutes maintenant, puis quelques minutes par mise à jour ;
-  (c) **transformer l'application en lecteur d'archive** : elle cesse d'embarquer le moteur et
-  lit l'archive publiée du jour, avec cache hors ligne, recherche et export PDF/JPG — une
-  journée de travail, mais la condition « il faut le mettre à jour » disparaît avec les
-  12 253 lignes dupliquées. Réserve : le filtrage de périmètre local pourrait dire autre chose
-  que le moteur, d'où la règle proposée de ne l'utiliser qu'en affichage, jamais pour décider
-  d'une alerte.
-  **Le garde-fou de CI (b) est recommandé quel que soit le choix** : c'est son absence qui a
-  laissé 55 fonctions de retard s'accumuler sans que personne ne le voie.
+- [x] **Devenir du programme desktop — décidé le 2 janvier 2027, en deux temps.** Question
+  posée par le propriétaire lui-même : « je me demande si le programme reste nécessaire… mais
+  si on le garde, il faut le mettre à jour ». Constat mesuré le 2 janvier 2027 : le moteur
+  faisait **14 108 lignes et 417 fonctions**, la copie embarquée (`vendor/veille.py`)
+  **12 253 lignes et 362 fonctions**, soit **55 fonctions manquantes et 15 divergentes** — 51
+  la veille. En face, l'application a **deux releases, toutes deux du 29 décembre 2026, pour
+  25 téléchargements cumulés** (`v1.0.2` 12, `v1.0.1` 13), quand le dépôt du moteur bougeait
+  six fois dans la même journée. Décision du propriétaire : **les deux d'abord, dans cet
+  ordre** — resynchroniser avec un garde-fou, puis transformer l'application en lecteur
+  d'archive.
+- [x] **Resynchroniser et garder l'écart visible — fait le 2 janvier 2027.** Moteur épinglé au
+  commit `d1e4149` ; `python tools/fetch_engine.py --ecart` compare le pin à la tête de `main`,
+  nomme les fonctions ajoutées et modifiées et donne la commande de resynchronisation ; le
+  workflow `ecart-moteur.yml` le rejoue chaque jour à 06:00 UTC et à chaque poussée, **hors du
+  workflow `tests`** pour que le rouge garde un sens. La tête est lue par `git ls-remote`,
+  l'API non authentifiée (60 appels par heure et par adresse) ne servant qu'en secours. Le
+  garde-fou a payé dès la première synchronisation : le lint de l'application, qui vérifie
+  aussi `vendor/veille.py`, a fait voir **trois défauts du moteur** jusqu'ici invisibles —
+  `date` non importé dans l'annotation de retour de `_eol_date`, une chaîne de gravité que
+  personne ne lisait dans `_cve_list_article`, et une variable de boucle nommée `date` qui
+  masquait le type du module — corrigés à la source dans le moteur (`d1e4149`).
+- [ ] **Transformer l'application en lecteur d'archive — approuvé le 2 janvier 2027, à
+  construire.** L'application cesse d'embarquer le moteur : elle lit l'archive publiée du
+  jour, avec cache hors ligne, recherche et export PDF/JPG. **La pile ne change presque pas** :
+  tkinter reste l'interface, `reportlab` et `Pillow` restent les exports, `requests` reste le
+  client HTTP, et la recherche s'appuie sur `sqlite3` + FTS5, tous deux dans la bibliothèque
+  standard — donc **aucune dépendance nouvelle**. Ce qui tombe : `vendor/veille.py` (674 Ko),
+  `feedparser` (plus de collecte), le lancement du moteur en sous-processus, la greffe de
+  `build_message` dans `pdf_rapport`, les contrôles moteur de `doctor`, et — conséquence à
+  assumer — les canaux d'envoi, la planification et les secrets SMTP : l'application ne
+  produirait plus le rapport, elle le lirait. Ce qui doit exister **avant** de commencer : un
+  **format d'archive versionné** publié par le moteur (`AAAA-MM-JJ.json` à côté du `.txt`, avec
+  version de schéma), sans quoi le lecteur devrait reparsingler le texte par expressions
+  régulières — ce que `synthese.py` fait déjà pour les compteurs, et qui casse au premier
+  changement de rendu. Réserve maintenue : le filtrage de périmètre reste **d'affichage**,
+  jamais de sélection d'alerte.
+  Ordre proposé : (1) publier le JSON d'archive côté moteur, environ une heure ; (2) lire ce
+  JSON dans l'application — écran, recherche, PDF/JPG, sans toucher au reste, une journée ;
+  (3) faire coexister les deux modes le temps d'une version ; (4) retirer la copie du moteur,
+  les canaux et la planification, puis release 1.0.3.
 - [ ] Retenir ou non d’autres sources candidates après licence claire. Les pistes hors cœur
   déjà notées sont OpenCTI/STIX en aval, Malpedia en enrichissement et Wormsign en sécurité
   supply-chain plus tard. MISP public est écarté pour l’instant — différé (3A).
