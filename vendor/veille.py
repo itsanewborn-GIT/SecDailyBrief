@@ -34,7 +34,7 @@ import zlib
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from email.charset import Charset
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -5195,8 +5195,9 @@ def analyser_volumes_ransomlook(releves: list[tuple[str, str, datetime]],
             "generique": 0, "cryptique": 0, "archive": 0,
         })
 
-    for groupe, victime, date in releves:
-        jour = date.astimezone(timezone.utc).date()
+    # `date` etait le nom de la variable de boucle : il masquait le type `date` du module.
+    for groupe, victime, moment in releves:
+        jour = moment.astimezone(timezone.utc).date()
         if debut7 <= jour <= fin7:
             e = entree(groupe)
             e["n7"] += 1
@@ -8271,14 +8272,9 @@ def _cve_list_article(cve_id: str, fiche: dict) -> Article | None:
         for a in conteneur.get("affected") or [] if isinstance(a, dict))[:300]
     cvss = _cve_list_cvss(conteneur)
     versions = _cve_list_versions(conteneur)
-    if cvss >= 9:
-        gravite, gravite_externe = "critical", 5
-    elif cvss >= 7:
-        gravite, gravite_externe = "high", 3
-    elif cvss >= 4:
-        gravite, gravite_externe = "moderate", 1
-    else:
-        gravite, gravite_externe = "low", 0
+    # Seul le cran externe entre dans le score : la chaine de gravite n'etait lue nulle part et
+    # laissait croire que la gravite CVSS circulait plus loin dans l'article.
+    gravite_externe = 5 if cvss >= 9 else 3 if cvss >= 7 else 1 if cvss >= 4 else 0
     score = 4 + gravite_externe + (2 if cvss >= 9 else 0)
     score += SOURCE_WEIGHTS.get(SOURCE_CVE_LIST, 0)
     texte = _cve_list_texte(conteneur)

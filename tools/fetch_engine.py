@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 import urllib.request
 from datetime import datetime, timezone
@@ -84,12 +85,36 @@ def enregistrer(sha: str, donnees: bytes) -> None:
     }, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
 
 
-def tete_amont() -> str:
-    """Commit de tete de `main` du depot du moteur, a l'instant du controle."""
+def _tete_par_git() -> str:
+    """Tete de `main` lue par `git ls-remote` : le protocole git, sans limite d'API."""
+    sortie = subprocess.run(
+        ["git", "ls-remote", f"https://github.com/{DEPOT}", "refs/heads/main"],
+        capture_output=True, text=True, timeout=45, check=True).stdout
+    return sortie.split()[0] if sortie.split() else ""
+
+
+def _tete_par_api() -> str:
     requete = urllib.request.Request(API_TETE.format(depot=DEPOT), headers=_entetes_api())
     with urllib.request.urlopen(requete, timeout=30) as reponse:
         donnees = json.loads(reponse.read().decode("utf-8"))
-    sha = str(donnees.get("sha", ""))
+    return str(donnees.get("sha", ""))
+
+
+def tete_amont() -> str:
+    """Commit de tete de `main` du depot du moteur, a l'instant du controle.
+
+    `git ls-remote` d'abord : l'API non authentifiee plafonne a 60 appels par heure et par IP,
+    or les machines de CI partagent leurs adresses. Un plafond atteint ne doit pas se lire
+    comme un moteur a jour, ni faire rougir un controle qui n'a rien mesure — mais il ne doit
+    pas non plus faire echouer a tort, d'ou la lecture par le protocole git, qui n'a pas cette
+    limite.
+    """
+    try:
+        sha = _tete_par_git()
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        log = getattr(exc, "stderr", None) or exc
+        print(f"  lecture par git impossible ({log}), tentative par l'API", file=sys.stderr)
+        sha = _tete_par_api()
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise ValueError(f"tete de main illisible : {sha!r}")
     return sha
@@ -129,7 +154,7 @@ def ecart() -> int:
         print(f"OK: vendor epingle sur la tete de {DEPOT}/main ({epingle[:12]})")
         return 0
 
-    print(f"Le moteur a bouge depuis l'epinglage.", file=sys.stderr)
+    print("Le moteur a bouge depuis l'epinglage.", file=sys.stderr)
     print(f"  epingle : {epingle}", file=sys.stderr)
     print(f"  amont   : {tete}", file=sys.stderr)
     # Un fichier local qui ne correspond pas a son propre verrou rendrait la comparaison

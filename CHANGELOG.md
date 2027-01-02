@@ -12,6 +12,13 @@
   **193 flux et 21 collecteurs d'API, 214 sources cataloguees, 212 tentees** (les deux flux
   volontairement desactives restent CERT Sante et NUKIB) ; README et valeurs epinglees des
   tests mis a jour en consequence.
+- **Le moteur epingle corrige trois defauts trouves par le lint de l'application.** Ruff ne
+  se contente pas du code de l'application : il verifie aussi `vendor/veille.py`, et c'est le
+  seul endroit ou le moteur est relu par un autre que lui-meme. Trois signalements, corriges a
+  la source dans le moteur (`d1e4149`) : `_eol_date` annotait son retour `date | None` sans
+  importer `date`, latent parce que les annotations ne sont pas evaluees ; `_cve_list_article`
+  calculait une chaine de gravite que personne ne lisait ; une boucle des revendications
+  nommait sa variable `date` et masquait le type du module. Verrou et lien du README suivent.
 - **Garde-fou d'ecart moteur : `python tools/fetch_engine.py --ecart`.** Le controle existant
   disait si le fichier local etait intact ; il ne disait pas s'il etait encore d'actualite,
   et un fichier parfaitement intact peut decrire un moteur de trois jours. Le nouveau mode
