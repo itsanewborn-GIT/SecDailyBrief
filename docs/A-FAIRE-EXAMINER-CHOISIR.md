@@ -305,14 +305,21 @@ laisser en l'état pour le moment** et de consigner ici ce qui reste à surveill
   interrogées à chacun — les quotas GitHub et NVD sont larges, la courtoisie envers les
   éditeurs l'est moins), et que la page sociale déclenchée à chaque passage ne republie jamais
   deux fois le même post (elle s'appuie sur `state/publications.json`).
-  **Supervision branchée le 2 janvier** : le propriétaire a créé un check healthchecks.io
-  (`Simple`, période 30 min, grâce 20 min) et le secret `HEALTHCHECK_URL_ALERTE` est posé.
-  Vérifié en réel : le passage de 13:22 fournit bien `HC_URL: ***` à l'étape de supervision et
-  la ping passe (`hc-ping.com` répond 200). Reste à créer le second check, celui du rapport
-  quotidien (période 24 h, grâce 3 h, secret `HEALTHCHECK_URL`) : sans lui, une panne du seul
-  rapport du matin n'est signalée par personne.
+  **Supervision branchée le 2 janvier, les deux checks.** Le propriétaire a créé deux checks
+  healthchecks.io (`Simple`), et les deux secrets sont posés : `HEALTHCHECK_URL_ALERTE`
+  (période 30 min, grâce 20 min) et `HEALTHCHECK_URL` (période 24 h, grâce 3 h). Vérifié en
+  réel, pas sur le papier : le passage d'alerte de 13:22 fournit `HC_URL: ***` et l'étape se
+  termine sans avertissement (ping parti) ; le passage du rapport de 13:29 fait de même.
+  Deux corrections apportées à cette occasion :
+  (a) le ping du rapport ne dit plus « le workflow a tourné » mais « le rapport du jour
+  existe » — il pingait aussi quand le passage sortait sur « rapport déjà envoyé », ce qui
+  aurait rendu invisible une panne du matin ; la garde lit le marqueur du jour et la branche
+  « marqueur absent » a été éprouvée (avertissement, pas de ping) ;
+  (b) `hibp_cache.json` manquait dans les fichiers d'état restaurés et sauvegardés : avec la
+  cadence de ~13 min, le registre Have I Been Pwned (1,1 Mo) était retéléchargé à chaque
+  passage, soit ~120 Mo par jour. Il est désormais conservé comme les autres caches.
   Confirmation du diagnostic au passage : le cron de 05:58 du rapport quotidien a fini par
   arriver à **12:57**, soit ~7 h de retard — exactement la mesure qui a motivé la chaîne.
   **Reste à vérifier en conditions réelles** : le déclenchement du rapport quotidien par la
   relance après 06:00 (code écrit, jamais encore exercé un matin ; la branche « déjà parti » a
-  bien été exercée, elle, à 13:03).
+  bien été exercée, elle, à 13:03) et le premier ping du rapport un matin où il part vraiment.
