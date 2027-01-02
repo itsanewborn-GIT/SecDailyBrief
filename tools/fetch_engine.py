@@ -8,6 +8,7 @@ contre une retouche accidentelle de vendor/veille.py.
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import os
@@ -22,6 +23,7 @@ DEPOT = "itsanewborn-GIT/Sec_Daily_report-"
 # exactement les octets du blob, comme raw.githubusercontent.com pour un depot public.
 URL = "https://api.github.com/repos/{depot}/contents/veille.py?ref={sha}"
 API_COMPARE = "https://api.github.com/repos/{depot}/compare/main...{sha}"
+API_TETE = "https://api.github.com/repos/{depot}/commits/main"
 RACINE = Path(__file__).resolve().parent.parent
 VENDOR = RACINE / "vendor"
 FICHIER = VENDOR / "veille.py"
@@ -80,6 +82,84 @@ def enregistrer(sha: str, donnees: bytes) -> None:
         "octets": len(donnees),
         "recupere_le": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+
+
+def tete_amont() -> str:
+    """Commit de tete de `main` du depot du moteur, a l'instant du controle."""
+    requete = urllib.request.Request(API_TETE.format(depot=DEPOT), headers=_entetes_api())
+    with urllib.request.urlopen(requete, timeout=30) as reponse:
+        donnees = json.loads(reponse.read().decode("utf-8"))
+    sha = str(donnees.get("sha", ""))
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError(f"tete de main illisible : {sha!r}")
+    return sha
+
+
+def _fonctions(source: str) -> dict[str, str]:
+    """Empreinte structurelle par fonction, insensible aux commentaires et aux espaces."""
+    empreintes: dict[str, str] = {}
+    for noeud in ast.walk(ast.parse(source)):
+        if isinstance(noeud, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            empreintes[noeud.name] = ast.dump(noeud)
+    return empreintes
+
+
+def ecart() -> int:
+    """Echoue des que le moteur epingle n'est plus la tete de `main`.
+
+    Deux questions differentes, deux controles : `--verify` dit si le fichier local est
+    intact, `--ecart` dit s'il est encore d'actualite. Un fichier parfaitement intact peut
+    decrire un moteur de trois jours.
+    """
+    if not VERROU.exists() or not FICHIER.exists():
+        print("vendor/veille.py ou vendor/engine.json manquant : lancer --sha <commit>",
+              file=sys.stderr)
+        return 1
+    verrou = json.loads(VERROU.read_text(encoding="utf-8-sig"))
+    epingle = str(verrou.get("commit", ""))
+    if not re.fullmatch(r"[0-9a-f]{40}", epingle):
+        print(f"verrou engine.json : commit epingle invalide ({epingle!r})", file=sys.stderr)
+        return 1
+    try:
+        tete = tete_amont()
+    except (OSError, ValueError) as exc:
+        print(f"Amont injoignable, ecart non mesurable : {exc}", file=sys.stderr)
+        return 1
+    if tete == epingle:
+        print(f"OK: vendor epingle sur la tete de {DEPOT}/main ({epingle[:12]})")
+        return 0
+
+    print(f"Le moteur a bouge depuis l'epinglage.", file=sys.stderr)
+    print(f"  epingle : {epingle}", file=sys.stderr)
+    print(f"  amont   : {tete}", file=sys.stderr)
+    # Un fichier local qui ne correspond pas a son propre verrou rendrait la comparaison
+    # trompeuse : on annonce alors « 0 fonction absente » sur un fichier qui n'est pas celui
+    # du commit epingle. Le dire vaut mieux que laisser lire un ecart nul.
+    if empreinte(FICHIER.read_bytes()) != str(verrou.get("sha256", "")):
+        print("  attention : vendor/veille.py ne correspond pas a l'empreinte du verrou,",
+              file=sys.stderr)
+        print("  l'ecart ci-dessous compare l'amont au fichier present, pas au commit epingle",
+              file=sys.stderr)
+    try:
+        amont = _fonctions(telecharger(tete).decode("utf-8"))
+        local = _fonctions(FICHIER.read_text(encoding="utf-8"))
+        manquantes = sorted(set(amont) - set(local))
+        divergentes = sorted(nom for nom in set(amont) & set(local) if amont[nom] != local[nom])
+        print(f"  fonctions presentes en amont et absentes ici : {len(manquantes)}", file=sys.stderr)
+        if manquantes:
+            print(f"    {', '.join(manquantes[:12])}{' ...' if len(manquantes) > 12 else ''}",
+                  file=sys.stderr)
+        print(f"  fonctions presentes des deux cotes mais differentes : {len(divergentes)}",
+              file=sys.stderr)
+        if divergentes:
+            print(f"    {', '.join(divergentes[:12])}{' ...' if len(divergentes) > 12 else ''}",
+                  file=sys.stderr)
+    except (OSError, ValueError, SyntaxError) as exc:
+        print(f"  comparaison des fonctions impossible : {exc}", file=sys.stderr)
+    print("  resynchroniser : python tools/fetch_engine.py --sha " + tete, file=sys.stderr)
+    print("  puis mettre a jour les compteurs du README et les valeurs epinglees des tests",
+          file=sys.stderr)
+    return 1
 
 
 def verifier(avec_reseau: bool = False) -> int:
@@ -145,6 +225,8 @@ def main(argv: list[str] | None = None) -> int:
     groupe = parseur.add_mutually_exclusive_group(required=True)
     groupe.add_argument("--sha", help="commit complet (40 caracteres) du depot a epingler")
     groupe.add_argument("--verify", action="store_true", help="verifier le fichier present")
+    groupe.add_argument("--ecart", action="store_true",
+                        help="echouer si le moteur epingle n'est plus la tete de main")
     parseur.add_argument("--reseau", action="store_true",
                          help="avec --verify : recouper le contenu avec le commit epingle sur GitHub")
     parseur.add_argument("--expect",
@@ -155,6 +237,12 @@ def main(argv: list[str] | None = None) -> int:
         if arguments.expect is not None:
             parseur.error("--expect s'utilise avec --sha, pas avec --verify")
         return verifier(avec_reseau=arguments.reseau)
+    if arguments.ecart:
+        if arguments.expect is not None:
+            parseur.error("--expect s'utilise avec --sha, pas avec --ecart")
+        if arguments.reseau:
+            parseur.error("--ecart interroge deja l'amont, --reseau est inutile")
+        return ecart()
     if arguments.reseau:
         parseur.error("--reseau s'utilise avec --verify, pas avec --sha")
 

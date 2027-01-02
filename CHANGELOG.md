@@ -4,6 +4,23 @@
 
 ### Added
 
+- **Le moteur epingle passe au commit `2eec514` (2 janvier 2027).** Resynchronisation
+  demandee par le proprietaire, apres un ecart mesure de **55 fonctions manquantes et 15
+  divergentes** entre `vendor/veille.py` et le moteur vivant. La copie embarquee gagne l'ordre
+  des priorites par preuve d'exploitation, les plafonds d'affichage par flux, la CVE List, le
+  collecteur Patchstack, les fiches de fin de support, ThreatFox et HIBP. Catalogue suivi :
+  **193 flux et 21 collecteurs d'API, 214 sources cataloguees, 212 tentees** (les deux flux
+  volontairement desactives restent CERT Sante et NUKIB) ; README et valeurs epinglees des
+  tests mis a jour en consequence.
+- **Garde-fou d'ecart moteur : `python tools/fetch_engine.py --ecart`.** Le controle existant
+  disait si le fichier local etait intact ; il ne disait pas s'il etait encore d'actualite,
+  et un fichier parfaitement intact peut decrire un moteur de trois jours. Le nouveau mode
+  compare le commit epingle a la tete de `main` du depot du moteur, nomme les fonctions
+  presentes en amont et absentes ici, celles qui different, et donne la commande de
+  resynchronisation. Le workflow `ecart-moteur.yml` le rejoue chaque jour a 06:00 UTC et a
+  chaque poussee. Il reste **hors du workflow `tests`** : une CI principale rouge en
+  permanence n'apprendrait plus rien, alors qu'ici le rouge veut dire une seule chose.
+
 - **SEC EDGAR reads its filings over a date range.** The pinned engine replaces the
   `getcurrent` Atom feed with a collector, `collect_edgar_item_105`: EDGAR's full-text
   search accepts a date range (`q="Item 1.05"`, `forms=8-K`, `dateRange=custom`), returns

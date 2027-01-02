@@ -15,6 +15,7 @@ import io
 import ipaddress
 import json
 import logging
+import logging.handlers
 import os
 import random
 import re
@@ -50,6 +51,22 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+#: Journal fichier : le publieur social relit les lignes « major … » pour rediger les posts
+#: d'alerte (il attend un horodatage en tete, format « %Y-%m-%d %H:%M:%S »). Sans ce fichier,
+#: les lots d'alerte partent avec un simple numero de CVE et aucun mot-cle. Mesure du
+#: 2 janvier 2027 : le publieur lisait journal.log, que rien n'ecrivait, et composait
+#: « - CVE-2026-156503: » vide. Le fichier est sauvegarde avec l'etat (branche data).
+JOURNAL_FICHIER = "journal.log"
+JOURNAL_MAX_OCTETS = 2_000_000
+try:
+    _journal = logging.handlers.RotatingFileHandler(
+        JOURNAL_FICHIER, maxBytes=JOURNAL_MAX_OCTETS, backupCount=1, encoding="utf-8")
+    _journal.setFormatter(logging.Formatter(
+        "%(asctime)s %(levelname)s %(message)s", "%Y-%m-%d %H:%M:%S"))
+    _journal.setLevel(logging.INFO)
+    logging.getLogger().addHandler(_journal)
+except OSError:  # disque en lecture seule : le rapport continue, seul le journal manque
+    pass
 log = logging.getLogger("noursecbot")
 
 
@@ -202,6 +219,24 @@ except Exception:  # noqa: BLE001 - tzdata absent sur certaines installations Wi
 
 # Priorités du jour
 TOP_N = 5
+#: Aucune liste de priorites ne peut etre majoritairement composee d'avis sans preuve
+#: d'exploitation : deux places sur cinq au maximum. Mesure du 2 janvier 2027 : quatre des cinq
+#: priorites etaient des avis GitHub a 9.8 sans exploitation connue, alors qu'une entree KEV
+#: (HaloPSA, SSVC active et automatable, quatre sources) arrivait derriere eux.
+TOP_SANS_PREUVE_MAX = 2
+#: Plafonds d'affichage par source : un flux automatise ne doit pas occuper la page. Rien n'est
+#: retire en silence — le nombre d'avis masques est ecrit sous la section (rapport du 2 janvier
+#: 2027 : 100 avis GitHub Advisory et 111 affirmations de victimes sur 314 articles).
+PLAFONDS_SOURCE: dict[str, int] = {
+    "GitHub Advisory": 40,
+    "Ransomfeed.it": 30,
+    "ThreatCluster": 30,
+    "Ransomware.live": 30,
+    "RansomLook": 30,
+    "Sploitus": 25,
+}
+#: Rempli par `limit_for_email` : source -> nombre d'avis masques par le plafond.
+PLAFONDS_DEPASSES: dict[str, int] = {}
 TOP_MAX_KEV = 3                  # au plus 3 places sur 5 pour les entrées CISA KEV
 KEV_ALWAYS_CRITICAL = _env_bool("KEV_ALWAYS_CRITICAL", False, "KEV_TOUJOURS_CRITIQUE")
 
@@ -231,6 +266,12 @@ SHOW_COUNTRY_LINKS = _env_bool("SHOW_COUNTRY_LINKS", True, "AFFICHER_LIENS_PAYS"
 # _preview_state), où les chemins relatifs d'état pointent vers une copie jetable.
 PREVIEW = "--preview" in sys.argv[1:] or _env_bool("PREVIEW", False)
 PREVIEW_OUT = os.path.abspath(_env_str("PREVIEW_OUT", "preview"))
+# Archive du rapport réellement envoyé : `archive/AAAA-MM-JJ.html`, `.txt` et
+# `.partage.json`. Elle sert la page sociale du jour, qui lit ces trois fichiers
+# (contrat de lecture du dépôt SecDailyBrief-social). Écrite après l'envoi, purgée
+# au-delà de `ARCHIVE_JOURS`, et jamais un motif d'échec du passage.
+ARCHIVE_DIR = os.path.abspath(_env_str("ARCHIVE_DIR", "archive"))
+ARCHIVE_JOURS = _env_int("ARCHIVE_JOURS", 30, minimum=1)
 # Un rapport dégradé n'est pas un rapport : par défaut il ne part pas, et la journée reste
 # ouverte pour le passage suivant. SEND_IF_DEGRADED=1 rétablit l'ancien comportement.
 SEND_IF_DEGRADED = _env_bool("SEND_IF_DEGRADED", False)
@@ -1819,6 +1860,89 @@ VULDB_MAX_ITEMS = 100
 VULDB_MAX_RESPONSE = 524_288
 VULDB_RSS_ENABLED = _env_bool("VULDB_RSS_ENABLED", False)
 VULDB_STACK_ONLY = _env_bool("VULDB_STACK_ONLY", True)
+# CVE List (cvelistV5) : la source qui manquait le 2 janvier 2027. Une CVE de la CNA bcorg
+# (Bouncy Castle) publiee a 08:11 n'etait ni dans GitHub Advisory, ni encore dans NVD, ni dans
+# le miroir CIRCL — seule la CVE List l'avait, 4 minutes apres publication. Le canal Telegram
+# qui la montrait lit ce depot, et son message en reprend mot pour mot le vecteur et les
+# references. Le flux n'est pas cher (mesure du 2 janvier : 104 commits en 27 h, 269 CVE
+# nouvelles, ~1 commit toutes les 16 min) mais il est *volumineux* : sans filtre, +269 fiches
+# par jour pour environ 500 articles collectes. D'ou le tri a l'entree.
+SOURCE_CVE_LIST = "CVE List (cvelistV5)"
+CVE_LIST_COMMITS_API = "https://api.github.com/repos/CVEProject/cvelistV5/commits"
+CVE_LIST_RAW = "https://raw.githubusercontent.com/CVEProject/cvelistV5/{sha}/{chemin}"
+CVE_LIST_STATE_FILE = "cve_list_state.json"
+CVE_LIST_STATE_VERSION = 1
+CVE_LIST_STATE_MAX = 5000
+CVE_LIST_PAGES = _env_int("CVE_LIST_PAGES", 3, 1)
+CVE_LIST_COMMITS_MAX = _env_int("CVE_LIST_COMMITS_MAX", 40, 1)
+#: Plancher CVSS, en dixiemes (7.0 par defaut) : mesure du 2 janvier 2027, 35 % des CVE
+#: publiees sont a 7 ou plus, soit ~94 fiches par jour ; a 6 ce serait 162, a 4 pres de 240.
+CVE_LIST_CVSS_MIN = _env_int("CVE_LIST_CVSS_MIN_X10", 70, 0) / 10
+CVE_LIST_MAX = _env_int("CVE_LIST_MAX", 60, 1)
+#: Surveillance textuelle : le perimetre du projet (Fortinet, CMS, socle), la pile suivie par
+#: `detect_stack`, et les produits cites le 2 janvier 2027 dans la demande (« bouncy castle »).
+#: Surchargeable par `CVE_LIST_MOTS_CLES` (liste separee par des virgules).
+#:
+#: Complete le 2 janvier 2027 apres avoir mesure que Citrix, Atlassian et Progress ne publient
+#: ni RSS, ni Atom, ni CSAF (pages rendues par JavaScript, ou 500 et page HTML de 1,8 Mo) : il
+#: n'y a donc pas de source a ajouter pour eux. Leur entree passe par ce perimetre, qui capte
+#: la fiche CVE quelques minutes apres sa publication. Ajoutes : les noms de produits absents
+#: (netscaler, bitbucket, moveit, sonicwall, zimbra, connectwise, solarwinds, netweaver,
+#: palo alto) et « progress software », « sap hana » — jamais « sap » seul, le filtre etant une
+#: simple recherche de sous-chaine dans le titre, la description et les references.
+CVE_LIST_MOTS_CLES = tuple(
+    mot.strip().lower() for mot in _env_str(
+        "CVE_LIST_MOTS_CLES",
+        "fortinet,fortios,fortianalyzer,fortiweb,forticlient,fortimanager,"
+        "wordpress,woocommerce,drupal,joomla,typo3,magento,prestashop,"
+        "openssl,bouncy castle,tomcat,spring,log4j,keycloak,struts,"
+        "citrix,netscaler,ivanti,veeam,exchange server,sharepoint,sonicwall,"
+        "gitlab,jenkins,atlassian,confluence,jira,bitbucket,confluence server,"
+        "moveit,progress software,connectwise,solarwinds,zimbra,netweaver,sap hana,palo alto,"
+        "kubernetes,docker,vmware,proxmox,"
+        "box,slack,teams,outlook",
+    ).split(",")
+    if mot.strip()
+)
+# Patchstack : la base https://patchstack.com/database n'offre ni flux ni API gratuite
+# (mesure du 2 janvier 2027 : `/database/api/v2/latest` -> 401 sans PSKey, `/database/` rendu
+# par JavaScript, `/feed/` et `/rss/` sans flux, robots.txt interdit `/api/`). Mais Patchstack
+# est une CNA : ses avis portent une CVE, sont repris par GitHub Advisory et citent
+# patchstack.com/database dans leurs references. Le collecteur repart donc des pages de l'API
+# Advisory — memoisees par `_github_advisories`, donc aucun appel en plus ni quota consomme —
+# et ne garde que les avis dont le CNA est confirme Patchstack par l'API CVE.
+SOURCE_PATCHSTACK = "Patchstack (CNA)"
+PATCHSTACK_LINK = "https://patchstack.com/database/"
+PATCHSTACK_MOTIF = "patchstack.com/database"
+PATCHSTACK_CNA_API = "https://cveawg.mitre.org/api/cve/"
+PATCHSTACK_CACHE_FILE = "patchstack_cache.json"
+PATCHSTACK_CACHE_VERSION = 1
+PATCHSTACK_CACHE_MAX = 4000
+#: Plafond de verifications CNA par passage. Au-dela, l'avis reste a GitHub Advisory : le
+#: catalogue ne perd rien, seule l'attribution est differee au passage suivant.
+PATCHSTACK_CNA_MAX = _env_int("PATCHSTACK_CNA_MAX", 20, 0)
+MAX_PATCHSTACK_ADVISORIES = 20
+# FortiGuard IPS : le flux ne dit pas des vulnerabilites mais des signatures. Chaque entree
+# est un lot (« Newly Added (3) Fortinet.Fortianalyzer.CVE-2026-147577.Authentication.Bypass
+# (Critical) vite.CVE-2026-140097.Remote.Code.Execution (Critical) »). Mesure du 2 janvier
+# 2027 : 10 entrees, 54 597 octets, 137 mentions de CVE. Le collecteur ne garde que les
+# signatures *ajoutees* (jamais les modifiees), critiques, et les CVE de 2020 ou apres : la
+# longue traine descend jusqu'a 2008 et ne dit rien de l'actualite.
+SOURCE_IPS = "FortiGuard IPS (signatures)"
+IPS_RSS_URL = "https://filestore.fortinet.com/fortiguard/rss/ipsdatabase.xml"
+IPS_MAX_RESPONSE = 524_288
+IPS_ANNEE_MIN = 2020
+IPS_MAX_ARTICLES = 15
+_RE_IPS_SIGNATURE = re.compile(
+    r"(?P<prefixe>[A-Za-z0-9][A-Za-z0-9_.\-]*?)\."
+    r"(?P<cve>CVE-(?P<annee>\d{4})-\d{4,})\."
+    r"(?P<type>[A-Za-z0-9_.\-]+)")
+_RE_IPS_GRAVITE = re.compile(r"^\((Critical|High|Medium|Low)\)$")
+#: Flux a servir en premier quand plusieurs sources couvrent la meme chose : Outbreak Alert
+#: est la seule source Fortinet qui dise l'exploitation active, et elle recoupe souvent un
+#: avis PSIRT ou une signature IPS. Demande de l'utilisateur, 2 janvier 2027.
+SOURCE_FORTIGUARD_OUTBREAK = "FortiGuard Outbreak Alert"
+SOURCES_EN_TETE = frozenset({SOURCE_FORTIGUARD_OUTBREAK})
 #: Budget global du rapport quotidien RansomLook (64 jours). Mesure publique du 20 decembre
 #: 2026 : 3 413 posts, 371 997 octets recus en 9,66 s. 100 000 posts couvrent environ 29 fois
 #: ce volume, et 180 s environ 18 fois cette duree : une source hostile ne peut plus faire
@@ -1867,6 +1991,60 @@ ORCA_ALERT_SEVERITIES = ("critical", "high")
 ORCA_MAX_RECORDS = 2000
 ORCA_MAX_ARTICLES = 8
 ORCA_INITIAL_DAYS = 7
+
+# --- Fin de support (endoflife.date), 2 janvier 2027 -------------------------
+# Role : referentiel, hors compteur d'articles comme Orca. Aucune actualite n'est produite :
+# une fiche par cycle dont la fin de support est passee ou tombe dans les 90 jours. Le
+# questionnaire qui a mene la : les trois PSIRT essayes (Citrix, Atlassian, Progress) ne
+# publient ni RSS ni CSAF, et un referentiel repond a une question que le moteur ne savait pas
+# traiter — « la version que j'utilise est-elle encore maintenue ? ».
+# --- ThreatFox (abuse.ch) : corroboration d'infrastructure, poids 1 ------------
+# Role : corroboration, jamais advisory. URLhaus et ThreatFox publient des milliers d'IOC par
+# jour : en source d'articles ils noieraient le rapport et fabriqueraient des alertes qu'aucune
+# redaction ne confirme. Ici ils repondent a une seule question, posee sur une alerte deja
+# retenue : « une infrastructure liee circule-t-elle pour cette CVE ? ».
+SOURCE_THREATFOX = "ThreatFox (abuse.ch)"
+THREATFOX_API = "https://threatfox-api.abuse.ch/api/v1/"
+THREATFOX_CACHE_FILE = "threatfox_cache.json"
+THREATFOX_CACHE_VERSION = 1
+THREATFOX_CACHE_MAX = 500
+#: Plafond de requetes par passage d'alerte : la chaine de relance tourne toutes les 13 min.
+THREATFOX_MAX_REQUETES = 6
+SOURCE_EOL = "Fin de support (endoflife.date)"
+EOL_API = "https://endoflife.date/api/{produit}.json"
+EOL_LIEN = "https://endoflife.date/{produit}"
+EOL_CACHE_FILE = "eol_cache.json"
+EOL_CACHE_VERSION = 1
+EOL_CACHE_TTL_HEURES = 24
+EOL_HORIZON_JOURS = 90
+#: Au-dela d'un an dans le passe, la fin de support n'apprend plus rien : sur les trente
+#: produits suivis, 711 cycles sont deja sortis du support, dont la plupart depuis des annees.
+EOL_PASSE_JOURS = 365
+EOL_MAX_ARTICLES = 12
+#: Perimetre PME/infra, verifie produit par produit le 2 janvier 2027 sur `api/all.json`
+#: (489 slugs) : aucun nom n'est devine.
+#: Les slugs de l'API ne sont pas des noms de produits : la fiche affiche le libelle.
+EOL_LIBELLES = {
+    "fortios": "FortiOS", "msexchange": "Exchange Server", "vcenter": "vCenter",
+    "esxi": "ESXi", "citrix-vad": "Citrix ADC (NetScaler)", "confluence": "Confluence",
+    "jira-software": "Jira Software", "wordpress": "WordPress", "drupal": "Drupal",
+    "joomla": "Joomla", "typo3": "TYPO3", "magento": "Magento", "shopware": "Shopware",
+    "php": "PHP", "nginx": "nginx", "tomcat": "Tomcat", "openssl": "OpenSSL",
+    "kubernetes": "Kubernetes", "docker-engine": "Docker Engine", "gitlab": "GitLab",
+    "jenkins": "Jenkins", "postgresql": "PostgreSQL", "mysql": "MySQL",
+    "mariadb": "MariaDB", "ubuntu": "Ubuntu", "rhel": "Red Hat Enterprise Linux",
+    "debian": "Debian", "windows": "Windows", "nextcloud": "Nextcloud", "moodle": "Moodle",
+}
+EOL_PRODUITS = (
+    "fortios", "msexchange", "vcenter", "esxi",
+    "citrix-vad", "confluence", "jira-software",
+    "wordpress", "drupal", "joomla", "typo3", "magento", "shopware",
+    "php", "nginx", "tomcat", "openssl",
+    "kubernetes", "docker-engine", "gitlab", "jenkins",
+    "postgresql", "mysql", "mariadb",
+    "ubuntu", "rhel", "debian", "windows",
+    "nextcloud", "moodle",
+)
 # VulnCheck KEV (community, gratuit) : catalogue plus large que CISA, et publie plus tot.
 # Le jeton se prend sur console.vulncheck.com ; sans lui le collecteur ne fait rien.
 SOURCE_VULNCHECK = "VulnCheck KEV"
@@ -1900,11 +2078,12 @@ GITHUB_TOKEN = _env_str("GITHUB_TOKEN", "", "GH_TOKEN")
 # Red Hat y manquait : `collect_redhat` tournait a chaque passage, mais le total affiche
 # (122 + 7) ignorait cette huitieme source. Le test de completude le verifie desormais.
 EXTRA_SOURCE_NAMES = (
-    SOURCE_KEV, SOURCE_GITHUB, SOURCE_RANSOMWARE_API, SOURCE_RANSOMWARE_TAXII,
+    SOURCE_KEV, SOURCE_PATCHSTACK, SOURCE_GITHUB, SOURCE_RANSOMWARE_API, SOURCE_RANSOMWARE_TAXII,
     SOURCE_RANSOMLOOK, SOURCE_RANSOMFEED, SOURCE_HIBP, SOURCE_MALWAREBAZAAR, SOURCE_OTX,
     SOURCE_EUVD, SOURCE_VULDB, SOURCE_REDHAT, SOURCE_NVD,
     SOURCE_METASPLOIT,
-    SOURCE_GCP, SOURCE_SIEMENS, SOURCE_VULNCHECK, SOURCE_EDGAR,
+    SOURCE_GCP, SOURCE_SIEMENS, SOURCE_VULNCHECK, SOURCE_EDGAR, SOURCE_IPS,
+    SOURCE_CVE_LIST,
 )
 EXTRA_SOURCES = len(EXTRA_SOURCE_NAMES)
 REGISTRES_EXPLOITATION = frozenset({SOURCE_KEV, SOURCE_VULNCHECK, SOURCE_EUVD})
@@ -1928,7 +2107,10 @@ FAMILLES_SOURCES = {
     **{nom: "Help Net Security" for nom in (
         "Help Net Security", "Help Net Security (Ransomware)")},
     **{nom: "Kaspersky" for nom in ("Kaspersky ICS CERT", "Securelist (Kaspersky)")},
-    **{nom: "Fortinet" for nom in ("FortiGuard PSIRT", "Fortinet Threat Research")},
+    **{nom: "Fortinet" for nom in ("FortiGuard PSIRT", "FortiGuard Outbreak Alert",
+                                   "FortiGuard Threat Signal", "Fortinet Firmware Updates",
+                                   "Fortinet Threat Research")},
+    SOURCE_IPS: "Fortinet",
 }
 # Pistes API non câblées ici car elles ne produisent pas des articles RSS :
 # CIRCL CVE Search (JSON CVE), Feodo Tracker (IP de C2), GitHub Search (PoC).
@@ -2001,6 +2183,12 @@ RSS_SOURCES = [
     {"name": "Full Disclosure", "url": "https://seclists.org/rss/fulldisclosure.rss", "category": ALERTS},
     {"name": "SANS ISC Diary", "url": "https://isc.sans.edu/rssfeed.xml", "category": ALERTS},
     # Vulnérabilités / exploits / avis fournisseurs
+    # Outbreak Alerts en tete du bloc : c'est la seule source Fortinet qui dise l'exploitation
+    # active, une entree par campagne (NemesIIS, React2Shell, Microsoft IIS…) et non par
+    # signature. Cadence longue : la vingtaine d'entrees couvre environ quatre mois.
+    {"name": SOURCE_FORTIGUARD_OUTBREAK,
+     "url": "https://filestore.fortinet.com/fortiguard/rss/outbreakalert.xml",
+     "category": ALERTS, "cadence_jours": 30},
     {"name": "FortiGuard PSIRT", "url": "https://filestore.fortinet.com/fortiguard/rss/ir.xml", "category": ALERTS},
     {"name": "Microsoft MSRC", "url": "https://api.msrc.microsoft.com/update-guide/rss", "category": ALERTS, "max": 10},
     {"name": "Palo Alto Advisories", "url": "https://security.paloaltonetworks.com/rss.xml", "category": ALERTS},
@@ -2037,7 +2225,11 @@ RSS_SOURCES = [
     {"name": "Sploitus", "url": "https://sploitus.com/rss", "category": ALERTS, "age_cap": True},
     # OT / ICS : seul canal couvrant les automates, que les CERT generalistes ne traitent pas.
     {"name": "CISA ICS Advisories", "url": "https://www.cisa.gov/cybersecurity-advisories/ics-advisories.xml", "category": ALERTS},
-    {"name": "CVEfeed", "url": "https://cvefeed.io/rssfeed/latest.xml", "category": ALERTS, "max": 5},
+    # Plafond releve de 5 a 25 le 2 janvier 2027 : le flux en publie 25 et la lecture est deja
+    # payee. A 5, CVE-2026-163818 (TRENDnet, CVSS v3 7.3) tombait sous la coupe alors que ses
+    # voisines passaient — c'est notre seul relais des CVE de la CNA VulDB.
+    {"name": "CVEfeed", "url": "https://cvefeed.io/rssfeed/latest.xml", "category": ALERTS,
+     "max": 25},
     {"name": "Zero Day Initiative", "url": "https://www.zerodayinitiative.com/rss/published/", "category": ALERTS},
     {"name": "Exploit-DB", "url": "https://www.exploit-db.com/rss.xml", "category": ALERTS},
     # Dark web / ransomware
@@ -2192,6 +2384,12 @@ RSS_SOURCES = [
     {"name": "Embrace The Red", "url": "https://embracethered.com/blog/index.xml", "category": INTEL},
     # Cinq sources retenues du depot dnlongen/Infosec-News (11 decembre 2026).
     {"name": "Huntress", "url": "https://www.huntress.com/blog/rss.xml", "category": INTEL},
+    {"name": "FortiGuard Threat Signal",
+     "url": "https://filestore.fortinet.com/fortiguard/rss/threatsignal.xml",
+     "category": INTEL, "cadence_jours": 7},
+    {"name": "Fortinet Firmware Updates",
+     "url": "https://support.fortinet.com/rss/firmware.xml",
+     "category": INTEL, "max": 5, "cadence_jours": 15},
     {"name": "Fortinet Threat Research",
      "url": "https://feeds.fortinet.com/fortinet/blog/threat-research", "category": INTEL},
     {"name": "Didier Stevens", "url": "https://blog.didierstevens.com/feed/", "category": INTEL},
@@ -2299,6 +2497,8 @@ def _site_root(url: str) -> str:
 SOURCE_LINKS: dict[str, str] = {s["name"]: _site_root(s["url"]) for s in RSS_SOURCES}
 SOURCE_LINKS[SOURCE_KEV] = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
 SOURCE_LINKS[SOURCE_GITHUB] = "https://github.com/advisories"
+SOURCE_LINKS[SOURCE_PATCHSTACK] = PATCHSTACK_LINK
+SOURCE_LINKS[SOURCE_CVE_LIST] = "https://www.cve.org/CVERecord?id="
 SOURCE_LINKS[SOURCE_RANSOMWARE_API] = "https://www.ransomware.live/"
 SOURCE_LINKS[SOURCE_RANSOMWARE_TAXII] = "https://www.ransomware.live/"
 SOURCE_LINKS[SOURCE_RANSOMLOOK] = "https://www.ransomlook.io/"
@@ -2307,6 +2507,7 @@ SOURCE_LINKS[SOURCE_THREATCLUSTER] = "https://threatcluster.io/"
 SOURCE_LINKS[SOURCE_MALWAREBAZAAR] = "https://bazaar.abuse.ch/"
 SOURCE_LINKS[SOURCE_OTX] = "https://otx.alienvault.com/"
 SOURCE_LINKS[SOURCE_VULDB] = "https://vuldb.com/"
+SOURCE_LINKS[SOURCE_IPS] = "https://www.fortiguard.com/encyclopedia/ips"
 SOURCE_LINKS[SOURCE_HIBP] = "https://haveibeenpwned.com/"
 SOURCE_LINKS[SOURCE_EUVD] = "https://euvd.enisa.europa.eu/"
 SOURCE_LINKS[SOURCE_REDHAT] = "https://access.redhat.com/security/"
@@ -2337,7 +2538,9 @@ SOURCE_WEIGHTS = {
     "NCSC-NL": 3, "CERT Polska": 3,
     "BSI CERT-Bund": 3, "CERT-SE": 3, "CERT.hr": 3, "SI-CERT": 3, "Full Disclosure": 2,
     "Safeonweb (Belgique)": 2, "SANS ISC Diary": 2,
-    "FortiGuard PSIRT": 3, "Microsoft MSRC": 3, "Palo Alto Advisories": 3,
+    "FortiGuard PSIRT": 3, "FortiGuard Outbreak Alert": 3,
+    "FortiGuard Threat Signal": 2, "Fortinet Firmware Updates": 1,
+    "Microsoft MSRC": 3, "Palo Alto Advisories": 3,
     "Cisco PSIRT": 3, "Ivanti Advisories": 3, "oss-security": 2, "Chrome Releases": 2,
     "GitLab": 3, "Jenkins": 3, "Sploitus": 2,
     "Ubuntu (USN)": 3, "Red Hat (CVE)": 3,
@@ -2352,7 +2555,9 @@ SOURCE_WEIGHTS = {
     "RansomLook": 2,
     "CyberScoop (Ransomware)": 2, "FrenchBreaches": 2,
     "Databreaches.net": 2, "CNIL": 1, "Dark Web Informer": 2,
-    "GitHub Advisory": 3, "CISA KEV": 3,
+    "GitHub Advisory": 3, "Patchstack (CNA)": 3, "CISA KEV": 3,
+    # Source de reference et de decouverte, pas un avis d'editeur : poids modere.
+    "CVE List (cvelistV5)": 2,
     "BleepingComputer": 1, "The Hacker News": 1, "Krebs on Security": 2,
     "Cybersecurity Dive": 2,
     "The Record": 2, "SecurityWeek": 1, "Dark Reading": 2, "Help Net Security": 1,
@@ -2428,6 +2633,11 @@ SOURCE_WEIGHTS[SOURCE_OTX] = 1
 # ne fabrique ni score, ni TTP, ni acteur ; la licence accompagne le nom de la source.
 SOURCE_WEIGHTS[SOURCE_VULDB] = 1
 SOURCES_SANS_ALERTE_SEULE |= {SOURCE_VULDB}
+# Signatures IPS FortiGuard : un lot de signatures n'est pas une divulgation. Poids fixe 2,
+# aucun signal textuel ne fabrique le score, et jamais une alerte a lui seul (essai du
+# 2 janvier 2027 : on mesure d'abord ce qu'il apporte dans le rapport).
+SOURCE_WEIGHTS[SOURCE_IPS] = 2
+SOURCES_SANS_ALERTE_SEULE |= {SOURCE_IPS}
 
 
 def _normaliser_titre(titre: str) -> str:
@@ -2478,6 +2688,21 @@ class Article:
     corroboration_independante: int = 0
     score_fantome: int = 0
     detail_score_fantome: dict[str, int] = field(default_factory=dict)
+    #: Scores CVSS par version (« v4.0 », « v3.1 »…). Une fiche peut valoir 6.9 en v4 et 7.3 en
+    #: v3.1 : afficher la seule version la plus recente cacherait le franchissement de seuil.
+    cvss_versions: dict[str, float] = field(default_factory=dict)
+    #: Personnes, comptes ou fiches exposés annoncés par le titre (0 = non annoncé).
+    ampleur: int = 0
+    #: Fuite correspondante dans le registre Have I Been Pwned (nom, comptes, date). Une
+    #: revendication qui s'y trouve est vérifiée sur les données ; une revendication absente
+    #: n'est qu'une annonce. Rien n'est écrit ici sans correspondance.
+    fuite_verifiee: dict = field(default_factory=dict)
+    infra_confirmee: str = ""                              # corroboration ThreatFox (poids 1)
+    #: Redactions independantes ayant raconte le meme evenement (voir `regrouper_dossiers`).
+    #: 0 ou 1 = une seule redaction ; 2 et plus = recoupement, ce qui fait un vrai probleme.
+    voix_independantes: int = 0
+    #: Entite du dossier (« prada », « d0wnp0ur »), pour l'affichage et le diagnostic.
+    dossier: str = ""
 
     def __post_init__(self) -> None:
         # Point unique : tous les collecteurs RSS et API passent par ce constructeur.
@@ -3656,6 +3881,10 @@ def contact_declare() -> str | None:
     return brut if _RE_CONTACT_AGENT.fullmatch(brut) else None
 
 
+#: Nom du logiciel dans l'agent déclaré ; séparé pour pouvoir le citer sans le contact.
+AGENT_PRODUIT = "SecDailyBrief"
+
+
 def agent_declare() -> str | None:
     """`SecDailyBrief/1.0 (adresse)` : le nom du logiciel et un contact, et rien d'autre.
 
@@ -3666,7 +3895,7 @@ def agent_declare() -> str | None:
     contact = contact_declare()
     if not contact:
         return None
-    return f"SecDailyBrief/{AGENT_DECLARE_VERSION} ({contact})"
+    return f"{AGENT_PRODUIT}/{AGENT_DECLARE_VERSION} ({contact})"
 
 
 def _entetes_agent_declare(url: str, accept: str | None = None) -> dict[str, str] | None:
@@ -4147,6 +4376,7 @@ def _entry_date(entry) -> datetime | None:
         try:
             return datetime(*brut[:6], tzinfo=timezone.utc)
         except (TypeError, ValueError):
+            # Champ de date mal forme : on essaie plus bas les champs texte du flux.
             pass
     for cle in ("published", "updated", "created"):
         texte = str(entry.get(cle) or "").strip()
@@ -5763,6 +5993,226 @@ def collect_hibp(session: requests.Session, since: datetime):
     return articles, None
 
 
+# --- Registre de verification des fuites (Have I Been Pwned) ------------------------------
+# `collect_hibp` ne rapporte que les ajouts de la fenetre. Le catalogue complet, lui, sert de
+# registre : il dit quelles revendications de fuite ont ete verifiees sur des donnees reelles,
+# avec le compte exact, et lesquelles ne sont encore qu'une annonce. Mesure du 2 janvier 2027 :
+# 1 068 entrees, 1,1 Mo, sans cle ; les revendications du jour (Prada, Cizhen, Zid, AnyDesk,
+# Datadog, Zapier) n'y figurent pas encore, les fuites averees y figurent (Vail 8 945 406 le
+# 30 decembre, StanleyBlackAndDecker 4 571 203 le 23, Nestle 1 048 287 le 20).
+HIBP_CATALOGUE_URL = "https://haveibeenpwned.com/api/v3/breaches"
+HIBP_CACHE_FILE = "hibp_cache.json"
+HIBP_CACHE_VERSION = 1
+#: Bornes : 1 068 entrees mesurees, deux fois la marge. Le catalogue grossit de quelques
+#: entrees par semaine, pas de quoi le laisser sans plafond.
+HIBP_CACHE_MAX = _env_int("HIBP_CACHE_MAX", 2200, 200)
+#: Age maximal du catalogue avant relecture. Une verification a J-1 reste juste : une entree
+#: ajoutee apres coup ne rend pas fausse une correspondance deja etablie.
+HIBP_CACHE_HEURES = _env_int("HIBP_CACHE_HEURES", 24, 1)
+#: Longueur minimale d'une cle de correspondance. En dessous, « MR » (57 678 comptes) ou « FF »
+#: se confondraient avec n'importe quel sigle du rapport. Quatre lettres restent admises
+#: (« Vail », 8 945 406 comptes), mais jamais un nombre seul : « 126 » n'est pas une marque.
+HIBP_CLE_MIN = _env_int("HIBP_CLE_MIN", 4, 3)
+#: Points donnes a un article dont la fuite est verifiee sur les donnees. Deux points : la
+#: verification conforte, elle ne classe pas seule.
+HIBP_BONUS = _env_int("HIBP_BONUS", 2, 0)
+
+
+def _hibp_ascii(texte: str) -> str:
+    decompose = unicodedata.normalize("NFKD", str(texte or ""))
+    return "".join(ch for ch in decompose if not unicodedata.combining(ch))
+
+
+def _hibp_cles(texte: str) -> dict[str, bool]:
+    """Clefs d'un titre, et si le texte les ecrit comme un nom propre.
+
+    « Stanley Black & Decker » doit rencontrer la clef `stanleyblackanddecker` du registre, et
+    « stanleyblackanddecker.com » aussi. Le drapeau de nom propre repond a l'autre moitie du
+    probleme : une marque s'ecrit avec une majuscule. Sans lui, `start_tls()` designait la fuite
+    « Start » de 7 455 386 comptes, et tout titre anglais contenant un mot courant devenait une
+    fuite verifiee.
+    """
+    # « Stanley Black & Decker » est enregistre « StanleyBlackAndDecker » : sans cette
+    # equivalence, le nom commercial le plus courant ne rencontrerait jamais sa fiche. Le « & »
+    # reste un jeton a part pour ne pas fausser le drapeau de nom propre : il n'a pas de casse.
+    plat = _hibp_ascii(texte)
+    mots = list(re.finditer(r"[A-Za-z0-9]+|&", plat))
+    cles: dict[str, bool] = {}
+    for i in range(len(mots)):
+        # Cinq mots accolés : « Stanley Black and Decker » en compte cinq une fois
+        # l'esperluette ecrite.
+        for taille in (1, 2, 3, 4, 5):
+            bloc = mots[i:i + taille]
+            if len(bloc) < taille:
+                break
+            cle = "".join("and" if m.group(0) == "&" else m.group(0).lower() for m in bloc)
+            if len(cle) < HIBP_CLE_MIN or cle.isdigit():
+                continue
+            # Une marque porte une majuscule ou un chiffre (« d0wnp0ur ») ; le mot courant qui
+            # suit un point de code, lui, est en minuscules.
+            propre = all(m.group(0) == "&" or m.group(0)[0].isupper()
+                         or any(c.isdigit() for c in m.group(0)) for m in bloc)
+            cles[cle] = cles.get(cle, False) or propre
+    return cles
+
+
+def _hibp_cle_entree_valide(cle: str) -> bool:
+    return len(cle) >= HIBP_CLE_MIN and not cle.isdigit()
+
+
+def _hibp_cle_entree(fuite: dict) -> str:
+    """Clef d'une entree du registre : son nom accolé, ou le nom de domaine sans TLD."""
+    for source in (fuite.get("Name"), fuite.get("Title")):
+        cle = "".join(m for m in re.findall(r"[a-z0-9]+", _hibp_ascii(str(source or "")).lower()))
+        if _hibp_cle_entree_valide(cle):
+            return cle
+    domaine = _hibp_ascii(str(fuite.get("Domain") or "")).lower()
+    label = domaine.split(".")[0] if domaine else ""
+    label = "".join(re.findall(r"[a-z0-9]+", label))
+    return label if _hibp_cle_entree_valide(label) else ""
+
+
+def charger_index_hibp() -> dict:
+    """Registre en cache, ou {} si absent, illisible ou d'une autre version."""
+    try:
+        brut = json.loads(Path(HIBP_CACHE_FILE).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(brut, dict) or brut.get("version") != HIBP_CACHE_VERSION:
+        return {}
+    entrees = brut.get("entrees")
+    return {"maj": str(brut.get("maj") or ""),
+            "entrees": {str(k): v for k, v in entrees.items() if isinstance(v, dict)}
+            if isinstance(entrees, dict) else {}}
+
+
+def _enregistrer_index_hibp(index: dict) -> None:
+    entrees = index.get("entrees") or {}
+    if len(entrees) > HIBP_CACHE_MAX:
+        # Les plus recemment ajoutees d'abord : ce sont elles qui peuvent encore manquer au
+        # rapport, les anciennes ont deja eu leur chance.
+        gardees = sorted(entrees.items(),
+                         key=lambda kv: str(kv[1].get("date") or ""), reverse=True)[:HIBP_CACHE_MAX]
+        entrees = dict(gardees)
+    if not _write_json_atomic(HIBP_CACHE_FILE, {
+            "version": HIBP_CACHE_VERSION, "maj": index.get("maj") or "",
+            "entrees": entrees}):
+        log.warning("%s: cache de verification non ecrit", SOURCE_HIBP)
+
+
+def index_hibp(session: requests.Session) -> dict:
+    """Registre de verification, relu au plus une fois par `HIBP_CACHE_HEURES`.
+
+    Une lecture ratee ne fait jamais echouer le passage : le cache precedent reste utilise, et
+    s'il n'y en a pas, aucune revendication n'est annotee — mieux vaut pas de verification
+    qu'une verification inventee.
+    """
+    cache = charger_index_hibp()
+    if cache.get("entrees") and cache.get("maj"):
+        try:
+            age = datetime.now(timezone.utc) - datetime.fromisoformat(cache["maj"])
+        except (TypeError, ValueError):
+            age = None
+        if age is not None and age < timedelta(hours=HIBP_CACHE_HEURES):
+            return cache["entrees"]
+    try:
+        reponse = session.get(HIBP_CATALOGUE_URL, timeout=TIMEOUT, stream=True,
+                              headers={"User-Agent": USER_AGENT})
+        _verifier(reponse)
+        try:
+            fuites = _json_borne(reponse)
+        finally:
+            reponse.close()
+        if not isinstance(fuites, list):
+            raise ValueError("catalogue inattendu")
+    except (requests.RequestException, ValueError, AttributeError) as exc:
+        log.warning("%s: registre indisponible (%s), cache conserve",
+                    SOURCE_HIBP, _raison_courte(exc))
+        return cache.get("entrees") or {}
+    entrees: dict[str, dict] = {}
+    for fuite in fuites:
+        if not isinstance(fuite, dict):
+            continue
+        # Les listes de spam et les fuites fabriquees ne verifient rien.
+        if fuite.get("IsFabricated") or fuite.get("IsRetired") or fuite.get("IsSpamList"):
+            continue
+        cle = _hibp_cle_entree(fuite)
+        if not cle:
+            continue
+        try:
+            comptes = int(fuite.get("PwnCount") or 0)
+        except (TypeError, ValueError):
+            comptes = 0
+        entree = {"nom": str(fuite.get("Name") or fuite.get("Title") or "")[:80],
+                  "comptes": comptes,
+                  "date": str(fuite.get("BreachDate") or fuite.get("AddedDate") or "")[:10],
+                  "verifie": bool(fuite.get("IsVerified"))}
+        connu = entrees.get(cle)
+        if connu is None or entree["comptes"] > connu.get("comptes", 0):
+            entrees[cle] = entree
+    if not entrees:
+        return cache.get("entrees") or {}
+    _enregistrer_index_hibp({"maj": datetime.now(timezone.utc).isoformat(), "entrees": entrees})
+    log.info("%s: registre de verification, %d fuites", SOURCE_HIBP, len(entrees))
+    return entrees
+
+
+def _hibp_pour_article(a: Article, index: dict) -> dict | None:
+    """Entree du registre qui correspond a cet article, ou None.
+
+    Le titre seul est eprouve, jamais l'hote du lien : nos liens pointent vers la redaction, pas
+    vers l'entreprise victime. Mesure du 2 janvier 2027 — l'hote annoncait « Substack »
+    (663 121 comptes) pour un article heberge sur substack.com et « Malwarebytes » (111 623)
+    pour le blog de Malwarebytes : la plateforme qui publie, pas la fuite.
+    """
+    if not index:
+        return None
+    meilleur: dict | None = None
+    for cle, propre in _hibp_cles(a.title).items():
+        if not propre:
+            continue
+        entree = index.get(cle)
+        if entree is None:
+            continue
+        if meilleur is None or entree.get("comptes", 0) > meilleur.get("comptes", 0):
+            meilleur = entree
+    return meilleur
+
+
+def verifier_fuites_hibp(session: requests.Session,
+                        groups: dict[str, list[Article]],
+                        reseau: bool = True) -> int:
+    """Annote les articles dont la fuite est averee dans le registre, et rien d'autre.
+
+    Mesure du 2 janvier 2027 : sur les revendications du jour (Prada, Cizhen, Zid, AnyDesk,
+    Datadog, Zapier), aucune n'est au registre — elles restent des annonces. Les fuites
+    averees, elles, y sont avec leur compte exact, qui remplace le chiffre du titre.
+    """
+    # En mode alerte, on ne relit pas le catalogue : 1,1 Mo toutes les heures pour annoter
+    # trois lignes ne se justifie pas, et le rapport quotidien a deja rafraichi le registre.
+    index = index_hibp(session) if reseau else (charger_index_hibp().get("entrees") or {})
+    if not index:
+        return 0
+    marques = 0
+    for articles in groups.values():
+        for a in articles:
+            if a.source == SOURCE_HIBP or a.fuite_verifiee:
+                continue
+            entree = _hibp_pour_article(a, index)
+            if entree is None:
+                continue
+            a.fuite_verifiee = dict(entree)
+            a.score += HIBP_BONUS
+            a.severity = severity_badge(a.score)
+            marques += 1
+    for items in groups.values():
+        items.sort(key=lambda x: (x.score, x.volume, x.date), reverse=True)
+    log.info("%s: %d fuite(s) verifiee(s) dans le rapport", SOURCE_HIBP, marques)
+    return marques
+
+
 def collect_malwarebazaar(session: requests.Session, since: datetime,
                           seen: set[str] | None = None) -> tuple[list[Article], str | None]:
     """MalwareBazaar (abuse.ch) : une entrée de famille par fenêtre, alerte si très large.
@@ -5968,6 +6418,102 @@ def _texte_otx(valeur, limite: int, jeton: str) -> str:
     if " " in coupe:
         coupe = coupe.rsplit(" ", 1)[0].rstrip()
     return coupe + "…"
+
+
+def collect_fortiguard_ips(session: requests.Session, since: datetime,
+                          seen: set[str] | None = None
+                          ) -> tuple[list[Article], str | None]:
+    """FortiGuard IPS : les signatures *critiques* ajoutees, ramenees a une CVE par article.
+
+    Le flux ne raconte pas des vulnerabilites mais des mises a jour de signatures : chaque
+    entree est un lot (« Newly Added (3) Fortinet.Fortianalyzer.CVE-2026-147577.Authentication
+    .Bypass (Critical) … »). Seules les signatures ajoutees sont lues (jamais les
+    « Modified »), seulement les critiques, et seulement les CVE de 2020 ou apres — le flux
+    remonte jusqu'a CVE-2007 et cette traine ne dit rien de l'actualite. Mesure du
+    2 janvier 2027 : 10 entrees, 54 597 octets, 137 mentions de CVE.
+
+    Ce que la source dit n'est pas « voici une faille » — NVD, GitHub Advisory et VulnCheck le
+    disent mieux — mais « l'editeur juge cette faille digne d'un blocage ». Poids fixe 2,
+    jamais une alerte seule, et une seule page de flux : aucune pagination.
+    """
+    vus = set() if seen is None else seen
+    try:
+        reponse = fetch_feed(session, IPS_RSS_URL, plafond=IPS_MAX_RESPONSE)
+        flux = feedparser.parse(reponse.donnees)
+    except (requests.RequestException, ValueError, OSError) as exc:
+        log.warning("%s: %s", SOURCE_IPS, _raison_courte(exc))
+        return [], f"{SOURCE_IPS}: {_raison_courte(exc)}"
+    entrees = list(getattr(flux, "entries", []) or [])
+    if not entrees:
+        return [], f"{SOURCE_IPS}: no entry"
+
+    articles: list[Article] = []
+    cves_retenues: set[str] = set()
+    for entree in entrees:
+        horodatage = entree.get("published_parsed") or entree.get("updated_parsed")
+        date_ = None
+        if horodatage:
+            try:
+                date_ = datetime(*horodatage[:6], tzinfo=timezone.utc)
+            except (TypeError, ValueError):
+                date_ = None
+        if date_ is None or date_ < since:
+            continue
+        version = re.sub(r"\s+", " ", str(entree.get("title") or "")).strip()[:24]
+        description = re.sub(r"<[^>]+>", " ", str(entree.get("description") or ""))
+        description = re.sub(r"\s+", " ", html.unescape(description)).strip()
+        # « Modified » ferme la liste des ajouts : une signature modifiee n'est pas une
+        # nouveaute, et le flux melange les deux dans la meme description.
+        ajouts = re.split(r"\bModified\b", description, maxsplit=1)[0]
+        jetons = ajouts.replace("Newly Added", " ").replace(";", " ").split()
+        signatures_critiques = 0
+        for position, jeton in enumerate(jetons):
+            trouve = _RE_IPS_SIGNATURE.match(jeton)
+            if not trouve:
+                continue
+            cve = trouve.group("cve")
+            try:
+                if int(trouve.group("annee")) < IPS_ANNEE_MIN:
+                    continue
+            except ValueError:
+                continue
+            suivant = jetons[position + 1] if position + 1 < len(jetons) else ""
+            gravite = _RE_IPS_GRAVITE.match(suivant)
+            if not gravite or gravite.group(1).lower() != "critical":
+                continue
+            signatures_critiques += 1
+            if cve in cves_retenues:
+                continue
+            lien = f"{IPS_RSS_URL}#{cve}"
+            if lien in vus:
+                continue
+            produit = trouve.group("prefixe").replace("_", " ").replace(".", " ").strip()
+            famille = trouve.group("type").replace(".", " ").strip()
+            detail = (
+                f"FortiGuard a ajoute une signature IPS critique pour {cve}"
+                + (f" ({produit})" if produit else "")
+                + (f", famille de detection {famille}" if famille else "")
+                + (f", dans la mise a jour {version}" if version else "")
+                + ". Ce n'est pas une divulgation : c'est le signe que l'editeur juge la "
+                "faille exploitable. La reference reste NVD et l'avis de l'editeur.")
+            score = SOURCE_WEIGHTS.get(SOURCE_IPS, 2)
+            articles.append(Article(
+                source=SOURCE_IPS,
+                title=(f"{produit}: " if produit else "") + f"{cve} — signature IPS critique",
+                link=lien, date=date_, category=ALERTS, detail=detail[:1200],
+                tags="", score=score, severity=severity_badge(score),
+                volume=signatures_critiques, countries=(), stack=(), cves=(cve,),
+                ttps=(), actors=(), signaux_texte={},
+            ))
+            cves_retenues.add(cve)
+            if len(articles) >= IPS_MAX_ARTICLES:
+                break
+        if len(articles) >= IPS_MAX_ARTICLES:
+            break
+    articles.sort(key=lambda a: (a.date, a.volume), reverse=True)
+    log.info("%s: %d CVE critique(s) couverte(s) par de nouvelles signatures (%d entrees)",
+             SOURCE_IPS, len(articles), len(entrees))
+    return articles, None
 
 
 def collect_otx_pulses(session: requests.Session, since: datetime,
@@ -6489,7 +7035,7 @@ def victim_key(title: str) -> str:
     URL ne peut pas rapprocher.
     """
     t = title.lower()
-    for sep in (" — revendiqué par ", " by "):
+    for sep in (" — revendiqué par ", " — claimed by ", " by "):
         if sep in t:
             t = t.split(sep)[0]
             break
@@ -7210,14 +7756,27 @@ def enrich_with_mirage(groups: dict[str, list[Article]],
     return enrichis
 
 
+#: Pages de l'API Advisory deja lues dans ce passage. Deux sources differentes
+#: (GitHub Advisory et la CNA Patchstack) lisent exactement les memes pages : sans ce cache,
+#: la seconde doublerait les appels et le quota horaire de l'API. Les listes ne sont lues,
+#: jamais modifiees, par les collecteurs.
+_GHSA_MEMO: dict[tuple, list] = {}
+
+
 def _github_advisories(session: requests.Session, url: str, parametres: dict,
                        entetes: dict) -> list:
     """Une page de l'API Advisory ; leve si le format n'est pas celui attendu."""
+    # Le jeton fait partie de la cle : passer de l'acces anonyme a l'acces authentifie change
+    # les en-tetes envoyes, donc ce qui est en cache ne vaut plus pour l'appel suivant.
+    cle = (bool(GITHUB_TOKEN), url, tuple(sorted(parametres.items())))
+    if cle in _GHSA_MEMO:
+        return _GHSA_MEMO[cle]
     r = session.get(url, params=parametres, timeout=TIMEOUT, headers=entetes, stream=True)
     _verifier(r)
     data = _json_borne(r)
     if not isinstance(data, list):
         raise ValueError("unexpected format")
+    _GHSA_MEMO[cle] = data
     return data
 
 
@@ -7366,6 +7925,541 @@ def collect_github_advisories(session: requests.Session, since: datetime):
         # Une page perdue est une couverture partielle : le bandeau doit le dire, pas un log INFO.
         log.warning("GitHub Advisory: %d page(s) en echec", len(erreurs))
         return gardees, f"GitHub Advisory: {len(erreurs)} page(s) en echec"
+    return gardees, None
+
+
+def _cites_patchstack(avis: dict) -> bool:
+    """L'avis renvoie a la base Patchstack : signature d'un avis ecrit par cette CNA.
+
+    L'API Advisory rend `references` en liste d'URL nues ; les charges deplacees (et la
+    version GraphQL) y mettent des objets `{"url": …}`. Les deux formes sont lues : s'en
+    tenir aux objets rendait le filtre muet sur l'API reelle, constate le 2 janvier 2027.
+    """
+    for reference in avis.get("references") or []:
+        url = reference.get("url") if isinstance(reference, dict) else reference
+        if PATCHSTACK_MOTIF in str(url or "").lower():
+            return True
+    return False
+
+
+def _charger_cna_patchstack() -> dict[str, bool]:
+    """CVE dont le CNA a deja ete verifie ; un cache corrompu repart vide."""
+    try:
+        brut = json.loads(Path(PATCHSTACK_CACHE_FILE).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        log.warning("%s: cache CNA illisible (%s), nouveau depart",
+                    SOURCE_PATCHSTACK, type(exc).__name__)
+        return {}
+    if not isinstance(brut, dict) or brut.get("version") != PATCHSTACK_CACHE_VERSION:
+        return {}
+    entrees = brut.get("cna")
+    if not isinstance(entrees, dict):
+        return {}
+    return {str(cle).upper(): valeur
+            for cle, valeur in list(entrees.items())[:PATCHSTACK_CACHE_MAX * 2]
+            if isinstance(valeur, bool)}
+
+
+def _enregistrer_cna_patchstack(cache: dict[str, bool]) -> None:
+    """Garde les PATCHSTACK_CACHE_MAX dernieres verifications, les plus recentes d'abord."""
+    if len(cache) > PATCHSTACK_CACHE_MAX:
+        for cle in list(cache)[:len(cache) - PATCHSTACK_CACHE_MAX]:
+            del cache[cle]
+    if not _write_json_atomic(PATCHSTACK_CACHE_FILE,
+                              {"version": PATCHSTACK_CACHE_VERSION, "cna": cache}):
+        log.warning("%s: cache CNA non ecrit", SOURCE_PATCHSTACK)
+
+
+def _cna_est_patchstack(session: requests.Session, cve: str, cache: dict[str, bool]) -> bool:
+    """Vrai si l'API CVE attribue la CVE a Patchstack.
+
+    Une panne repond « non » : l'avis reste alors a GitHub Advisory, qui le livre avec le
+    meme lien. Aucune donnee n'est perdue, seule l'attribution attend le passage suivant.
+    """
+    if cve in cache:
+        return cache[cve]
+    try:
+        reponse = _get_publique(session, PATCHSTACK_CNA_API + cve,
+                                https_seulement=True, timeout=15)
+        try:
+            if reponse.status_code != 200:
+                raise ValueError(f"CVE API HTTP {reponse.status_code}")
+            fiche = _json_borne(reponse)
+        finally:
+            reponse.close()
+    except Exception as exc:  # noqa: BLE001 - verification optionnelle, jamais bloquante
+        log.info("%s: CNA de %s non verifie (%s), avis laisse a GitHub Advisory",
+                 SOURCE_PATCHSTACK, cve, _raison_courte(exc))
+        return False
+    meta = fiche.get("cveMetadata") if isinstance(fiche, dict) else None
+    nom = str((meta or {}).get("assignerShortName") or "").strip()
+    est_patchstack = nom.lower() == "patchstack"
+    cache[cve] = est_patchstack
+    return est_patchstack
+
+
+def _article_patchstack(avis: dict, since: datetime) -> Article | None:
+    """Traduit un avis de la CNA Patchstack en Article, ou None s'il est hors fenetre."""
+    try:
+        date = datetime.fromisoformat(str(avis.get("published_at", "")).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    if date < since:
+        return None
+    link = avis.get("html_url") or ""
+    if not link.startswith("https://"):
+        return None
+    cve = avis.get("cve_id") or ""
+    ghsa = avis.get("ghsa_id") or ""
+    summary = avis.get("summary") or "Patchstack advisory"
+    title = f"{cve or ghsa or 'CVE'}: {summary}"[:300]
+    cvss = _valeur_cvss(avis.get("cvss"))
+    severity = (avis.get("severity") or "").lower()
+    gravite_externe = 0
+    score = 4
+    if severity == "critical":
+        score += 5
+        gravite_externe = 5
+    elif severity == "high":
+        score += 3
+        gravite_externe = 3
+    elif severity == "moderate":
+        score += 1
+        gravite_externe = 1
+    if isinstance(cvss, (int, float)) and cvss >= 9:
+        score += 2
+    score += SOURCE_WEIGHTS.get(SOURCE_PATCHSTACK, 0)
+    cves = extract_cves(summary)
+    if cve:
+        cves.add(str(cve).upper())
+    text = f"{title} {summary}"
+    description = avis.get("description")
+    resume_source = (description if isinstance(description, str) and description.strip()
+                     else str(summary))
+    return Article(
+        source=SOURCE_PATCHSTACK,
+        title=title,
+        link=link,
+        date=date,
+        category=ALERTS,
+        detail=" ".join(resume_source.split())[:1600],
+        tags=analyse_badges(text, detect_countries(text)),
+        score=score,
+        severity=severity_badge(score),
+        countries=detect_countries(text),
+        stack=detect_stack(text),
+        cves=tuple(sorted(cves)),
+        ttps=detect_ttps(text),
+        actors=detect_actors(text),
+        cvss=cvss,
+        signaux_texte=signaux_du_texte(text),
+        gravite_externe=gravite_externe,
+        contexte_score=4,
+    )
+
+
+def collect_patchstack_cna(session: requests.Session, since: datetime):
+    """Avis ecrits par la CNA Patchstack, sans cle d'API.
+
+    Patchstack n'offre ni flux ni API gratuite, mais ses avis sont des CVE reprises par
+    GitHub Advisory et citant patchstack.com/database. On relit donc les pages Advisory
+    (memoisees : aucun appel ni quota en plus) et on confirme le CNA aupres de l'API CVE.
+    """
+    url = "https://api.github.com/advisories"
+    entetes = {"Accept": "application/vnd.github+json"}
+    if GITHUB_TOKEN:
+        entetes["Authorization"] = f"Bearer {GITHUB_TOKEN}"
+    cache = _charger_cna_patchstack()
+    pages_max = GITHUB_PAGES_PER_DAY if GITHUB_TOKEN else 1
+    data: list = []
+    erreurs: list[str] = []
+    for jour in _github_jours(since):
+        for page in range(1, pages_max + 1):
+            try:
+                lot = _github_advisories(
+                    session, url, {"per_page": 100, "page": page, "published": jour}, entetes)
+            except (requests.RequestException, ValueError) as exc:
+                erreurs.append(f"{jour} page {page} : {_raison_courte(exc)}")
+                break               # les pages suivantes sont derriere celle-ci
+            if not lot:
+                break
+            data.extend(lot)
+            if len(lot) < 100 or len(data) >= MAX_GITHUB_COLLECT:
+                break
+        if len(data) >= MAX_GITHUB_COLLECT:
+            break
+    articles: list[Article] = []
+    vus: set[str] = set()
+    confirmations = 0
+    for avis in data:
+        if not isinstance(avis, dict) or not _cites_patchstack(avis):
+            continue
+        cve = str(avis.get("cve_id") or "").upper()
+        if not cve:
+            continue                # sans CVE, le CNA ne peut pas etre confirme
+        if cve not in cache:
+            if confirmations >= PATCHSTACK_CNA_MAX:
+                continue            # attribution differee au passage suivant
+            confirmations += 1
+        if not _cna_est_patchstack(session, cve, cache):
+            continue
+        article = _article_patchstack(avis, since)
+        if article is None or article.link in vus:
+            continue
+        vus.add(article.link)
+        articles.append(article)
+    _enregistrer_cna_patchstack(cache)
+    articles.sort(key=lambda a: (a.severity == "🔴", a.score, a.date), reverse=True)
+    log.info("%s: %d new", SOURCE_PATCHSTACK, len(articles))
+    gardees = _plafonner(articles, MAX_PATCHSTACK_ADVISORIES, SOURCE_PATCHSTACK)
+    if erreurs and not gardees:
+        log.warning("%s: %s", SOURCE_PATCHSTACK, erreurs[0])
+        return gardees, f"{SOURCE_PATCHSTACK}: {erreurs[0]}"
+    return gardees, None
+
+
+def _charger_etat_cve_list() -> dict:
+    """Etat du collecteur : dernier commit traite et CVE deja retenues."""
+    try:
+        brut = json.loads(Path(CVE_LIST_STATE_FILE).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        log.warning("%s: etat illisible (%s), nouveau depart", SOURCE_CVE_LIST, type(exc).__name__)
+        return {}
+    if not isinstance(brut, dict) or brut.get("version") != CVE_LIST_STATE_VERSION:
+        return {}
+    vus = brut.get("vus")
+    return {
+        "sha": str(brut.get("sha") or ""),
+        "horodatage": str(brut.get("horodatage") or ""),
+        "vus": [str(x) for x in vus[:CVE_LIST_STATE_MAX * 2]] if isinstance(vus, list) else [],
+    }
+
+
+def _enregistrer_etat_cve_list(sha: str, vus: list[str]) -> None:
+    if len(vus) > CVE_LIST_STATE_MAX:
+        vus = vus[-CVE_LIST_STATE_MAX:]
+    if not _write_json_atomic(CVE_LIST_STATE_FILE, {
+            "version": CVE_LIST_STATE_VERSION, "sha": sha,
+            "horodatage": datetime.now(timezone.utc).isoformat(), "vus": vus}):
+        log.warning("%s: etat non ecrit", SOURCE_CVE_LIST)
+
+
+def _cve_list_cvss(conteneur: dict) -> float:
+    """Meilleur score CVSS de la fiche, toutes versions confondues ; 0 si aucun."""
+    meilleur = 0.0
+    for metrique in conteneur.get("metrics") or []:
+        if not isinstance(metrique, dict):
+            continue
+        for valeur in metrique.values():
+            if isinstance(valeur, dict):
+                score = valeur.get("baseScore")
+                if isinstance(score, (int, float)) and not isinstance(score, bool):
+                    meilleur = max(meilleur, float(score))
+    return meilleur
+
+
+#: Noms de metriques CVE 5.x vers l'etiquette lisible affichee dans le rapport.
+_CVE_VERSIONS = {"cvssV4_0": "v4.0", "cvssV3_1": "v3.1", "cvssV3_0": "v3.0", "cvssV2_0": "v2.0"}
+_VERSIONS_ORDRE = ("v4.0", "v3.1", "v3.0", "v2.0")
+
+
+def _cve_list_versions(conteneur: dict) -> dict[str, float]:
+    """Scores CVSS par version declaree dans la fiche (« v4.0 », « v3.1 »…)."""
+    versions: dict[str, float] = {}
+    for metrique in conteneur.get("metrics") or []:
+        if not isinstance(metrique, dict):
+            continue
+        for nom, etiquette in _CVE_VERSIONS.items():
+            valeur = metrique.get(nom)
+            if isinstance(valeur, dict):
+                score = valeur.get("baseScore")
+                if isinstance(score, (int, float)) and not isinstance(score, bool):
+                    versions[etiquette] = max(versions.get(etiquette, 0.0), float(score))
+    return versions
+
+
+#: Valeurs qui remplacent un editeur inconnu dans les fiches CVE : elles n'apprennent rien.
+_CVE_EDITEURS_VIDES = {"n/a", "na", "n.a.", "unknown", "none", "-", "_", "?", "null"}
+
+
+def _cve_list_valeur(brut) -> str:
+    """Un champ de fiche CVE en texte propre : entites HTML decodees, espaces normalises."""
+    return " ".join(html.unescape(str(brut or "")).split())
+
+
+def _cve_list_produit(conteneur: dict) -> str | None:
+    """« editeur produit » du premier composant affecte, ou None.
+
+    Le rapport n'affichait le produit que lorsque le NVD avait deja ingere la CVE : une fiche
+    fraiche (Bouncy Castle, 2 janvier 2027) sortait donc sans produit. L'enregistrement CVE le
+    porte des la publication, gratuitement.
+    """
+    for affecte in conteneur.get("affected") or []:
+        if not isinstance(affecte, dict):
+            continue
+        editeur = _cve_list_valeur(affecte.get("vendor"))
+        produit = _cve_list_valeur(affecte.get("product"))
+        if editeur.casefold() in _CVE_EDITEURS_VIDES:
+            editeur = ""
+        if produit.casefold() in _CVE_EDITEURS_VIDES:
+            produit = ""
+        libelle = f"{editeur} {produit}".strip().lower()
+        if not libelle:
+            continue
+        # Un nom de plugin WordPress peut faire 120 caracteres : au-dela de 80 il pousse la
+        # ligne du rapport hors de l'ecran et n'ajoute rien a l'identification.
+        return libelle if len(libelle) <= 80 else libelle[:79].rstrip(" ,;:-") + "\u2026"
+    return None
+
+
+def _cve_list_texte(conteneur: dict) -> str:
+    """Tout ce qui peut signaler le perimetre : titre, descriptions, produits, references."""
+    morceaux = [str(conteneur.get("title") or "")]
+    for description in conteneur.get("descriptions") or []:
+        if isinstance(description, dict):
+            morceaux.append(str(description.get("value") or ""))
+    for affecte in conteneur.get("affected") or []:
+        if isinstance(affecte, dict):
+            morceaux.append(f"{affecte.get('vendor') or ''} {affecte.get('product') or ''}")
+    for reference in conteneur.get("references") or []:
+        if isinstance(reference, dict):
+            morceaux.append(str(reference.get("url") or ""))
+    return " ".join(morceaux)
+
+
+def _cve_list_retenue(texte: str, cvss: float) -> bool:
+    """Tri a l'entree : gravite suffisante, ou perimetre cite, ou mot-cle surveille.
+
+    Sans ce tri, la CVE List ajouterait ~269 fiches par jour (mesure du 2 janvier 2027),
+    dont l'essentiel est de la petite vulnerabilite d'editeur. Le plancher CVSS de 7 en
+    garde ~94 ; les mots-cles rattrapent ce qui compte pour ce projet meme quand le score
+    est bas — c'est le cas de l'exemple du jour, Bouncy Castle a 4.6.
+    """
+    if cvss >= CVE_LIST_CVSS_MIN:
+        return True
+    if detect_stack(texte):
+        return True
+    minuscule = texte.lower()
+    return any(mot in minuscule for mot in CVE_LIST_MOTS_CLES)
+
+
+def _cve_list_article(cve_id: str, fiche: dict) -> Article | None:
+    """Traduit une fiche CVE 5.x en Article, ou None si elle est inexploitable."""
+    meta = fiche.get("cveMetadata") if isinstance(fiche, dict) else None
+    if not isinstance(meta, dict):
+        return None
+    conteneur = (fiche.get("containers") or {}).get("cna")
+    if not isinstance(conteneur, dict):
+        return None
+    try:
+        date = datetime.fromisoformat(
+            str(meta.get("datePublished") or meta.get("dateUpdated") or "").replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    if date.tzinfo is None:
+        date = date.replace(tzinfo=timezone.utc)
+    descriptions = [str(d.get("value") or "") for d in conteneur.get("descriptions") or []
+                    if isinstance(d, dict) and str(d.get("lang") or "").lower().startswith("en")]
+    description = max(descriptions, key=len) if descriptions else ""
+    titre = " ".join(str(conteneur.get("title") or description or "CVE").split())
+    produits = ", ".join(
+        f"{a.get('vendor') or '?'} {a.get('product') or ''}".strip()
+        for a in conteneur.get("affected") or [] if isinstance(a, dict))[:300]
+    cvss = _cve_list_cvss(conteneur)
+    versions = _cve_list_versions(conteneur)
+    if cvss >= 9:
+        gravite, gravite_externe = "critical", 5
+    elif cvss >= 7:
+        gravite, gravite_externe = "high", 3
+    elif cvss >= 4:
+        gravite, gravite_externe = "moderate", 1
+    else:
+        gravite, gravite_externe = "low", 0
+    score = 4 + gravite_externe + (2 if cvss >= 9 else 0)
+    score += SOURCE_WEIGHTS.get(SOURCE_CVE_LIST, 0)
+    texte = _cve_list_texte(conteneur)
+    countries = detect_countries(texte)
+    detail = " ".join(x for x in (description, f"Affected: {produits}" if produits else "") if x)
+    return Article(
+        source=SOURCE_CVE_LIST,
+        title=f"{cve_id}: {titre}"[:300],
+        link=f"https://www.cve.org/CVERecord?id={cve_id}",
+        date=date,
+        category=ALERTS,
+        detail=detail[:1600] or titre[:1600],
+        tags=analyse_badges(texte, countries),
+        score=score,
+        severity=severity_badge(score),
+        countries=countries,
+        stack=detect_stack(texte),
+        cves=(cve_id,),
+        ttps=detect_ttps(texte),
+        actors=detect_actors(texte),
+        cvss=cvss or None,
+        cvss_versions=versions,
+        product=_cve_list_produit(conteneur),
+        signaux_texte=signaux_du_texte(texte),
+        gravite_externe=gravite_externe,
+        contexte_score=4,
+    )
+
+
+def _cve_list_parent(commit: dict) -> str:
+    """SHA du parent d'un commit, ou chaine vide si la reponse ne le donne pas."""
+    parents = (commit.get("parents") if isinstance(commit, dict) else None) or []
+    if parents and isinstance(parents[0], dict):
+        sha = str(parents[0].get("sha") or "")
+        if re.fullmatch(r"[0-9a-f]{40}", sha):
+            return sha
+    return ""
+
+
+def _cve_list_commits(session: requests.Session, entetes: dict,
+                      depuis: str) -> list[dict]:
+    """Commits du depot, du plus recent au plus ancien, bornes par CVE_LIST_PAGES."""
+    commits: list[dict] = []
+    for page in range(1, CVE_LIST_PAGES + 1):
+        reponse = session.get(CVE_LIST_COMMITS_API, headers=entetes, stream=True, timeout=TIMEOUT,
+                              params={"per_page": 100, "page": page, "since": depuis})
+        _verifier(reponse)
+        lot = _json_borne(reponse)
+        if not isinstance(lot, list):
+            raise ValueError("format de commits inattendu")
+        commits.extend(c for c in lot if isinstance(c, dict))
+        if len(lot) < 100:
+            break
+    return commits
+
+
+def _cve_list_fichiers(session: requests.Session, entetes: dict, sha: str) -> list[tuple[str, str]]:
+    """(CVE, chemin) des fiches ajoutees par un commit."""
+    reponse = session.get(f"{CVE_LIST_COMMITS_API}/{sha}", headers=entetes,
+                          stream=True, timeout=TIMEOUT)
+    _verifier(reponse)
+    detail = _json_borne(reponse)
+    fichiers: list[tuple[str, str]] = []
+    for entree in (detail.get("files") if isinstance(detail, dict) else None) or []:
+        chemin = str((entree or {}).get("filename") or "")
+        trouve = re.fullmatch(r"cves/\d{4}/\d+xxx/(CVE-\d{4}-\d+)\.json", chemin)
+        if trouve:
+            fichiers.append((trouve.group(1).upper(), chemin))
+    return fichiers
+
+
+def collect_cve_list(session: requests.Session, since: datetime):
+    """Nouvelles CVE de la CVE List, filtrees a l'entree.
+
+    Le premier passage amorce : il memorise la tete du depot et ne publie rien. Les suivants
+    ne lisent que les commits posterieurs, ce qui rend le cout horaire negligeable (mesure du
+    2 janvier 2027 : un commit toutes les 16 minutes, souvent une seule fiche).
+    """
+    entetes = {"Accept": "application/vnd.github+json"}
+    if GITHUB_TOKEN:
+        entetes["Authorization"] = f"Bearer {GITHUB_TOKEN}"
+    etat = _charger_etat_cve_list()
+    connu = etat.get("sha") or ""
+    depuis = etat.get("horodatage") or since.astimezone(timezone.utc).isoformat()
+    try:
+        commits = _cve_list_commits(session, entetes, depuis)
+    except (requests.RequestException, ValueError) as exc:
+        log.warning("%s: %s", SOURCE_CVE_LIST, _raison_courte(exc))
+        return [], f"{SOURCE_CVE_LIST}: {_raison_courte(exc)}"
+    if not commits:
+        log.info("%s: 0 new", SOURCE_CVE_LIST)
+        return [], None
+    tete = str(commits[0].get("sha") or "")
+    if not connu:
+        _enregistrer_etat_cve_list(tete, list(etat.get("vus") or []))
+        log.info("%s: amorcage, tete %s memorisee sans rien publier", SOURCE_CVE_LIST, tete[:8])
+        return [], None
+    nouveaux: list[dict] = []
+    tronque = False
+    for commit in commits:
+        if str(commit.get("sha") or "") == connu:
+            break
+        nouveaux.append(commit)
+        if len(nouveaux) >= CVE_LIST_COMMITS_MAX:
+            tronque = True
+            break
+    if not nouveaux:
+        _enregistrer_etat_cve_list(tete, list(etat.get("vus") or []))
+        log.info("%s: 0 new", SOURCE_CVE_LIST)
+        return [], None
+    vus = list(etat.get("vus") or [])
+    connus = set(vus)
+    erreurs: list[str] = []
+    articles: list[Article] = []
+    #: Commit dont la lecture a echoue, le plus recent rencontre. Sans cela l'etat avancait
+    #: jusqu'a la tete et les CVE de ce commit etaient perdues pour de bon — une panne reseau
+    #: d'une seconde devenait un trou definitif.
+    echec: dict | None = None
+    for commit in nouveaux:
+        sha = str(commit.get("sha") or "")
+        try:
+            fichiers = _cve_list_fichiers(session, entetes, sha)
+        except (requests.RequestException, ValueError) as exc:
+            erreurs.append(_raison_courte(exc))
+            echec = echec or commit
+            continue
+        for cve_id, chemin in fichiers:
+            if cve_id in connus:
+                continue
+            try:
+                reponse = _get_publique(session, CVE_LIST_RAW.format(sha=sha, chemin=chemin),
+                                        https_seulement=True, timeout=TIMEOUT)
+                try:
+                    if reponse.status_code != 200:
+                        raise ValueError(f"raw HTTP {reponse.status_code}")
+                    fiche = _json_borne(reponse)
+                finally:
+                    reponse.close()
+            except Exception as exc:  # noqa: BLE001 - une fiche illisible n'arrete pas les autres
+                erreurs.append(_raison_courte(exc))
+                echec = echec or commit
+                continue
+            conteneur = (fiche.get("containers") or {}).get("cna") if isinstance(fiche, dict) else None
+            if not isinstance(conteneur, dict):
+                continue
+            if not _cve_list_retenue(_cve_list_texte(conteneur), _cve_list_cvss(conteneur)):
+                connus.add(cve_id)          # écarte définitivement, sans peser sur l'état
+                continue
+            article = _cve_list_article(cve_id, fiche)
+            if article is None:
+                continue
+            connus.add(cve_id)
+            vus.append(cve_id)
+            articles.append(article)
+            if len(articles) >= CVE_LIST_MAX:
+                tronque = True
+                break
+        if len(articles) >= CVE_LIST_MAX:
+            break
+    # Etat : la tete du depot, sauf troncature ou echec de lecture — on ne pretend jamais avoir
+    # lu ce qu'on n'a pas lu. Le point de reprise est le parent du plus ancien travail non fait :
+    # celui de la troncature quand elle a eu lieu (il est forcement plus ancien), sinon celui du
+    # commit dont la lecture a echoue.
+    nouveau_sha = tete
+    if tronque and nouveaux:
+        parent = _cve_list_parent(nouveaux[-1])
+        if parent:
+            nouveau_sha = parent
+            log.warning("%s: arret sur plafond, reprise au commit %s", SOURCE_CVE_LIST, parent[:8])
+    elif echec is not None:
+        parent = _cve_list_parent(echec)
+        if parent:
+            nouveau_sha = parent
+            log.warning("%s: lecture incomplete, reprise au commit %s",
+                        SOURCE_CVE_LIST, parent[:8])
+    _enregistrer_etat_cve_list(nouveau_sha, vus)
+    articles.sort(key=lambda a: (a.score, a.date), reverse=True)
+    gardees = _plafonner(articles, CVE_LIST_MAX, SOURCE_CVE_LIST)
+    log.info("%s: %d new (%d commit(s) lus)", SOURCE_CVE_LIST, len(gardees), len(nouveaux))
+    if erreurs and not gardees:
+        return gardees, f"{SOURCE_CVE_LIST}: {erreurs[0]}"
     return gardees, None
 
 
@@ -7577,7 +8671,11 @@ def enrich(session: requests.Session, groups: dict[str, list[Article]],
         c_values = [cvss[c] for c in a.cves if c in cvss]
         a.epss = max(e_values) if e_values else None
         a.cvss = max(c_values) if c_values else None
-        a.product = next((produits[c] for c in a.cves if c in produits), None)
+        produit_nvd = next((produits[c] for c in a.cves if c in produits), None)
+        # Le NVD prime (nommage homogene), mais son silence ne doit pas effacer le produit
+        # lu dans l'enregistrement CVE : c'est le seul dont dispose une fiche fraiche.
+        if produit_nvd:
+            a.product = produit_nvd
         a.score += enrichment_bonus(a.epss, a.cvss)
         if a.source == SOURCE_KEV and KEV_ALWAYS_CRITICAL:
             a.score = max(a.score, CRITICAL_THRESHOLD)
@@ -7586,6 +8684,208 @@ def enrich(session: requests.Session, groups: dict[str, list[Article]],
         items.sort(key=lambda a: (a.score, a.volume, a.date), reverse=True)
     return {c: {"epss": epss.get(c), "cvss": cvss.get(c), "produit": produits.get(c)}
             for c in all_cves}
+
+
+# --- Fin de support : collecte (referentiel, hors compteur) -------------------
+def _charger_eol_cache() -> dict:
+    """Cycles connus par produit, avec la date de leur dernier chargement."""
+    try:
+        brut = json.loads(Path(EOL_CACHE_FILE).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        log.warning("%s: cache illisible (%s), nouveau depart", SOURCE_EOL, type(exc).__name__)
+        return {}
+    if not isinstance(brut, dict) or brut.get("version") != EOL_CACHE_VERSION:
+        return {}
+    produits = brut.get("produits")
+    return produits if isinstance(produits, dict) else {}
+
+
+def _enregistrer_eol_cache(cache: dict) -> None:
+    if not _write_json_atomic(EOL_CACHE_FILE,
+                              {"version": EOL_CACHE_VERSION, "produits": cache}):
+        log.warning("%s: cache non ecrit", SOURCE_EOL)
+
+
+def _eol_date(valeur) -> date | None:
+    """`eol` vaut false (encore maintenu) ou une date ISO ; rien d'autre n'est devine."""
+    if not isinstance(valeur, str):
+        return None
+    try:
+        return datetime.strptime(valeur[:10], "%Y-%m-%d").date()
+    except ValueError:
+        return None
+
+
+def _eol_entree_perimee(entree: dict, maintenant: datetime) -> bool:
+    quand = entree.get("quand") if isinstance(entree, dict) else None
+    if not isinstance(quand, str):
+        return True
+    try:
+        charge = datetime.fromisoformat(quand)
+    except ValueError:
+        return True
+    if charge.tzinfo is None:
+        charge = charge.replace(tzinfo=timezone.utc)
+    return (maintenant - charge) > timedelta(hours=EOL_CACHE_TTL_HEURES)
+
+
+def collecter_fin_de_support(session: requests.Session, aujourdhui: datetime) -> list[Article]:
+    """Une fiche par cycle en fin de support, deja passee ou dans l'horizon.
+
+    Referentiel : ces fiches ne declenchent aucune alerte et ne comptent pas dans le bandeau
+    des sources actives. Un produit illisible n'arrete pas les autres, et le cache de 24 h
+    evite de redemander trente fiches a chaque passage.
+    """
+    cache = _charger_eol_cache()
+    horizon = aujourdhui.date() + timedelta(days=EOL_HORIZON_JOURS)
+    articles: list[Article] = []
+    for produit in EOL_PRODUITS:
+        entree = cache.get(produit) if isinstance(cache.get(produit), dict) else None
+        cycles = entree.get("cycles") if entree else None
+        if not isinstance(cycles, list) or _eol_entree_perimee(entree, aujourdhui):
+            try:
+                reponse = _get_publique(session, EOL_API.format(produit=produit), timeout=TIMEOUT)
+                try:
+                    if reponse.status_code != 200:
+                        raise ValueError(f"HTTP {reponse.status_code}")
+                    cycles = _json_borne(reponse)
+                finally:
+                    reponse.close()
+                if not isinstance(cycles, list):
+                    raise ValueError("reponse inattendue")
+                cache[produit] = {"quand": aujourdhui.isoformat(), "cycles": cycles}
+            except Exception as exc:  # noqa: BLE001 - un produit illisible n'arrete pas les autres
+                log.warning("%s: %s illisible (%s)", SOURCE_EOL, produit, _raison_courte(exc))
+                continue
+        for cycle in cycles:
+            if not isinstance(cycle, dict):
+                continue
+            fin = _eol_date(cycle.get("eol"))
+            numero = str(cycle.get("cycle") or "").strip()
+            if fin is None or fin > horizon or not numero:
+                continue
+            if fin < aujourdhui.date() - timedelta(days=EOL_PASSE_JOURS):
+                continue
+            jours = (fin - aujourdhui.date()).days
+            quand = (f"fin de support depassee depuis {-jours} jours" if jours < 0
+                     else f"fin de support dans {jours} jours")
+            latest = str(cycle.get("latest") or "").strip()
+            articles.append(Article(
+                source=SOURCE_EOL,
+                title=f"Fin de support : {EOL_LIBELLES.get(produit, produit)} {numero}",
+                link=f"{EOL_LIEN.format(produit=produit)}#{numero}",
+                date=datetime(fin.year, fin.month, fin.day, tzinfo=timezone.utc),
+                detail=(quand + (f" ; derniere version {latest}" if latest else "")),
+            ))
+    # Les fins de support les plus recentes d'abord : une version sortie du support cette
+    # annee est un risque actif, une version de 2014 ne l'est plus.
+    articles.sort(key=lambda a: a.date, reverse=True)
+    if len(articles) > EOL_MAX_ARTICLES:
+        log.info("%s: %d fiche(s) retenue(s) sur %d", SOURCE_EOL, EOL_MAX_ARTICLES, len(articles))
+        articles = articles[:EOL_MAX_ARTICLES]
+    _enregistrer_eol_cache(cache)
+    return articles
+
+
+# --- ThreatFox : corroboration d'infrastructure (poids 1, jamais une alerte) ---
+def _charger_threatfox_cache() -> dict[str, list]:
+    try:
+        brut = json.loads(Path(THREATFOX_CACHE_FILE).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        log.warning("%s: cache illisible (%s), nouveau depart",
+                    SOURCE_THREATFOX, type(exc).__name__)
+        return {}
+    if not isinstance(brut, dict) or brut.get("version") != THREATFOX_CACHE_VERSION:
+        return {}
+    entrees = brut.get("cves")
+    return entrees if isinstance(entrees, dict) else {}
+
+
+def _enregistrer_threatfox_cache(cache: dict[str, list]) -> None:
+    if len(cache) > THREATFOX_CACHE_MAX:
+        for cle in list(cache)[:len(cache) - THREATFOX_CACHE_MAX]:
+            del cache[cle]
+    if not _write_json_atomic(THREATFOX_CACHE_FILE,
+                              {"version": THREATFOX_CACHE_VERSION, "cves": cache}):
+        log.warning("%s: cache non ecrit", SOURCE_THREATFOX)
+
+
+def _threatfox_iocs(session: requests.Session, cve: str, jeton: str) -> list | None:
+    """IOC connus pour une CVE, ou None si la question n'a pas pu etre posee."""
+    try:
+        reponse = session.post(
+            THREATFOX_API,
+            json={"query": "search_ioc", "search_term": cve},
+            headers={"Auth-Key": jeton},
+            timeout=TIMEOUT,
+        )
+        try:
+            if reponse.status_code != 200:
+                raise ValueError(f"HTTP {reponse.status_code}")
+            charge = _json_borne(reponse)
+        finally:
+            reponse.close()
+    except Exception as exc:  # noqa: BLE001 - une corroboration ratee ne bloque rien
+        log.warning("%s: %s injoignable (%s)", SOURCE_THREATFOX, cve, _raison_courte(exc))
+        return None
+    if not isinstance(charge, dict):
+        return None
+    # Mesure du 2 janvier 2027 sur l'API reelle : sans cle elle repond {"error": "Unauthorized"},
+    # avec une cle fausse {"query_status": "unknown_auth_key"}. Une cle refusee est une reponse
+    # definitive, pas une panne : la memoriser vide evite six requetes inutiles par passage.
+    if charge.get("query_status") in ("no_result", "illegal_search_term"):
+        return []
+    if charge.get("query_status") in ("unknown_auth_key", "illegal_auth_key"):
+        log.warning("%s: cle ABUSECH_AUTH_KEY refusee (%s)", SOURCE_THREATFOX,
+                    charge.get("query_status"))
+        return []
+    if "error" in charge:
+        log.warning("%s: reponse d'erreur (%s)", SOURCE_THREATFOX, charge.get("error"))
+        return None
+    donnees = charge.get("data")
+    return donnees if isinstance(donnees, list) else []
+
+
+def corroborer_infrastructure(session: requests.Session, articles: list[Article]) -> None:
+    """Ajoute « IOC lies » quand abuse.ch connait l'infrastructure d'une CVE alertee.
+
+    Poids 1 : aucun article cree, aucun score touche, aucune voix independante ajoutee. Si
+    ThreatFox ne trouve rien, ne repond pas, ou n'est pas configure, l'article reste exactement
+    tel qu'il etait — une corroboration qui echoue n'est pas une information. Les reponses sont
+    gardees 24 h et le nombre de requetes par passage est plafonne, parce que ceci tourne dans
+    le passage d'alerte, cote delai.
+    """
+    jeton = _secret("ABUSECH_AUTH_KEY").strip()
+    if not jeton or not articles:
+        return
+    cache = _charger_threatfox_cache()
+    budget = THREATFOX_MAX_REQUETES
+    modifie = False
+    for article in articles:
+        if article.infra_confirmee or not article.cves:
+            continue
+        cve = str(article.cves[0]).upper()
+        familles = cache.get(cve)
+        if familles is None:
+            if budget <= 0:
+                continue
+            budget -= 1
+            iocs = _threatfox_iocs(session, cve, jeton)
+            if iocs is None:          # panne : on ne memorise rien, on reessaiera
+                continue
+            familles = sorted({str(i.get("malware_printable") or "").strip()
+                               for i in iocs if isinstance(i, dict)} - {""})
+            cache[cve] = familles
+            modifie = True
+        if not isinstance(familles, list) or not familles:
+            continue
+        article.infra_confirmee = "IOC liés : " + familles[0]
+    if modifie:
+        _enregistrer_threatfox_cache(cache)
 
 
 # --- Rendu -------------------------------------------------------------------
@@ -7605,7 +8905,8 @@ def compute_totals(groups: dict[str, list[Article]], *,
         "attacks": sum(1 for a in articles if a.source == SOURCE_RANSOMWARE_LIVE),
         "campaigns": sum(1 for a in articles if "⚡" in a.tags),
         # Orca est un jeu de donnees externe, pas un des flux/API du bandeau.
-        "active_sources": len([s for s in groups if s != SOURCE_ORCA]),
+        # Orca et la fin de support sont des jeux de donnees externes, pas des flux du bandeau.
+        "active_sources": len([s for s in groups if s not in (SOURCE_ORCA, SOURCE_EOL)]),
         "total_sources": (_sources_tentees_prevues()
                           if total_sources is None else total_sources),
         "by_country": by_country,
@@ -7615,22 +8916,71 @@ def compute_totals(groups: dict[str, list[Article]], *,
     }
 
 
+def _preuve_exploitation(a: Article) -> int:
+    """Force du signe d'exploitation : 3 actif, 2 corroboré, 1 couverture, 0 aucun.
+
+    Un CVSS de 9.8 qu'aucune source n'a repris et qu'aucun catalogue d'exploitation ne cite
+    n'est pas une priorité : c'est une gravité théorique. Ce tri existe pour que la première
+    ligne du rapport parle de ce qui est exploité, pas de ce qui est gros.
+    """
+    tags = a.tags or ""
+    if "SSVC:active" in tags or a.source == SOURCE_KEV:
+        return 3
+    if "🔥" in tags or a.corroborated_forts >= 2:
+        return 2
+    # La couverture seule n'est pas une preuve : dix rédactions qui reprennent un avis GitHub
+    # restent dix reprises d'un avis. Seule une probabilité d'exploitation mesurée compte ici.
+    if (a.epss or 0) >= 0.5:
+        return 1
+    return 0
+
+
 def top_priorities(groups: dict[str, list[Article]], n: int = TOP_N,
-                   max_kev: int = TOP_MAX_KEV) -> list[Article]:
-    """Importants/critiques uniquement, triés par score ; les entrées KEV sont plafonnées."""
+                   max_kev: int = TOP_MAX_KEV,
+                   max_sans_preuve: int = TOP_SANS_PREUVE_MAX) -> list[Article]:
+    """Importants/critiques : preuve d'exploitation d'abord, score ensuite.
+
+    Les entrées KEV restent plafonnées (une vague KEV ne remplit pas la liste) et les avis sans
+    aucun signe d'exploitation sont limités à `max_sans_preuve` places. Le résultat peut donc
+    être plus court que `n` : c'est le prix de l'honnêteté — un jour sans exploitation connue a
+    deux priorités, pas cinq.
+    """
     every = [a for v in groups.values() for a in v if a.score >= IMPORTANT_THRESHOLD]
-    every.sort(key=lambda a: (a.score, a.volume, a.date), reverse=True)
+    every.sort(key=lambda a: (_preuve_exploitation(a), a.score, a.volume, a.date), reverse=True)
     chosen: list[Article] = []
     kev_count = 0
+    sans_preuve = 0
     for a in every:
         if a.source == SOURCE_KEV:
             if kev_count >= max_kev:
                 continue
             kev_count += 1
+        if _preuve_exploitation(a) == 0:
+            if sans_preuve >= max_sans_preuve:
+                continue
+            sans_preuve += 1
         chosen.append(a)
         if len(chosen) >= n:
             break
     return chosen
+
+
+def _plafonner_par_source(affiches: dict[str, list[Article]]) -> dict[str, list[Article]]:
+    """Coupe l'affichage d'un flux automatise au-dela de son plafond, sans le taire.
+
+    Le plafond est un reglage de lecture, pas une perte : les articles restent dans l'état et
+    dans l'archive, et le rapport écrit sous la section combien sont masques.
+    """
+    PLAFONDS_DEPASSES.clear()
+    garde: dict[str, list[Article]] = {}
+    for source, articles in affiches.items():
+        plafond = PLAFONDS_SOURCE.get(source)
+        if plafond is not None and len(articles) > plafond:
+            PLAFONDS_DEPASSES[source] = len(articles) - plafond
+            garde[source] = articles[:plafond]
+        else:
+            garde[source] = articles
+    return garde
 
 
 def limit_for_email(groups: dict[str, list[Article]],
@@ -7645,7 +8995,8 @@ def limit_for_email(groups: dict[str, list[Article]],
     total = sum(len(v) for v in groups.values())
     if total <= max_total:
         # On filtre aussi ici : un groupe vide ferait planter le rendu (articles[0]).
-        return {source: articles for source, articles in groups.items() if articles}
+        return _plafonner_par_source({source: articles for source, articles in groups.items()
+                                      if articles})
     result: dict[str, list[Article]] = {source: [] for source in groups}
     position = 0
     remaining = max_total
@@ -7660,7 +9011,8 @@ def limit_for_email(groups: dict[str, list[Article]],
             break
         position += 1
     log.info("E-mail: %d/%d items displayed (cap %d)", max_total - remaining, total, max_total)
-    return {source: articles for source, articles in result.items() if articles}
+    return _plafonner_par_source({source: articles for source, articles in result.items()
+                                  if articles})
 
 
 def country_sections(groups: dict[str, list[Article]],
@@ -7741,6 +9093,24 @@ def _badges(a: Article) -> str:
     return " ".join(x for x in (a.severity, a.tags) if x)
 
 
+def _cvss_versions_texte(versions: dict) -> str:
+    """« 6.9 (v4.0) / 7.3 (v3.1/v3.0) / 7.5 (v2.0) » : un score par version, doublons groupes.
+
+    Les fiches VulDB declarent v3.1 et v3.0 avec le meme score : l'ecrire deux fois allonge la
+    ligne sans rien dire, alors que la difference v4/v3.1, elle, peut faire franchir un seuil.
+    """
+    groupes: list[tuple[float, list[str]]] = []
+    for nom in _VERSIONS_ORDRE:
+        if nom not in versions:
+            continue
+        score = float(versions[nom])
+        if groupes and abs(groupes[-1][0] - score) < 0.05:
+            groupes[-1][1].append(nom)
+        else:
+            groupes.append((score, [nom]))
+    return " / ".join(f"{score:.1f} ({'/'.join(noms)})" for score, noms in groupes)
+
+
 def _metrics(a: Article) -> str:
     parts = []
     # Le produit visé d'abord : « apache ofbiz » vaut mieux qu'un simple numéro de CVE.
@@ -7748,8 +9118,27 @@ def _metrics(a: Article) -> str:
         parts.append(a.product)
     if a.epss is not None:
         parts.append("EPSS <1 %" if a.epss < 0.01 else f"EPSS {a.epss * 100:.0f} %")
-    if a.cvss is not None:
+    # Une fiche peut valoir 6,9 en v4 et 7,3 en v3.1 : n'afficher que la version la plus
+    # recente cacherait le franchissement d'un seuil. Les deux (ou plus) sont montrees.
+    versions = getattr(a, "cvss_versions", None) or {}
+    if len(versions) >= 2:
+        parts.append("CVSS " + _cvss_versions_texte(versions))
+    elif a.cvss is not None:
         parts.append(f"CVSS {a.cvss:.1f}")
+    if getattr(a, "ampleur", 0) >= AMPLEUR_MINIMUM:
+        parts.append(f"{_ampleur_lisible(a.ampleur)} exposés")
+    # Verifie sur les donnees, pas sur une annonce : le compte du registre fait foi.
+    fuite = getattr(a, "fuite_verifiee", None) or {}
+    if fuite.get("comptes"):
+        parts.append(f"\u2714 HIBP {_ampleur_lisible(int(fuite['comptes']))} comptes")
+    # Recoupement : plusieurs redactions independantes, un seul evenement. Le lecteur voit
+    # tout de suite si l'histoire tient sur une source ou sur cinq.
+    # Corroboration d'infrastructure : poids 1, elle ne change ni le score ni le nombre de
+    # voix independantes. Elle dit seulement qu'une infrastructure liee circule.
+    if a.infra_confirmee:
+        parts.append(a.infra_confirmee)
+    if getattr(a, "voix_independantes", 0) >= 2:
+        parts.append(f"{a.voix_independantes} rédactions")
     # Couverture inhabituelle : plusieurs rédactions en parlent, ce qui explique un score haut
     # même sur une faille ancienne.
     if a.corroborated >= CORROBORATION_MIN:
@@ -8843,6 +10232,10 @@ def render_html(groups: dict[str, list[Article]], errors: list[str],
             )
         else:
             parts.append(f'<h3 style="color:#0275d8">{e(label)}</h3><ul>')
+        if PLAFONDS_DEPASSES.get(source):
+            parts.append('<p style="color:#888;margin:0 0 4px 0"><small>'
+                         f'{PLAFONDS_DEPASSES[source]} more items in this feed, hidden to '
+                         'leave room for verified sources</small></p>')
         for a in articles:
             if a.link in top_links:
                 parts.append(
@@ -9055,6 +10448,9 @@ def render_text(groups: dict[str, list[Article]], errors: list[str],
         label = (f"{source} ({len(articles)}/{total_source})"
                  if len(articles) < total_source else f"{source} ({len(articles)})")
         lines.append(f"\n== {label} ==")
+        if PLAFONDS_DEPASSES.get(source):
+            lines.append(f"  ({PLAFONDS_DEPASSES[source]} avis de plus dans ce flux, masqués pour "
+                         "laisser la place aux sources vérifiées)")
         for a in articles:
             badges, m = _badges(a), _metrics(a)
             qual = _qualifiers(a)
@@ -9344,6 +10740,91 @@ def _write_text_atomic(chemin: Path, contenu: str) -> None:
 
 
 # --- Programme principal -----------------------------------------------------
+#: En dessous, « 5 000 » est souvent un nombre d'essais ou de clients d'un produit : le seuil
+#: garde la mesure pour les vraies fuites de masse.
+AMPLEUR_MINIMUM = _env_int("AMPLEUR_MINIMUM", 10_000, 0)
+#: Nombre eventuellement suivi d'une echelle (« 3 Million », « 13,3 millions », « 850 k »).
+_RE_NOMBRE = re.compile(
+    r"(?P<nombre>\d[\d\s.,]{0,14})\s*"
+    r"(?P<echelle>milliards?|billions?|millions?|milliers?|thousands?|k)?(?![\w])",
+    re.IGNORECASE)
+#: Un identifiant CVE contient des chiffres qui n'annoncent aucune fuite (« CVE-2026-163969 »
+#: donnait 163 969 personnes exposees des que le titre parlait de « users » un peu plus loin).
+_RE_CVE_ID = re.compile(r"\bCVE-\d{4}-\d{4,}\b", re.IGNORECASE)
+#: Ce qui, juste apres, designe des donnees personnelles exposees.
+_RE_UNITE = re.compile(
+    r"\b(personnes?|people|users?|utilisateurs?|comptes?|accounts?|clients?|customers?|"
+    r"records?|enregistrements?|fiches?|dossiers?|doctors?|docteurs?|m[eé]decins?|patients?|"
+    r"employees?|salari[eé]s?|subscribers?|abonn[eé]s?|emails?|e-mails?|adresses|"
+    r"identifiants|credentials|passwords?|mots de passe)\b",
+    re.IGNORECASE)
+_ECHELLES = {"millier": 1_000, "milliers": 1_000, "thousand": 1_000, "thousands": 1_000,
+             "k": 1_000, "million": 1_000_000, "millions": 1_000_000,
+             "milliard": 1_000_000_000, "milliards": 1_000_000_000,
+             "billion": 1_000_000_000, "billions": 1_000_000_000}
+#: Fenetre de lecture apres le nombre : « 3 Million Customer Records » separe le nombre de son
+#: unite par deux mots. Plus loin, le nombre parle d'autre chose.
+AMPLEUR_FENETRE = 42
+
+
+def _nombre_texte(brut: str) -> float | None:
+    """« 13.3 », « 849,845 », « 1 234 567 », « 3,5 » -> nombre."""
+    texte = brut.strip().replace(" ", "").replace("\u00a0", "").rstrip(".,")
+    if not texte or not re.fullmatch(r"[\d.,]+", texte):
+        return None
+    # 849,845 ou 1.234.567 : separateurs de milliers repetes, jamais des decimales.
+    if re.fullmatch(r"\d{1,3}([.,]\d{3})+", texte):
+        return float(re.sub(r"[.,]", "", texte))
+    if "," in texte and "." in texte:
+        texte = texte.replace(".", "").replace(",", ".")
+    else:
+        texte = texte.replace(",", ".")
+    try:
+        return float(texte)
+    except ValueError:
+        # « 7.4.1 » est une version, pas une quantite : on ne devine pas.
+        return None
+
+
+def extraire_ampleur(titre: str) -> int:
+    """Personnes, comptes ou fiches annonces comme exposes dans un titre (0 si muet).
+
+    « Prada Data Breach Allegedly Exposes Over 3 Million Customer Records » -> 3 000 000 ;
+    « ShopWeDo fuite 3 millions de fiches clients » -> 3 000 000. Sert au classement : une
+    fuite de 13 millions de personnes ne doit pas se ranger derriere une alerte de 5 000
+    comptes simplement parce que le poids de la source est le meme.
+    """
+    texte = _RE_CVE_ID.sub(" ", titre or "")
+    meilleur = 0
+    for trouve in _RE_NOMBRE.finditer(texte):
+        valeur = _nombre_texte(trouve.group("nombre"))
+        if valeur is None or valeur < 1:
+            continue
+        echelle = (trouve.group("echelle") or "").lower()
+        if echelle in _ECHELLES:
+            valeur *= _ECHELLES[echelle]
+        fenetre = texte[trouve.end():trouve.end() + AMPLEUR_FENETRE]
+        if not _RE_UNITE.search(fenetre):
+            # « 3,4 % des clients » ou « 25 vulnérabilités » n'annoncent pas une fuite de masse.
+            continue
+        meilleur = max(meilleur, int(valeur))
+    return meilleur
+
+
+def _ampleur_lisible(nombre: int) -> str:
+    """13 300 000 -> « 13,3 M » ; 3 000 000 -> « 3 M » ; 849 845 -> « 850 k »."""
+    def _coupe(valeur: float) -> str:
+        texte = f"{valeur:.1f}".removesuffix(".0")
+        return texte.replace(".", ",")
+    if nombre >= 1_000_000_000:
+        return f"{_coupe(nombre / 1_000_000_000)} Md"
+    if nombre >= 1_000_000:
+        return f"{_coupe(nombre / 1_000_000)} M"
+    if nombre >= 1_000:
+        return f"{nombre // 1_000} k"
+    return str(nombre)
+
+
 def group_articles(results) -> tuple[dict[str, list[Article]], list[str]]:
     """Déduplique (liens et CVE) et regroupe par source. Retourne (groupes, liens_à_mémoriser).
 
@@ -9359,6 +10840,7 @@ def group_articles(results) -> tuple[dict[str, list[Article]], list[str]]:
     # d'un même lien : sinon l'API Ransomware.live, collectée en premier, garde le lien et
     # l'alerte cite une source tierce. Le rapport quotidien garde son ordre d'origine.
     ordonnes.sort(key=lambda a: (a.source in SOURCES_SANS_ALERTE_SEULE,
+                                  a.source not in SOURCES_EN_TETE,
                                   ALERT_MODE and not a.incident_officiel))
     groups: dict[str, list[Article]] = {}
     new_links: list[str] = []
@@ -9406,6 +10888,16 @@ def group_articles(results) -> tuple[dict[str, list[Article]], list[str]]:
         unique.append(a)
     if unique:
         groups[unique[0].source] = unique
+    # Ampleur annoncée par le titre : une fuite de 13 millions de personnes ne doit pas se
+    # ranger derrière une alerte de 5 000 comptes simplement parce que le poids de la source
+    # est le même. Le bonus reste modeste (1 à 3) : il départage, il ne fabrique pas d'alerte.
+    for articles_groupe in groups.values():
+        for a in articles_groupe:
+            a.ampleur = extraire_ampleur(a.title)
+            if a.ampleur < AMPLEUR_MINIMUM:
+                continue
+            a.score += 3 if a.ampleur >= 1_000_000 else (2 if a.ampleur >= 100_000 else 1)
+            a.severity = severity_badge(a.score)
     return groups, new_links
 
 
@@ -9624,6 +11116,213 @@ def collecter_orca_alertes(session) -> tuple[list | None, dict | None, str | Non
     nouvelles.sort(key=lambda a: a.date, reverse=True)
     return nouvelles, {"vus": vus, "anciens": anciens, "initial": False,
                        "version": version, "commit": commit}, None
+
+
+# --- Dossiers d'incident : plusieurs redactions, un seul evenement ------------------------
+# `group_articles` ne deduplique que par lien identique ou par CVE partagee. Deux redactions
+# qui racontent le meme incident avec deux URL differentes restaient donc deux lignes, avec
+# deux scores : mesure du 2 janvier 2027, le kit d'exploitation « d0wnp0ur » apparaissait cinq
+# fois (BleepingComputer, Dark Web Informer, IT-Connect, Security Affairs, The Hacker News) et
+# « nuclei » trois fois, sans qu'aucune ligne ne dise « cinq redactions ».
+#
+# L'inverse est aussi un piege : les agregateurs de fuites (Ransomware.live, RansomLook,
+# Ransomfeed, ThreatCluster) republient la meme revendication depuis la meme source. Comptes
+# naivement, ils feraient une corroboration de trois pour un fait qui n'a qu'une origine.
+DOSSIER_AGREGATEURS = frozenset({
+    SOURCE_RANSOMWARE_API, SOURCE_RANSOMWARE_TAXII, SOURCE_RANSOMLOOK, SOURCE_RANSOMFEED,
+    "ThreatCluster",
+})
+#: Sources qui relaient une autre source sans enquete propre : elles ne comptent pas comme voix.
+DOSSIER_ECHOS = frozenset({"Mastodon (infosec)"})
+#: Types d'evenement. Le type evite de fusionner deux histoires qui parlent de la meme
+#: entreprise pour deux raisons differentes (une fuite et une arrestation, par exemple).
+DOSSIER_TYPES = (
+    ("acces", re.compile(r"(access .{0,20}for sale|initial access|admin access|acces .{0,20}"
+                         r"vendre|auction|enchere|ench\u00e8re|for sale)", re.I)),
+    ("justice", re.compile(r"(arrest|arrested|charged|indicted|sentenced|pleads? guilty|"
+                           r"arrestation|inculp|condamn)", re.I)),
+    ("kit", re.compile(r"(exploit kit|malware|botnet|ddos|stealer|infostealer|campaign|"
+                       r"kit de piratage)", re.I)),
+    ("rancon", re.compile(r"(ransomware|ransom|rancongiciel|claimed by|revendiqu)", re.I)),
+    # Le plus generique en dernier : « One in Three iPhones Exposed as d0wnp0ur Exploit Kit »
+    # parle d'un kit, pas d'une fuite, meme si le titre dit « exposed ».
+    ("fuite", re.compile(r"(data breach|breach|leak|leaked|exposes?|exposure|fuite|"
+                         r"stolen|vol de donn)", re.I)),
+)
+#: Deux types qui racontent le meme incident : une fuite revendiquee par un groupe reste la
+#: meme histoire qu'une fuite constatee. Un kit ou une arrestation, non.
+DOSSIER_FAMILLES_TYPE = {"fuite": "exposition", "rancon": "exposition",
+                         "acces": "acces", "kit": "kit", "justice": "justice"}
+#: Mots capitalises qui ne designent aucune entite : sans cette liste, « Microsoft » ou
+#: « Iran » fusionneraient des dizaines d'histoires sans rapport.
+DOSSIER_MOTS_VIDES = frozenset("""
+microsoft apple google amazon meta iran china russia france germany india japan korea israel
+ukraine europe america american english french german chinese russian iranian the this that
+new data breach leak cyber attack attacker attackers hackers hacker ransomware gang group
+critical zero zero-day patch update warning alert report security research researchers
+million billion people users records customers accounts company companies firm firms
+january february march april may june july august september october november december
+monday tuesday wednesday thursday friday saturday sunday today yesterday week year
+cve nvd cisa cert eu us usa uk eu gdpr sec fbi nato ai llm api ios android windows linux macos
+allegedly reportedly hacked hacking hacked stolen expose exposed exposes exposure leaked leaking
+ecommerce e-commerce platform online unnamed unnamed source sources hackers gang underground
+government ministry authorities police officials unnamed german french saudi italian
+gmbh inc ltd llc corp sa ag bv kg plc pvt company group holdings
+""".split())
+#: Points donnes a un dossier recoupe par plusieurs redactions independantes. Meme bareme que
+#: la corroboration par CVE : deux voix confortent, trois font un vrai probleme.
+DOSSIER_BONUS_DEUX = _env_int("DOSSIER_BONUS_DEUX", 2, 0)
+DOSSIER_BONUS_TROIS = _env_int("DOSSIER_BONUS_TROIS", 3, 0)
+
+
+def _dossier_type(titre: str) -> str:
+    """Type d'evenement annonce par un titre, ou "" s'il n'en annonce aucun.
+
+    L'ordre compte : « AnyDesk admin access ... for sale » est une vente d'acces, pas une fuite,
+    meme si le titre parle de donnees.
+    """
+    for nom, motif in DOSSIER_TYPES:
+        if motif.search(titre or ""):
+            return nom
+    return ""
+
+
+def _dossier_candidats(titre: str) -> list[tuple[str, float]]:
+    """Candidats-entites d'un titre : (cle, marque de distinction).
+
+    Une marque s'ecrit avec une majuscule, ou porte un chiffre (« d0wnp0ur »). Le premier mot
+    n'est pas ecarte d'office — « Prada Data Breach … » commence par son entite — mais il est
+    departage par la rarete, calculee sur tout le rapport : « Allegedly » ou « Critical »
+    apparaissent des dizaines de fois, « Prada » une seule.
+    """
+    candidats: list[tuple[str, float]] = []
+    for mot in re.finditer(r"[A-Za-z0-9][A-Za-z0-9.&'\u2019-]*", titre or ""):
+        brut = mot.group(0)
+        if not (brut[0].isupper() or any(c.isdigit() for c in brut)):
+            continue
+        cle = "".join(re.findall(r"[a-z0-9]", _hibp_ascii(brut).lower()))
+        if len(cle) < 4 or cle in DOSSIER_MOTS_VIDES or cle.isdigit():
+            continue
+        distinction = (2.0 if any(c.isdigit() for c in cle) else 0.0) \
+            + (1.0 if brut[1:] != brut[1:].lower() and brut[1:] != brut[1:].upper() else 0.0) \
+            + min(len(cle), 12) / 12
+        candidats.append((cle, distinction))
+    return candidats
+
+
+def _dossier_entite(titre: str, rarete: dict[str, int] | None = None) -> str:
+    """Entite la plus distinctive du titre (« prada », « d0wnp0ur »), ou "".
+
+    Trois criteres, dans cet ordre : la forme (un nom a chiffres comme « d0wnp0ur », puis un
+    nom en CamelCase comme « AnyDesk »), la rarete sur tout le rapport (« iPhone » revient
+    souvent, « Prada » une fois), enfin la longueur. La rarete seule laissait « iPhone »
+    l'emporter sur « d0wnp0ur » ; la forme seule laissait « Allegedly » l'emporter sur « Prada ».
+    """
+    candidats = _dossier_candidats(titre)
+    if not candidats:
+        return ""
+    def rang(candidat: tuple[str, float]) -> tuple:
+        cle, _ = candidat
+        chiffres = 1 if any(c.isdigit() for c in cle) else 0
+        camel = 1 if re.search(r"[a-z][A-Z]", cle) or re.fullmatch(r"[A-Z]+", cle) else 0
+        return (chiffres, camel, -(rarete.get(cle, 0) if rarete else 0), len(cle))
+    return max(candidats, key=rang)[0]
+
+
+def _dossier_famille(source: str) -> str:
+    """Famille de voix d'une source : les agregateurs de fuites n'en font qu'une."""
+    if source in DOSSIER_AGREGATEURS:
+        return "revendications"
+    return FAMILLES_SOURCES.get(source, source)
+
+
+def regrouper_dossiers(groups: dict[str, list[Article]]) -> int:
+    """Fusionne les articles qui racontent le meme evenement, et compte les voix reelles.
+
+    Un article porteur de CVE garde son sort : la corroboration par CVE existe deja et compte
+    les sources du meme identifiant. Ici on traite ce qu'aucune CVE ne relie : fuites,
+    revendications, ventes d'acces, kits d'exploitation, arrestations.
+
+    Retourne le nombre d'articles replies dans un dossier.
+    """
+    # Rarete des entites sur tout le rapport : « Allegedly » apparait partout, « Prada » une
+    # fois. Sans cette mesure, le premier mot capitalise d'un titre gagnait la place.
+    rarete: dict[str, int] = {}
+    for articles in groups.values():
+        for a in articles:
+            if a.cves:
+                continue
+            for cle, _ in _dossier_candidats(a.title):
+                rarete[cle] = rarete.get(cle, 0) + 1
+
+    dossiers: dict[tuple[str, str], list[Article]] = {}
+    for articles in groups.values():
+        for a in articles:
+            if a.cves:
+                continue
+            if a.source in DOSSIER_AGREGATEURS:
+                # Chez les agregateurs, l'entite est la victime (« astino berhad »), pas le
+                # groupe qui revendique : c'est elle qui doit rapprocher deux fuites.
+                victime = victim_key(a.title)
+                if not victime:
+                    continue
+                dossiers.setdefault(("victime:" + victime, "revendications"), []).append(a)
+                continue
+            entite = _dossier_entite(a.title, rarete)
+            sorte = DOSSIER_FAMILLES_TYPE.get(_dossier_type(a.title), "")
+            if not entite or not sorte:
+                continue
+            dossiers.setdefault((entite, sorte), []).append(a)
+
+    replies = 0
+    for (entite, sorte), membres in dossiers.items():
+        if len(membres) < 2:
+            # Une seule redaction : rien a confirmer, mais le dossier reste nomme pour que le
+            # lecteur voie qu'il n'y a qu'une voix (et non trois agregateurs pour un fait).
+            membres[0].dossier = f"{entite.replace('victime:', '')} / {sorte}"
+            membres[0].voix_independantes = 0 if membres[0].source in DOSSIER_ECHOS else 1
+            continue
+        # Le gardien : la meilleure note parmi les voix reelles. Une echo (Mastodon) ne devient
+        # jamais le representant d'un evenement qu'elle relaie.
+        reels = [a for a in membres if a.source not in DOSSIER_ECHOS] or membres
+        gardien = max(reels, key=lambda a: (bool(a.fuite_verifiee), a.score, a.date))
+        familles = {_dossier_famille(a.source) for a in membres if a.source not in DOSSIER_ECHOS}
+        gardien.dossier = f"{entite.replace('victime:', '')} / {sorte}"
+        gardien.voix_independantes = len(familles)
+        for a in membres:
+            if a is gardien:
+                continue
+            if a.source != gardien.source and all(
+                    s != a.source for s, _ in gardien.also_covered):
+                gardien.also_covered.append((a.source, a.link))
+            for src, lien in a.also_covered:      # les replis d'un repli ne sont pas perdus
+                if src != gardien.source and all(s != src for s, _ in gardien.also_covered):
+                    gardien.also_covered.append((src, lien))
+            for articles in groups.values():
+                if a in articles:
+                    articles.remove(a)
+                    break
+            replies += 1
+
+    # Un groupe dont tous les articles ont ete replies ailleurs ne doit pas rester : le rendu
+    # lit `kv[1][0].category` pour l'ordre des rubriques, et une liste vide le faisait echouer
+    # (IndexError sur list index out of range, aperçu du 2 janvier 2027).
+    for nom in [n for n, arts in groups.items() if not arts]:
+        del groups[nom]
+
+    for articles in groups.values():
+        for a in articles:
+            if a.voix_independantes >= 3:
+                a.score += DOSSIER_BONUS_TROIS
+            elif a.voix_independantes == 2:
+                a.score += DOSSIER_BONUS_DEUX
+            if a.voix_independantes >= 2:
+                a.severity = severity_badge(a.score)
+        articles.sort(key=lambda x: (x.score, x.volume, x.date), reverse=True)
+    if replies:
+        log.info("Dossiers: %d article(s) replie(s), %d dossier(s) a 2 voix ou plus", replies,
+                 sum(1 for arts in groups.values() for a in arts if a.voix_independantes >= 2))
+    return replies
 
 
 def apply_corroboration(groups: dict[str, list[Article]],
@@ -10156,8 +11855,11 @@ def _preview_state():
     """
     ancien = os.getcwd()
     with tempfile.TemporaryDirectory(prefix="veille-apercu-") as tmp:
+        # CVE List comprise : sans sa memoire de tete, l'apercu repart en amorcage a chaque
+        # fois et ne montre jamais la rubrique, alors que le rapport du matin la contient.
         for nom in (SEEN_FILE, DB_FILE, KEV_CACHE_FILE, METASPLOIT_CACHE_FILE,
-                    SSVC_CACHE_FILE, ALERT_FILE, VULDB_STATE_FILE):
+                    SSVC_CACHE_FILE, ALERT_FILE, VULDB_STATE_FILE, CVE_LIST_STATE_FILE,
+                    HIBP_CACHE_FILE):
             source = Path(nom)
             if source.exists():
                 shutil.copy2(source, Path(tmp) / source.name)
@@ -10256,6 +11958,10 @@ def _appel_collect_malwarebazaar(session, since, seen):
     return collect_malwarebazaar(session, since, seen)
 
 
+def _appel_collect_ips(session, since, seen):
+    return collect_fortiguard_ips(session, since, seen)
+
+
 def _appel_collect_otx_pulses(session, since, seen):
     return collect_otx_pulses(session, since, seen)
 
@@ -10266,6 +11972,9 @@ def _appel_collect_vuldb_critical(session, since, seen):
 
 COLLECTEURS = (
     (SOURCE_KEV, lambda session, since, seen: collect_cisa_kev(session, seen)),
+    # Avant GitHub Advisory : a lien identique, `group_articles` garde le premier arrive.
+    # L'avis Patchstack devient donc le representant, et sa copie GHSA le confirme.
+    (SOURCE_PATCHSTACK, lambda session, since, seen: collect_patchstack_cna(session, since)),
     (SOURCE_GITHUB, lambda session, since, seen: collect_github_advisories(session, since)),
     (SOURCE_RANSOMWARE_API,
      lambda session, since, seen: collect_ransomware_victims(session, since)),
@@ -10282,8 +11991,12 @@ COLLECTEURS = (
     (SOURCE_SIEMENS, lambda session, since, seen: collect_siemens(session, since)),
     (SOURCE_EDGAR, lambda session, since, seen: collect_edgar_item_105(session, since)),
     (SOURCE_NVD, lambda session, since, seen: collect_nvd_vendors(session, since)),
+    (SOURCE_IPS, _appel_collect_ips),
     (SOURCE_METASPLOIT, lambda session, since, seen: collect_metasploit_cves(session)),
     (SOURCE_GCP, lambda session, since, seen: collect_gcp(session, since)),
+    # En dernier : son lien (cve.org) differe de celui des autres sources, mais un article
+    # dont toutes les CVE sont deja connues se replie sur les precedents.
+    (SOURCE_CVE_LIST, lambda session, since, seen: collect_cve_list(session, since)),
 )
 
 
@@ -10294,6 +12007,9 @@ def collecter_apis(session: requests.Session, since: datetime,
     Frontiere de fiabilite unique : chaque collecteur est appele sous le meme `except`, et le
     nom qui part au journal et dans le bandeau est celui de la table.
     """
+    # Chaque passage repart de pages fraiches : le cache ne sert qu'a eviter le doublon
+    # entre deux sources qui lisent les memes pages (GitHub Advisory et la CNA Patchstack).
+    _GHSA_MEMO.clear()
     resultats: list[tuple[list[Article], str | None]] = []
     a_tenter: list[tuple[str, object]] = []
     for nom, fonction in COLLECTEURS:
@@ -10368,6 +12084,48 @@ def _rendre_rapport_borne(groups: dict[str, list[Article]], errors,
     return html_report, text_report, limite, html_size, text_size
 
 
+def archiver_rapport(jour: str, html_report: str, text_report: str,
+                     partage: dict | None = None) -> list[Path]:
+    """Écrit le rapport envoyé dans l'archive du jour, puis purge les vieux fichiers.
+
+    Trois fichiers, un contrat : `archive/AAAA-MM-JJ.html` (le corps HTML de la page),
+    `.txt` (le digest que le titre et les compteurs viennent de lire) et
+    `.partage.json` (la sélection et les textes calculés par le moteur). Le dépôt
+    SecDailyBrief-social les lit tels quels pour rendre la page publique du jour, sans
+    rien recalculer — donc la page dit exactement ce que le courriel disait.
+
+    Rien ici n'est indispensable au passage : un disque plein ou un dossier en lecture
+    seule doit laisser le rapport partir quand même, d'où l'appel sous `try` par l'appelant.
+    """
+    dossier = Path(ARCHIVE_DIR)
+    dossier.mkdir(parents=True, exist_ok=True)
+    ecrits = []
+    for extension, contenu in ((".html", html_report), (".txt", text_report)):
+        chemin = dossier / f"{jour}{extension}"
+        _write_text_atomic(chemin, contenu)
+        ecrits.append(chemin)
+    if partage is not None:
+        chemin = dossier / f"{jour}.partage.json"
+        _write_json_atomic(chemin, partage)
+        ecrits.append(chemin)
+    # Purge : seuls les noms qui sont de vraies dates sont candidats, et l'âge se compte en
+    # jours de calendrier — un fichier d'un autre nom n'est jamais touché.
+    limite = datetime.now(timezone.utc).date() - timedelta(days=ARCHIVE_JOURS)
+    for chemin in dossier.iterdir():
+        if not chemin.is_file():
+            continue
+        try:
+            quand = datetime.strptime(chemin.name[:10], "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        if quand < limite:
+            try:
+                chemin.unlink()
+            except OSError as exc:
+                log.warning("Purge de l'archive impossible pour %s : %s", chemin, exc)
+    return ecrits
+
+
 def main() -> int:
     _evenement_debut("preview" if PREVIEW else "daily")
     code = 1
@@ -10424,6 +12182,12 @@ def _main_sous_verrou() -> int:
                 lambda s: collect_source(s, since, seen),
                 [s for s in RSS_SOURCES if not s.get("disabled")]))
         orca_articles, orca_etat, orca_erreur = collecter_orca(session)
+        # Referentiel de fin de support : hors compteur, aucune alerte, jamais bloquant.
+        try:
+            eol_articles = collecter_fin_de_support(session, datetime.now(timezone.utc))
+        except Exception as exc:  # noqa: BLE001 - un referentiel absent ne perd aucun article
+            eol_articles = []
+            log.warning("%s: collecte ignoree (%s)", SOURCE_EOL, type(exc).__name__)
         if orca_erreur:
             errors_orca = [orca_erreur]
         else:
@@ -10456,6 +12220,18 @@ def _main_sous_verrou() -> int:
         except Exception as exc:  # noqa: BLE001
             log.warning("EPSS/CVSS enrichment skipped: %s", exc)
         apply_corroboration(groups, cve_sources)
+        # Verification des fuites annoncees contre le registre Have I Been Pwned : une
+        # annonce non verifiee reste une annonce, une fuite averee porte son compte exact.
+        try:
+            verifier_fuites_hibp(session, groups)
+        except Exception as exc:  # noqa: BLE001 - une verification ratee n'empeche pas le rapport
+            log.warning("%s: verification impossible (%s)", SOURCE_HIBP, type(exc).__name__)
+        # Plusieurs redactions, un seul evenement : une ligne et un compteur de voix, au lieu
+        # de cinq lignes qui se repondent sans se confirmer.
+        try:
+            regrouper_dossiers(groups)
+        except Exception as exc:  # noqa: BLE001 - un regroupement rate ne perd aucun article
+            log.warning("Dossiers: regroupement impossible (%s)", type(exc).__name__)
         try:
             enrichir_ssvc(session, groups)
         except Exception as exc:  # noqa: BLE001 - enrichissement : jamais bloquant
@@ -10464,6 +12240,9 @@ def _main_sous_verrou() -> int:
         if orca_articles:
             groups[SOURCE_ORCA] = orca_articles
             new_links.extend(a.link for a in orca_articles)
+        if eol_articles:
+            groups[SOURCE_EOL] = eol_articles
+            new_links.extend(a.link for a in eol_articles)
         groups = dict(sorted(groups.items(), key=lambda kv: CATEGORY_ORDER.index(kv[1][0].category)))
 
         reminders: list[dict] = []
@@ -10585,6 +12364,14 @@ def _main_sous_verrou() -> int:
             # Le serveur a peut-etre accepte le message : renvoyer demain risquerait
             # un doublon. On marque la journee comme faite, et on le dit.
             log.error("E-mail : %s ; le rapport ne sera pas renvoye automatiquement", exc)
+        # Archive du rapport envoyé : la page sociale du jour y lira le corps, le digest et
+        # les textes de partage. Sous `try` : une archive manquante ne justifie pas de perdre
+        # le passage, mais elle est signalée.
+        try:
+            archiver_rapport(today, html_report, text_report,
+                             construire_partage(groups, max_articles=email_limit, jour=today))
+        except OSError as exc:
+            log.warning("Archive du rapport %s non écrite : %s", today, exc)
         _marquer_journee(conn, today)   # la base, et le marqueur qui la double
 
         # On ne mémorise qu'APRÈS un envoi réussi : si l'envoi échoue, rien n'est perdu.
@@ -10863,6 +12650,7 @@ def _ip_litterale(hote: str):
     try:
         return ipaddress.ip_address(hote)
     except ValueError:
+        # Pas un literal direct : on essaie plus bas la notation courte (127.1, 2130706433).
         pass
     try:
         return ipaddress.IPv4Address(socket.inet_aton(hote))
@@ -12027,6 +13815,14 @@ def _main_alert_sous_verrou() -> int:
                 conn.close()
         # Mêmes enrichissements et même ordre que le rapport quotidien avant de décider.
         apply_corroboration(candidates, cve_sources)
+        # Meme ordre que le rapport : verification du registre, puis dossiers. Sans cela, cinq
+        # redactions racontant le meme kit d'exploitation envoyaient cinq alertes.
+        for etape in (lambda: verifier_fuites_hibp(session, candidates, reseau=False),
+                      lambda: regrouper_dossiers(candidates)):
+            try:
+                etape()
+            except Exception as exc:  # noqa: BLE001 - jamais bloquant pour l'alerte
+                log.warning("Alert: enrichissement ignore (%s)", type(exc).__name__)
         try:
             enrichir_ssvc(session, candidates)
         except Exception as exc:  # noqa: BLE001 - enrichissement : jamais bloquant
@@ -12034,6 +13830,12 @@ def _main_alert_sous_verrou() -> int:
 
     appliquer_score_fantome(candidates)
     majors = choose_alerts(candidates, known)
+    # Corroboration d'infrastructure sur les seules alertes retenues : au plus six requetes,
+    # jamais bloquant, et jamais de silence transforme en alerte.
+    try:
+        corroborer_infrastructure(session, majors)
+    except Exception as exc:  # noqa: BLE001 - corroboration : poids 1, jamais bloquante
+        log.warning("%s: corroboration ignoree (%s)", SOURCE_THREATFOX, type(exc).__name__)
     log.info("Alert: %d candidate(s) examined, %d major(s) not yet reported (threshold %d)",
              sum(len(x) for x in candidates.values()), len(majors), ALERT_THRESHOLD)
     for a in majors:
@@ -12239,6 +14041,57 @@ def main_vuldb() -> int:
     return code
 
 
+def _jours_essai_edgar(arguments: list[str]) -> int:
+    """Nombre de jours demandé après ``--essai-edgar``, ou la fenêtre par défaut.
+
+    L'option est nue (`--essai-edgar`) ou suivie d'un entier. Un argument qui n'est pas un
+    entier est refusé plutôt qu'ignoré : un essai qui lit silencieusement une autre fenêtre
+    que celle demandée ferait douter du moteur, pas de la ligne de commande.
+    """
+    if "--essai-edgar" not in arguments:
+        return EDGAR_DAYS
+    reste = arguments[arguments.index("--essai-edgar") + 1:]
+    if not reste:
+        return EDGAR_DAYS
+    try:
+        jours = int(reste[0])
+    except ValueError:
+        raise SystemExit("--essai-edgar attend un nombre de jours, par exemple : "
+                         "--essai-edgar 7") from None
+    if not 1 <= jours <= 365:
+        raise SystemExit("--essai-edgar attend un nombre de jours entre 1 et 365")
+    return jours
+
+
+def main_essai_edgar(jours: int | None = None,
+                     session: requests.Session | None = None) -> int:
+    """Entrée du mode ``--essai-edgar`` : le collecteur SEC seul, sans rien écrire.
+
+    Mesure un doute précis — « la source EDGAR répond-elle, avec cet agent ? » — sans
+    configuration SMTP, sans base, sans verrou et sans toucher à l'état : c'est une lecture,
+    pas un passage de veille. Le plancher `EDGAR_DAYS` s'applique comme ailleurs : un essai
+    ne ment pas sur la fenêtre qu'un vrai passage lirait.
+    """
+    fenetre = EDGAR_DAYS if jours is None else jours
+    maintenant = datetime.now(timezone.utc)
+    depuis = maintenant - timedelta(days=fenetre)
+    # L'adresse de contact est une donnée personnelle : elle n'est pas imprimée, seule sa
+    # présence est dite. Un essai lancé depuis la CI écrirait sinon l'adresse dans un journal
+    # public, alors que l'en-tête HTTP, lui, ne sort que vers la SEC.
+    if agent_declare() is None:
+        print("agent déclaré  : aucun contact (EMAIL_USER absent) — repli sur le lecteur de flux")
+    else:
+        print(f"agent déclaré  : {AGENT_PRODUIT}/{AGENT_DECLARE_VERSION} (contact déclaré : oui)")
+    print(f"fenêtre        : {depuis:%Y-%m-%d} → {maintenant:%Y-%m-%d} ({fenetre} j)")
+    articles, erreur = collect_edgar_item_105(session or create_session(), depuis)
+    print(f"erreur         : {erreur or 'aucune'}")
+    print(f"dépôts retenus : {len(articles)}")
+    for article in articles:
+        print(f"  · {article.date:%Y-%m-%d} — {article.title}")
+        print(f"    {article.link}")
+    return 0 if erreur is None else 1
+
+
 if __name__ == "__main__":
     if "--check-feeds" in sys.argv:
         sys.exit(check_feeds())
@@ -12246,6 +14099,8 @@ if __name__ == "__main__":
         sys.exit(check_country_links())
     if "--vuldb" in sys.argv[1:]:
         sys.exit(main_vuldb())
+    if "--essai-edgar" in sys.argv[1:]:
+        sys.exit(main_essai_edgar(_jours_essai_edgar(sys.argv[1:])))
     if PREVIEW:
         # La copie jetable doit exister avant l'ouverture de la base : main() la lit d'entrée.
         with _preview_state():

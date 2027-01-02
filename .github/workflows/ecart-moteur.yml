@@ -1,0 +1,41 @@
+name: ecart-moteur
+
+# Le moteur bouge plusieurs fois par jour ; la copie epinglee ici ne bouge que sur decision.
+# Ce controle est un workflow a part, et pas une etape de `tests` : une CI principale rouge en
+# permanence n'apprendrait plus rien. Ici, le rouge veut dire une seule chose — le pin a
+# prendre du retard — et il donne la commande exacte qui le remet a jour.
+#
+# Aucun jeton secret n'est utilise : le depot du moteur est public, l'API se lit sans jeton et
+# un jeton de ce depot-la ne vaut rien pour l'autre. Une lecture non authentifiee suffit pour
+# trois appels par jour.
+
+on:
+  schedule:
+    - cron: "0 6 * * *"   # une fois par jour, avant la veille du matin
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ecart:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # Le fichier local est-il intact ? (empreinte et taille contre le verrou)
+      - name: Integrite du fichier epingle
+        run: python tools/fetch_engine.py --verify
+
+      # Est-il encore d'actualite ? (le pin est-il la tete de main du moteur)
+      - name: Ecart avec la tete du moteur
+        run: python tools/fetch_engine.py --ecart

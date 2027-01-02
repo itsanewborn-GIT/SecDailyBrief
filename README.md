@@ -6,7 +6,7 @@
 [![platforms](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-informational)](#installation)
 [![languages](https://img.shields.io/badge/interface-9%20languages-informational)](#what-it-does)
 
-**208 sources catalogued, up to 206 attempted, one e-mail out. Every line traced to its source.**
+**214 sources catalogued, up to 212 attempted, one e-mail out. Every line traced to its source.**
 
 ![The control panel](docs/panel.png)
 
@@ -26,7 +26,7 @@
 
 ## What it does
 
-- **208 sources** catalogued (190 feeds and 18 API collectors), **up to 206 attempted** in a fully configured run (two feeds are voluntarily disabled: CERT Santé temporarily and NÚKIB in offline observation; FrenchBreaches keeps its main feed with an official blog fallback; four API collectors wait for optional keys and the optional VulDB RSS monitor is off by default). The report denominator counts only the sources actually attempted. Includes CERT and public-authority advisory feeds such as CERT-FR,
+- **214 sources** catalogued (193 feeds and 21 API collectors), **up to 212 attempted** in a fully configured run (two feeds are voluntarily disabled: CERT Santé temporarily and NÚKIB in offline observation; FrenchBreaches keeps its main feed with an official blog fallback; four API collectors wait for optional keys and the optional VulDB RSS monitor is off by default). The report denominator counts only the sources actually attempted. Includes CERT and public-authority advisory feeds such as CERT-FR,
   CERT-EU, NCSC, BSI, CSIRT Italia, INCIBE, CERT.at, NSM, NCSC-FI, NKI, DNSC, SK-CERT and more.
   Foreign advisory titles are **translated to English** by tables written from real titles, not
   guessed vocabulary.
@@ -99,7 +99,7 @@
 
 The engine itself lives in [`Sec_Daily_report-`](https://github.com/itsanewborn-GIT/Sec_Daily_report-)
 and is used here **without modifying it**: fetched at a pinned commit, checksummed, and
-configured from the outside. [`SOURCES.md`](https://github.com/itsanewborn-GIT/Sec_Daily_report-/blob/8ae4ba1a75f2e59bcf72501d3558f06ecbfbc539/SOURCES.md)
+configured from the outside. [`SOURCES.md`](https://github.com/itsanewborn-GIT/Sec_Daily_report-/blob/2eec514e642ba8c4b71cf4617438e96ec2a95dc9/SOURCES.md)
 lists every source, and every candidate examined and refused with its measurements.
 
 The program does not run continuously: it wakes up, works for three to six minutes, then

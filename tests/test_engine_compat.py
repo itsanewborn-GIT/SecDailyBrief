@@ -1169,9 +1169,10 @@ def test_la_copie_vendorisee_porte_le_repli_frenchbreaches_et_reactive_zataz():
     assert french["url_secours"] == "https://frenchbreaches.com/blog/feed.xml"
     assert not french.get("disabled")
     assert not zataz.get("disabled")
-    # 190 flux déclarés, dont CERT Santé désactivée : 189 actifs, EDGAR étant passé au
-    # collecteur (`collect_edgar_item_105`) et ne comptant donc plus parmi les flux.
-    assert len(actifs) == 188
+    # 193 flux déclarés, dont CERT Santé et NÚKIB désactivées : 191 actifs, EDGAR étant passé
+    # au collecteur (`collect_edgar_item_105`) et ne comptant donc plus parmi les flux.
+    # Catalogue du moteur épinglé au 2 janvier 2027 (`2eec514`).
+    assert len(actifs) == 191
     assert "Zataz" in {s["name"] for s in actifs}
     threat = next(s for s in veille.RSS_SOURCES if s["name"] == veille.SOURCE_THREATCLUSTER)
     assert threat["url"] == "https://threatcluster.io/dark-web/feed.xml"
@@ -1200,7 +1201,7 @@ def test_la_copie_vendorisee_porte_le_collecteur_vuldb_optionnel_sans_credit():
     assert veille.VULDB_RETENTION_HOURS == 72 and veille.VULDB_STATE_MAX == 4000
     assert veille.VULDB_MAX_RESPONSE == 524_288
     assert veille.VULDB_STATE_VERSION == 1
-    assert veille.EXTRA_SOURCES == 18          # SEC EDGAR est un collecteur depuis le 1/1/2027
+    assert veille.EXTRA_SOURCES == 21          # SEC EDGAR est un collecteur depuis le 1/1/2027
     assert veille.SOURCE_VULDB in veille.EXTRA_SOURCE_NAMES
     assert veille.SOURCE_VULDB in {nom for nom, _ in veille.COLLECTEURS}
     assert veille.SOURCE_WEIGHTS[veille.SOURCE_VULDB] == 1
