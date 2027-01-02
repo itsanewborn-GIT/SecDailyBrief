@@ -281,3 +281,31 @@ laisser en l'état pour le moment** et de consigner ici ce qui reste à surveill
   celle du rapport (27 h), donc rien avant.
   **Reste ouvert** : l'idée 3 du canal `DWI_CVE_Alerts` (corrélation attaque ↔ CVE du jour)
   attend toujours une décision du propriétaire.
+- [x] **Alertes trop lentes : la planification de GitHub était la panne (2 janvier).** Le
+  propriétaire n'avait « plus rien reçu depuis 3 heures » sur Telegram, mail et Bluesky.
+  Diagnostic mesuré : `alerte.yml` demande un passage horaire (`17 * * * *`), GitHub n'en a
+  déclenché que **3 sur 24** dans les dernières 24 h (dernier à 07:42, puis 08:17, 09:17, 10:17
+  et 11:17 jamais lancés), et les trois crons du rapport quotidien arrivent chaque jour avec
+  ~8 h de retard (05:58 → 13:36). Dépôt public, workflows tous `active`, aucune minute
+  épuisée, aucune exécution en file : c'est la planification « best-effort » de GitHub.
+  Les canaux, eux, n'étaient pas en cause : le dernier contenu livré datait de 09:08
+  (`CVE-2026-156503`, Bluesky + Telegram) et le passage de 09:31 avait examiné 41 candidats
+  sans en trouver un seul au-dessus du seuil de 14 — silence normal, mais **sans personne pour
+  aller voir** ensuite. Rien n'est perdu pour autant : la fenêtre d'alerte est de 8 h et
+  `alertes_envoyees.json` déduplique, donc un créneau manqué est rattrapé au suivant.
+  **Corrigé par une chaîne auto-entretenue** : chaque passage d'alerte, à sa fin, programme le
+  suivant (`relance.yml` : ~10 min d'attente + ~2 à 7 min de collecte, soit un passage toutes
+  les ~13 min au lieu d'un hypothétique heure). Deux détails appris à l'essai, tous deux
+  corrigés : `workflow_run` ne réveille rien quand le passage a été lancé avec le
+  `GITHUB_TOKEN` du dépôt (l'alerte de 11:42, finie à 11:49, n'a déclenché ni relance ni page
+  sociale) — d'où le job `enchainer` qui programme explicitement ; et `gh workflow run` exige
+  `--repo` hors dépôt extrait. Garde anti-emballement : on ne programme rien si un passage est
+  déjà en file ou en cours. Le cron horaire reste en filet.
+  **À contrôler** : que la cadence tienne sur 24 h (≈ 110 passages/jour, 214 sources
+  interrogées à chacun — les quotas GitHub et NVD sont larges, la courtoisie envers les
+  éditeurs l'est moins), et que la page sociale déclenchée à chaque passage ne republie jamais
+  deux fois le même post (elle s'appuie sur `state/publications.json`).
+  **Reste à faire, côté propriétaire** : définir le secret `HEALTHCHECK_URL_ALERTE` (le
+  garde-fou existe dans `alerte.yml` mais s'arrête sur « non défini : ping ignoré ») pour être
+  prévenu si la chaîne casse complètement ; et vérifier en conditions réelles le déclenchement
+  du rapport quotidien par la relance après 06:00 (code écrit, jamais encore exercé un matin).
