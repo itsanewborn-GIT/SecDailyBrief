@@ -15,7 +15,9 @@ RACINE = Path(__file__).resolve().parents[1]
 DOCUMENTS = [RACINE / "README.md", *sorted((RACINE / "docs").glob("*.md"))]
 #: Documents cités par nom mais qui ne vivent pas ici : `SOURCES.md` dans le dépôt du moteur,
 #: `AGENTS.md` à la racine du workspace (règle de travail, hors des deux dépôts).
-EXTERNES = {"SOURCES.md", "AGENTS.md"}
+# Documents qui vivent dans le dépôt du moteur, pas ici : EDITION.md y décrit le contrat de
+# l'édition JSON que le lecteur consommera (moteur 638f0e6, 2 janvier 2027).
+EXTERNES = {"SOURCES.md", "AGENTS.md", "EDITION.md"}
 
 LIEN = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 CODE_DOCS = re.compile(r"`(docs/[A-Za-z0-9_.-]+\.md)(?::(\d+))?`")

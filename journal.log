@@ -5896,3 +5896,541 @@ AttributeError: 'object' object has no attribute 'get'
 2027-01-02 16:18:23 WARNING Une autre execution est deja en cours.
 2027-01-02 16:18:23 ERROR Echec du moteur : ***
 2027-01-02 16:18:23 ERROR Echec du moteur : ***
+2027-01-02 16:27:23 WARNING Comparaison des scores fantomes impossible : no such table: scores_fantomes
+2027-01-02 16:27:23 WARNING Comparaison des scores fantomes impossible : no such table: scores_fantomes
+2027-01-02 16:27:23 WARNING Comparaison des scores fantomes impossible : no such table: scores_fantomes
+2027-01-02 16:27:23 WARNING Comparaison des scores fantomes impossible : no such table: scores_fantomes
+2027-01-02 16:27:23 ERROR Moteur refuse : empreinte differente
+2027-01-02 16:27:23 ERROR Moteur refuse : empreinte differente
+2027-01-02 16:27:26 ERROR Patchstack (CNA): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12082, in <lambda>
+    (SOURCE_PATCHSTACK, lambda session, since, seen: collect_patchstack_cna(session, since)),
+                                                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 8082, in collect_patchstack_cna
+    lot = _github_advisories(
+        session, url, {"per_page": 100, "page": page, "published": jour}, entetes)
+  File "/home/user/app/vendor/veille.py", line 7775, in _github_advisories
+    r = session.get(url, params=parametres, timeout=TIMEOUT, headers=entetes, stream=True)
+        ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR Patchstack (CNA): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12082, in <lambda>
+    (SOURCE_PATCHSTACK, lambda session, since, seen: collect_patchstack_cna(session, since)),
+                                                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 8082, in collect_patchstack_cna
+    lot = _github_advisories(
+        session, url, {"per_page": 100, "page": page, "published": jour}, entetes)
+  File "/home/user/app/vendor/veille.py", line 7775, in _github_advisories
+    r = session.get(url, params=parametres, timeout=TIMEOUT, headers=entetes, stream=True)
+        ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING RansomLook: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING RansomLook: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Ransomfeed.it: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Siemens ProductCERT: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Ransomfeed.it: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Siemens ProductCERT: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING SEC EDGAR 8-K (Item 1.05): aucun contact à déclarer (EMAIL_USER absent) ; efts.sec.gov refuse les outils non déclarés et répondra probablement 403
+2027-01-02 16:27:26 WARNING SEC EDGAR 8-K (Item 1.05): aucun contact à déclarer (EMAIL_USER absent) ; efts.sec.gov refuse les outils non déclarés et répondra probablement 403
+2027-01-02 16:27:26 ERROR FortiGuard IPS (signatures): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12067, in _appel_collect_ips
+    return collect_fortiguard_ips(session, since, seen)
+  File "/home/user/app/vendor/veille.py", line 6442, in collect_fortiguard_ips
+    reponse = fetch_feed(session, IPS_RSS_URL, plafond=IPS_MAX_RESPONSE)
+  File "/home/user/app/vendor/veille.py", line 4232, in fetch_feed
+    return _essai({"Accept": _FEED_ACCEPT})
+  File "/home/user/app/vendor/veille.py", line 4225, in _essai
+    reponse = _get_publique(session, url, timeout=TIMEOUT, stream=True,
+                            headers=entetes)
+  File "/home/user/app/vendor/veille.py", line 12969, in _get_publique
+    reponse = session.get(cible, allow_redirects=False, **options_courantes)
+              ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR FortiGuard IPS (signatures): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12067, in _appel_collect_ips
+    return collect_fortiguard_ips(session, since, seen)
+  File "/home/user/app/vendor/veille.py", line 6442, in collect_fortiguard_ips
+    reponse = fetch_feed(session, IPS_RSS_URL, plafond=IPS_MAX_RESPONSE)
+  File "/home/user/app/vendor/veille.py", line 4232, in fetch_feed
+    return _essai({"Accept": _FEED_ACCEPT})
+  File "/home/user/app/vendor/veille.py", line 4225, in _essai
+    reponse = _get_publique(session, url, timeout=TIMEOUT, stream=True,
+                            headers=entetes)
+  File "/home/user/app/vendor/veille.py", line 12969, in _get_publique
+    reponse = session.get(cible, allow_redirects=False, **options_courantes)
+              ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR CVE List (cvelistV5): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12104, in <lambda>
+    (SOURCE_CVE_LIST, lambda session, since, seen: collect_cve_list(session, since)),
+                                                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 8363, in collect_cve_list
+    commits = _cve_list_commits(session, entetes, depuis)
+  File "/home/user/app/vendor/veille.py", line 8322, in _cve_list_commits
+    reponse = session.get(CVE_LIST_COMMITS_API, headers=entetes, stream=True, timeout=TIMEOUT,
+              ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING SEC EDGAR 8-K (Item 1.05): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR CVE List (cvelistV5): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12104, in <lambda>
+    (SOURCE_CVE_LIST, lambda session, since, seen: collect_cve_list(session, since)),
+                                                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 8363, in collect_cve_list
+    commits = _cve_list_commits(session, entetes, depuis)
+  File "/home/user/app/vendor/veille.py", line 8322, in _cve_list_commits
+    reponse = session.get(CVE_LIST_COMMITS_API, headers=entetes, stream=True, timeout=TIMEOUT,
+              ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING SEC EDGAR 8-K (Item 1.05): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING CIRCL sightings (exploited): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING CIRCL sightings (exploited): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING CIRCL sightings (published-proof-of-concept): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING CIRCL sightings (published-proof-of-concept): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Orca alertes : Orca: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Orca alertes : Orca: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR Alerte non livree : aucun canal n'a repondu, etat non memorise
+2027-01-02 16:27:26 ERROR Alerte non livree : aucun canal n'a repondu, etat non memorise
+2027-01-02 16:27:26 WARNING RansomLook: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING RansomLook: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR Patchstack (CNA): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12082, in <lambda>
+    (SOURCE_PATCHSTACK, lambda session, since, seen: collect_patchstack_cna(session, since)),
+                                                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 8082, in collect_patchstack_cna
+    lot = _github_advisories(
+        session, url, {"per_page": 100, "page": page, "published": jour}, entetes)
+  File "/home/user/app/vendor/veille.py", line 7775, in _github_advisories
+    r = session.get(url, params=parametres, timeout=TIMEOUT, headers=entetes, stream=True)
+        ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR Patchstack (CNA): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12082, in <lambda>
+    (SOURCE_PATCHSTACK, lambda session, since, seen: collect_patchstack_cna(session, since)),
+                                                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 8082, in collect_patchstack_cna
+    lot = _github_advisories(
+        session, url, {"per_page": 100, "page": page, "published": jour}, entetes)
+  File "/home/user/app/vendor/veille.py", line 7775, in _github_advisories
+    r = session.get(url, params=parametres, timeout=TIMEOUT, headers=entetes, stream=True)
+        ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Ransomfeed.it: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Ransomfeed.it: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR FortiGuard IPS (signatures): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12067, in _appel_collect_ips
+    return collect_fortiguard_ips(session, since, seen)
+  File "/home/user/app/vendor/veille.py", line 6442, in collect_fortiguard_ips
+    reponse = fetch_feed(session, IPS_RSS_URL, plafond=IPS_MAX_RESPONSE)
+  File "/home/user/app/vendor/veille.py", line 4232, in fetch_feed
+    return _essai({"Accept": _FEED_ACCEPT})
+  File "/home/user/app/vendor/veille.py", line 4225, in _essai
+    reponse = _get_publique(session, url, timeout=TIMEOUT, stream=True,
+                            headers=entetes)
+  File "/home/user/app/vendor/veille.py", line 12969, in _get_publique
+    reponse = session.get(cible, allow_redirects=False, **options_courantes)
+              ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR FortiGuard IPS (signatures): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12067, in _appel_collect_ips
+    return collect_fortiguard_ips(session, since, seen)
+  File "/home/user/app/vendor/veille.py", line 6442, in collect_fortiguard_ips
+    reponse = fetch_feed(session, IPS_RSS_URL, plafond=IPS_MAX_RESPONSE)
+  File "/home/user/app/vendor/veille.py", line 4232, in fetch_feed
+    return _essai({"Accept": _FEED_ACCEPT})
+  File "/home/user/app/vendor/veille.py", line 4225, in _essai
+    reponse = _get_publique(session, url, timeout=TIMEOUT, stream=True,
+                            headers=entetes)
+  File "/home/user/app/vendor/veille.py", line 12969, in _get_publique
+    reponse = session.get(cible, allow_redirects=False, **options_courantes)
+              ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING SEC EDGAR 8-K (Item 1.05): aucun contact à déclarer (EMAIL_USER absent) ; efts.sec.gov refuse les outils non déclarés et répondra probablement 403
+2027-01-02 16:27:26 WARNING SEC EDGAR 8-K (Item 1.05): aucun contact à déclarer (EMAIL_USER absent) ; efts.sec.gov refuse les outils non déclarés et répondra probablement 403
+2027-01-02 16:27:26 WARNING Siemens ProductCERT: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Siemens ProductCERT: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR CVE List (cvelistV5): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12104, in <lambda>
+    (SOURCE_CVE_LIST, lambda session, since, seen: collect_cve_list(session, since)),
+                                                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 8363, in collect_cve_list
+    commits = _cve_list_commits(session, entetes, depuis)
+  File "/home/user/app/vendor/veille.py", line 8322, in _cve_list_commits
+    reponse = session.get(CVE_LIST_COMMITS_API, headers=entetes, stream=True, timeout=TIMEOUT,
+              ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING SEC EDGAR 8-K (Item 1.05): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR CVE List (cvelistV5): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12104, in <lambda>
+    (SOURCE_CVE_LIST, lambda session, since, seen: collect_cve_list(session, since)),
+                                                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 8363, in collect_cve_list
+    commits = _cve_list_commits(session, entetes, depuis)
+  File "/home/user/app/vendor/veille.py", line 8322, in _cve_list_commits
+    reponse = session.get(CVE_LIST_COMMITS_API, headers=entetes, stream=True, timeout=TIMEOUT,
+              ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING SEC EDGAR 8-K (Item 1.05): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING CIRCL sightings (exploited): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING CIRCL sightings (exploited): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING CIRCL sightings (published-proof-of-concept): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING CIRCL sightings (published-proof-of-concept): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Orca alertes : Orca: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Orca alertes : Orca: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR Alerte : echec du courriel (SMTP indisponible), canaux de discussion tentes
+2027-01-02 16:27:26 ERROR Alerte : echec du courriel (SMTP indisponible), canaux de discussion tentes
+2027-01-02 16:27:26 WARNING RansomLook: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING RansomLook: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR Patchstack (CNA): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12082, in <lambda>
+    (SOURCE_PATCHSTACK, lambda session, since, seen: collect_patchstack_cna(session, since)),
+                                                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 8082, in collect_patchstack_cna
+    lot = _github_advisories(
+        session, url, {"per_page": 100, "page": page, "published": jour}, entetes)
+  File "/home/user/app/vendor/veille.py", line 7775, in _github_advisories
+    r = session.get(url, params=parametres, timeout=TIMEOUT, headers=entetes, stream=True)
+        ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Ransomfeed.it: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR Patchstack (CNA): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12082, in <lambda>
+    (SOURCE_PATCHSTACK, lambda session, since, seen: collect_patchstack_cna(session, since)),
+                                                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 8082, in collect_patchstack_cna
+    lot = _github_advisories(
+        session, url, {"per_page": 100, "page": page, "published": jour}, entetes)
+  File "/home/user/app/vendor/veille.py", line 7775, in _github_advisories
+    r = session.get(url, params=parametres, timeout=TIMEOUT, headers=entetes, stream=True)
+        ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Siemens ProductCERT: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING SEC EDGAR 8-K (Item 1.05): aucun contact à déclarer (EMAIL_USER absent) ; efts.sec.gov refuse les outils non déclarés et répondra probablement 403
+2027-01-02 16:27:26 WARNING Ransomfeed.it: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Siemens ProductCERT: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING SEC EDGAR 8-K (Item 1.05): aucun contact à déclarer (EMAIL_USER absent) ; efts.sec.gov refuse les outils non déclarés et répondra probablement 403
+2027-01-02 16:27:26 ERROR FortiGuard IPS (signatures): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12067, in _appel_collect_ips
+    return collect_fortiguard_ips(session, since, seen)
+  File "/home/user/app/vendor/veille.py", line 6442, in collect_fortiguard_ips
+    reponse = fetch_feed(session, IPS_RSS_URL, plafond=IPS_MAX_RESPONSE)
+  File "/home/user/app/vendor/veille.py", line 4232, in fetch_feed
+    return _essai({"Accept": _FEED_ACCEPT})
+  File "/home/user/app/vendor/veille.py", line 4225, in _essai
+    reponse = _get_publique(session, url, timeout=TIMEOUT, stream=True,
+                            headers=entetes)
+  File "/home/user/app/vendor/veille.py", line 12969, in _get_publique
+    reponse = session.get(cible, allow_redirects=False, **options_courantes)
+              ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR FortiGuard IPS (signatures): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12067, in _appel_collect_ips
+    return collect_fortiguard_ips(session, since, seen)
+  File "/home/user/app/vendor/veille.py", line 6442, in collect_fortiguard_ips
+    reponse = fetch_feed(session, IPS_RSS_URL, plafond=IPS_MAX_RESPONSE)
+  File "/home/user/app/vendor/veille.py", line 4232, in fetch_feed
+    return _essai({"Accept": _FEED_ACCEPT})
+  File "/home/user/app/vendor/veille.py", line 4225, in _essai
+    reponse = _get_publique(session, url, timeout=TIMEOUT, stream=True,
+                            headers=entetes)
+  File "/home/user/app/vendor/veille.py", line 12969, in _get_publique
+    reponse = session.get(cible, allow_redirects=False, **options_courantes)
+              ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR CVE List (cvelistV5): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12104, in <lambda>
+    (SOURCE_CVE_LIST, lambda session, since, seen: collect_cve_list(session, since)),
+                                                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 8363, in collect_cve_list
+    commits = _cve_list_commits(session, entetes, depuis)
+  File "/home/user/app/vendor/veille.py", line 8322, in _cve_list_commits
+    reponse = session.get(CVE_LIST_COMMITS_API, headers=entetes, stream=True, timeout=TIMEOUT,
+              ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR CVE List (cvelistV5): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12104, in <lambda>
+    (SOURCE_CVE_LIST, lambda session, since, seen: collect_cve_list(session, since)),
+                                                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 8363, in collect_cve_list
+    commits = _cve_list_commits(session, entetes, depuis)
+  File "/home/user/app/vendor/veille.py", line 8322, in _cve_list_commits
+    reponse = session.get(CVE_LIST_COMMITS_API, headers=entetes, stream=True, timeout=TIMEOUT,
+              ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING SEC EDGAR 8-K (Item 1.05): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING SEC EDGAR 8-K (Item 1.05): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING CIRCL sightings (exploited): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING CIRCL sightings (exploited): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING CIRCL sightings (published-proof-of-concept): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING CIRCL sightings (published-proof-of-concept): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Orca alertes : Orca: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Orca alertes : Orca: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Aucun canal actif : le courriel est utilise par defaut
+2027-01-02 16:27:26 WARNING Aucun canal actif : le courriel est utilise par defaut
+2027-01-02 16:27:26 WARNING VulnCheck KEV: catalogue decompresse trop volumineux (179 octets)
+2027-01-02 16:27:26 WARNING VulnCheck KEV: catalogue decompresse trop volumineux (179 octets)
+2027-01-02 16:27:26 WARNING VulnCheck KEV: flux illisible
+2027-01-02 16:27:26 WARNING VulnCheck KEV: flux illisible
+2027-01-02 16:27:26 WARNING RansomLook: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING RansomLook: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR Patchstack (CNA): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12082, in <lambda>
+    (SOURCE_PATCHSTACK, lambda session, since, seen: collect_patchstack_cna(session, since)),
+                                                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 8082, in collect_patchstack_cna
+    lot = _github_advisories(
+        session, url, {"per_page": 100, "page": page, "published": jour}, entetes)
+  File "/home/user/app/vendor/veille.py", line 7775, in _github_advisories
+    r = session.get(url, params=parametres, timeout=TIMEOUT, headers=entetes, stream=True)
+        ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR Patchstack (CNA): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12082, in <lambda>
+    (SOURCE_PATCHSTACK, lambda session, since, seen: collect_patchstack_cna(session, since)),
+                                                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 8082, in collect_patchstack_cna
+    lot = _github_advisories(
+        session, url, {"per_page": 100, "page": page, "published": jour}, entetes)
+  File "/home/user/app/vendor/veille.py", line 7775, in _github_advisories
+    r = session.get(url, params=parametres, timeout=TIMEOUT, headers=entetes, stream=True)
+        ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Ransomfeed.it: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Ransomfeed.it: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING SEC EDGAR 8-K (Item 1.05): aucun contact à déclarer (EMAIL_USER absent) ; efts.sec.gov refuse les outils non déclarés et répondra probablement 403
+2027-01-02 16:27:26 ERROR FortiGuard IPS (signatures): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12067, in _appel_collect_ips
+    return collect_fortiguard_ips(session, since, seen)
+  File "/home/user/app/vendor/veille.py", line 6442, in collect_fortiguard_ips
+    reponse = fetch_feed(session, IPS_RSS_URL, plafond=IPS_MAX_RESPONSE)
+  File "/home/user/app/vendor/veille.py", line 4232, in fetch_feed
+    return _essai({"Accept": _FEED_ACCEPT})
+  File "/home/user/app/vendor/veille.py", line 4225, in _essai
+    reponse = _get_publique(session, url, timeout=TIMEOUT, stream=True,
+                            headers=entetes)
+  File "/home/user/app/vendor/veille.py", line 12969, in _get_publique
+    reponse = session.get(cible, allow_redirects=False, **options_courantes)
+              ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING SEC EDGAR 8-K (Item 1.05): aucun contact à déclarer (EMAIL_USER absent) ; efts.sec.gov refuse les outils non déclarés et répondra probablement 403
+2027-01-02 16:27:26 ERROR FortiGuard IPS (signatures): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12067, in _appel_collect_ips
+    return collect_fortiguard_ips(session, since, seen)
+  File "/home/user/app/vendor/veille.py", line 6442, in collect_fortiguard_ips
+    reponse = fetch_feed(session, IPS_RSS_URL, plafond=IPS_MAX_RESPONSE)
+  File "/home/user/app/vendor/veille.py", line 4232, in fetch_feed
+    return _essai({"Accept": _FEED_ACCEPT})
+  File "/home/user/app/vendor/veille.py", line 4225, in _essai
+    reponse = _get_publique(session, url, timeout=TIMEOUT, stream=True,
+                            headers=entetes)
+  File "/home/user/app/vendor/veille.py", line 12969, in _get_publique
+    reponse = session.get(cible, allow_redirects=False, **options_courantes)
+              ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR CVE List (cvelistV5): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12104, in <lambda>
+    (SOURCE_CVE_LIST, lambda session, since, seen: collect_cve_list(session, since)),
+                                                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 8363, in collect_cve_list
+    commits = _cve_list_commits(session, entetes, depuis)
+  File "/home/user/app/vendor/veille.py", line 8322, in _cve_list_commits
+    reponse = session.get(CVE_LIST_COMMITS_API, headers=entetes, stream=True, timeout=TIMEOUT,
+              ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR CVE List (cvelistV5): unexpected failure
+Traceback (most recent call last):
+  File "/home/user/app/vendor/veille.py", line 4755, in _tenter_source
+    articles, erreur = fonction()
+                       ~~~~~~~~^^
+  File "/home/user/app/vendor/veille.py", line 12133, in <lambda>
+    return _tenter_source(nom, lambda: fonction(thread_session(), since, seen))
+                                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 12104, in <lambda>
+    (SOURCE_CVE_LIST, lambda session, since, seen: collect_cve_list(session, since)),
+                                                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/user/app/vendor/veille.py", line 8363, in collect_cve_list
+    commits = _cve_list_commits(session, entetes, depuis)
+  File "/home/user/app/vendor/veille.py", line 8322, in _cve_list_commits
+    reponse = session.get(CVE_LIST_COMMITS_API, headers=entetes, stream=True, timeout=TIMEOUT,
+              ^^^^^^^^^^^
+AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING SEC EDGAR 8-K (Item 1.05): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING SEC EDGAR 8-K (Item 1.05): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING CIRCL sightings (exploited): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING CIRCL sightings (exploited): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING CIRCL sightings (published-proof-of-concept): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING CIRCL sightings (published-proof-of-concept): 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Orca alertes : Orca: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 WARNING Orca alertes : Orca: AttributeError: 'object' object has no attribute 'get'
+2027-01-02 16:27:26 ERROR No reachable source ; aucune alerte envoyée, le passage reste ouvert.
+2027-01-02 16:27:26 ERROR No reachable source ; aucune alerte envoyée, le passage reste ouvert.
+2027-01-02 16:27:26 WARNING VulnCheck KEV: BadZipFile
+2027-01-02 16:27:26 WARNING VulnCheck KEV: BadZipFile
+2027-01-02 16:27:26 WARNING VulnCheck KEV: flux illisible
+2027-01-02 16:27:26 WARNING VulnCheck KEV: flux illisible
+2027-01-02 16:27:26 WARNING VulnCheck KEV: flux illisible
+2027-01-02 16:27:26 WARNING VulnCheck KEV: flux illisible
+2027-01-02 16:27:33 WARNING Une autre execution est deja en cours.
+2027-01-02 16:27:33 WARNING Une autre execution est deja en cours.
+2027-01-02 16:27:33 ERROR Echec du moteur : ***
+2027-01-02 16:27:33 ERROR Echec du moteur : ***
