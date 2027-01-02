@@ -175,6 +175,15 @@ trois Disabled ; ne pas changer leur état sans accord explicite.
   JSON dans l'application — écran, recherche, PDF/JPG, sans toucher au reste, une journée ;
   (3) faire coexister les deux modes le temps d'une version ; (4) retirer la copie du moteur,
   les canaux et la planification, puis release 1.0.3.
+  **Étape (1) faite le 2 janvier 2027** : moteur `638f0e6`, `archive/AAAA-MM-JJ.edition.json`
+  (schéma `secdailybrief.edition`, version 1) et `archive/editions.json` pour la liste des
+  jours, documentés dans `EDITION.md` côté moteur. Vérifié sur deux aperçus réels : 33
+  sections, 258 articles affichés, GitHub Advisory plafonné à 40 avec **101 masques annoncés**,
+  152 Ko. Le second aperçu a fait voir un défaut de l'échelle de preuve livrée la veille :
+  trois des cinq priorités étaient des avis WordPress notés « corroborés » parce que deux
+  rédactions les avaient repris. Le niveau 2 demande désormais un fait d'exploitation, et la
+  liste du jour est devenue HaloPSA (KEV, SSVC active), .NET activement exploité (SK-CERT),
+  chaîne d'exploit iOS avec PoC (Sploitus), puis deux vulnérabilités à EPSS élevé.
 - [ ] Retenir ou non d’autres sources candidates après licence claire. Les pistes hors cœur
   déjà notées sont OpenCTI/STIX en aval, Malpedia en enrichissement et Wormsign en sécurité
   supply-chain plus tard. MISP public est écarté pour l’instant — différé (3A).
