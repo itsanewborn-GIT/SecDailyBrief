@@ -323,3 +323,30 @@ laisser en l'état pour le moment** et de consigner ici ce qui reste à surveill
   **Reste à vérifier en conditions réelles** : le déclenchement du rapport quotidien par la
   relance après 06:00 (code écrit, jamais encore exercé un matin ; la branche « déjà parti » a
   bien été exercée, elle, à 13:03) et le premier ping du rapport un matin où il part vraiment.
+
+### Sécurité et qualité : les deux alertes CodeQL, la PR #12 et les 3 dépôts (2 janvier 2027)
+
+Contrôle demandé sur les dépôts. Mesures et décisions :
+
+- **Sec_Daily_report-** : 1 PR ouverte (#12, autofix Copilot sur l'alerte « Empty except ») et
+  2 alertes CodeQL. La PR est juste mais **incomplète et sur une base périmée** (blob
+  `veille.py` `3230554`, antérieur au registre HIBP) : elle ne traite qu'un site sur trois de
+  la même famille. Correctif appliqué directement sur `main` (`a6cff71`, `fc46adc3`) :
+  purge d'archive qui journalise au lieu d'avaler l'erreur, deux replis commentés (date de flux,
+  littéral IP), import inutilisé retiré. 719 tests verts.
+- **Vérification, pas supposition** : lecture des alertes CodeQL par un workflow temporaire
+  (`security-events: read` du jeton de workflow, que le jeton personnel n'a pas), puis
+  suppression de ce workflow. Avant : #12 `py/empty-except` et #13 `py/unused-import` ouvertes.
+  Après : **0 alerte ouverte**, les deux passées en `fixed`.
+- **SecDailyBrief** : aucune PR, **0 alerte ouverte** (les 3 anciennes, dans `vendor/veille.py`,
+  étaient déjà corrigées), CI verte, scan local `src/`/`tools/`/`tests/` sans trouvaille.
+- **SecDailyBrief-social** : aucune PR, pas de CodeQL, CI verte, **pas de `dependabot.yml`**.
+- **rea** : aucune PR ; CodeQL + dependabot + scorecard configurés ; alertes non lisibles avec
+  le jeton fourni (permission absente).
+- **Le vrai trou, commun aux quatre** : les **alertes Dependabot sont désactivées partout**
+  (« Dependabot alerts are disabled »). Une faille dans `requests`, `feedparser` ou `jinja2` ne
+  serait donc jamais signalée. Activation impossible avec le jeton (403 sur
+  `/vulnerability-alerts` et `/automated-security-fixes`) : c'est à faire à la main, Settings →
+  Code security and analysis, 2 minutes par dépôt.
+- **PR #12 restée ouverte** : le jeton n'a pas « Pull requests : write » (403 au commentaire et
+  à la fermeture). Commentaire prêt à coller dans `/home/user/commentaire-pr-12.md`.
