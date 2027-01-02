@@ -1,5 +1,9 @@
 # À faire / à examiner / à choisir — état au 29 décembre 2026
 
+> **Mise à jour du 2 janvier 2027** : deux sources ajoutées au moteur (Patchstack CNA et
+> CVE List) ; ce qui reste à surveiller est en **section E**. Rien d'autre dans ce document
+> n'a été rouvert.
+
 Liste de reprise après la clôture SOC-04 à SOC-08 et l’ouverture publique du 29 décembre 2026.
 Version **1.0.2**, publiée le 29 décembre 2026 ; la prochaine release, quand elle sera
 demandée, sera en **1.0.3**. Dépôts publics `itsanewborn-GIT` à historique propre ; les anciens dépôts privés,
@@ -126,8 +130,10 @@ trois Disabled ; ne pas changer leur état sans accord explicite.
 - [x] **WPScan — gardé en réserve le 27 décembre 2026** : enrichissement optionnel d’un actif
   WordPress identifié seulement, pas un collecteur généraliste. Clé gratuite limitée à 25 requêtes
   par jour, sans stockage permanent ni cache selon les conditions de l’API ; clé locale uniquement.
-- [x] **Patchstack — mis de côté le 27 décembre 2026** : API de renseignement commerciale payante,
-  conditions réservées aux opérations du client ; aucun scraping des pages publiques, aucun collecteur.
+- [x] **Patchstack — mis de côté le 27 décembre 2026**, puis **rouvert le 2 janvier 2027** sans
+  API payante : l'accès commercial reste écarté (aucun scraping, aucune `PSKey`), mais un
+  collecteur d'attribution a été ajouté — il lit les avis Patchstack déjà republiés par GitHub
+  Advisory et confirme le CNA par l'API CVE. Voir la section E, point à contrôler.
 - [ ] Retenir ou non d’autres sources candidates après licence claire. Les pistes hors cœur
   déjà notées sont OpenCTI/STIX en aval, Malpedia en enrichissement et Wormsign en sécurité
   supply-chain plus tard. MISP public est écarté pour l’instant — différé (3A).
@@ -165,3 +171,85 @@ trois Disabled ; ne pas changer leur état sans accord explicite.
   tâche n'a été modifié. L'aperçu CLI est vérifié (code 0, 206 tentées, 205 OK, 1 erreur
   SEC EDGAR, 2 désactivées, 0 livraison, `nothing sent, state untouched`) ; l'aperçu
   graphique reste à refaire.
+
+## E. À contrôler — ajouts du 2 janvier 2027
+
+Deux sources ajoutées au moteur le 2 janvier 2027 (moteur `092590e` puis `5e915e8`, CI verte :
+`53277240559`, `53278687234`, run d'alerte `53278768907`). Le propriétaire a demandé de **les
+laisser en l'état pour le moment** et de consigner ici ce qui reste à surveiller.
+
+- [ ] **CVE List (cvelistV5) — ajoutée, volume à contrôler.** Motif : `CVE-2026-103616`
+  (Bouncy Castle, CVSS 4.6, publiée à 08:11 UTC le 2 janvier) manquait à toutes nos sources —
+  absente de GitHub Advisory, pas encore ingérée par NVD (`totalResults: 1`,
+  `vulnerabilities: 0`), absente du miroir CIRCL six pages durant. Seule la CVE List l'avait,
+  quatre minutes après publication (commit `f668a391`). Le flux pèse 269 CVE par jour, d'où un
+  tri à l'entrée : CVSS ≥ 7.0 (`CVE_LIST_CVSS_MIN_X10`, défaut 70), pile détectée, ou mot-clé
+  surveillé (`CVE_LIST_MOTS_CLES`, défaut = périmètre Fortinet/CMS/socle + `bouncy castle`).
+  Mesuré : 9 commits et 16 CVE retenues sur la fenêtre 07:30→09:15, soit ~10 à 16 par tranche
+  de deux heures — plus que les « quelques dizaines par jour » annoncées avant la mesure.
+  **À contrôler** : le volume quotidien réel de `CVE List (cvelistV5)` dans le rapport et dans
+  `stats.db`, la part de fiches qui se replient en corroboration sur un article plus fort
+  (elles ne doivent pas gonfler le rapport), et l'absence de doublon sur une CVE déjà couverte.
+  **Leviers si c'est trop gros, sans toucher au code** : `CVE_LIST_CVSS_MIN_X10=80` (plancher
+  8.0) ou `CVE_LIST_MOTS_CLES` resserrée. État à suivre : `cve_list_state.json` sur la branche
+  `data` (tête du dépôt + CVE mémorisées, 5 000 au plus) ; un premier passage n'a fait que
+  l'amorçage, l'état est vide de CVE. Plafond de score de la source : 13, sous le seuil
+  d'alerte de 14 — elle ne peut pas alerter seule.
+- [x] **Plafond CVEfeed relevé de 5 à 25 (moteur `2fddffe`)** : `CVE-2026-163818`
+  (TRENDnet TEW-751DR, CVSS v3.1 7.3, publiée 08:30) manquait au rapport alors que sa voisine
+  163815 y était. Cause : le flux `cvefeed.io` publie 25 items, la lecture est payée une fois,
+  mais le plafond n'en gardait que 5 (« 5 kept of 25 (cap 5) » dans le journal). CVEfeed est
+  notre **seul** relais des CVE de la CNA VulDB : GitHub Advisory n'en reprend aucune sur ce
+  lot, et NVD n'est interrogé que sur 23 éditeurs nommés — TRENDnet n'en fait pas partie.
+  Vérifié par une collecte réelle en prévisualisation le 2 janvier : 25 items CVEfeed dans le
+  rapport, `CVE-2026-163818` et `CVE-2026-103616` (Bouncy Castle) compris.
+- [x] **Couverture de la CVE List à partir du 2 janvier 2027, 09:15:39 UTC** : à partir de
+  cette tête (`232381a2`), **toute CVE nouvellement publiée est lue**, à chaque passage horaire
+  d'alerte comme au rapport quotidien. Ce qui reste définitivement hors d'atteinte est
+  uniquement ce qui a été **publié avant 09:15:39Z** ce jour-là (les deux CVE montrées par le
+  propriétaire, 103616 à 08:11 et 163818 à 08:30, en faisaient partie ; CVEfeed les a
+  finalement apportées).
+- [ ] **Trois nuances à garder en tête sur ce « couvert »** — à contrôler, pas à corriger :
+  1. *Lu n'est pas montré.* Le filtre écarte **pour de bon** ce qui est sous CVSS 7 et hors
+     mots-clés (~65 % des CVE du jour). L'état a dépassé ces fiches : revenir dessus demande
+     de changer le seuil **et** de rejouer une fenêtre. En revanche une fiche écartée qui est
+     **révisée plus tard** (CVSS relevé) rentre à nouveau dans le filtre, puisque seules les
+     CVE retenues sont mémorisées.
+  2. *Plafonds* (60 fiches et 40 commits par passage) : l'état recule au commit parent, rien
+     n'est perdu, le travail est seulement décalé au passage suivant.
+  3. *Panne de lecture* : c'était un vrai trou — une erreur sur un commit faisait avancer
+     l'état jusqu'à la tête et la CVE était perdue. **Corrigé le 2 janvier** (moteur
+     `c179614`, test dédié) : l'état recule au parent du commit en échec et le rejoue.
+- [ ] **Patchstack (CNA) — ajoutée, à vérifier dans la durée.** L'accès payant reste écarté ;
+  le collecteur ne coûte aucune requête de plus (les pages GitHub Advisory sont mémorisées pour
+  le passage) et n'attribue un avis qu'après confirmation du CNA par l'API CVE. Mesuré : 1 avis
+  sur 3 jours (CVE-2026-109880, Elementor CSRF, score 10), `0 new` sur les passages de contrôle.
+  **À contrôler** : que les avis WordPress remontent bien par cette voie quand GitHub Advisory
+  les republie, et que `patchstack_cache.json` (branche `data`) ne grossisse pas sans borne
+  (plafond 4 000 entrées).
+- [x] **Canal Telegram `DWI_CVE_Alerts` — idées reprises, canal non ingéré (moteur `28f8b06`,
+  2 janvier).** Le propriétaire a demandé si ce canal pouvait apporter des idées pour la
+  surveillance des attaques. Verdict d'abord : **on ne l'ingère pas**. Son aperçu public ne
+  contient que des alertes CVE (« Affected / Severity / CVE ID / Description »), 100 % redondant
+  avec la CVE List déjà lue, à ~240 messages par jour, sans API stable ni licence. Quatre idées
+  en ont été tirées ; **trois sont implémentées** :
+  1. *Le produit vient de la fiche CVE, plus seulement du NVD.* Une CVE fraîche sortait sans
+     produit tant que le NVD ne l'avait pas ingérée : `affected[].vendor` + `product` de
+     `cvelistV5` est lu à la publication, entités HTML décodées, éditeurs bidons (`n/a`,
+     `unknown`) écartés, libellé borné à 80 caractères. Le NVD reste prioritaire quand il
+     répond, mais son silence n'efface plus le produit lu.
+  2. *CVSS affiché par version* : `CVSS 6.9 (v4.0) / 7.3 (v3.1/v3.0) / 7.5 (v2.0)`. Une fiche
+     peut valoir 6,9 en v4 et 7,3 en v3.1 : n'afficher que la plus récente cachait un
+     franchissement de seuil. Les scores identiques sont regroupés pour ne pas allonger la ligne.
+  4. *Ampleur d'une fuite comme champ* : « 13.3 Million People », « 849,845 Users », « 3 millions
+     de fiches » → nombre de personnes/comptes exposés, affiché au-delà de
+     `AMPLEUR_MINIMUM` (10 000) et pesant 1 à 3 points de score, jamais assez pour atteindre
+     seul le seuil d'alerte. Un numéro de version (`7.4.1`) et un identifiant CVE
+     (`CVE-2026-163969`) ne sont plus pris pour des quantités.
+  **Non retenue pour l'instant** : l'idée 3, *corrélation attaque ↔ CVE du jour* (un acteur qui
+  revendique l'exploitation d'une CVE publiée le matin). Elle demande un seuil et une
+  formulation prudente — un rapprochement de titre n'est pas une preuve d'exploitation — donc
+  elle attend une décision, pas un correctif.
+  **À contrôler** : le bonus d'ampleur ne doit pas remonter au fil des jours des fuites déjà
+  vues (il s'ajoute au score, pas au volume), et le libellé produit ne doit pas pousser la ligne
+  du rapport hors de l'écran sur les plugins WordPress aux noms très longs.
