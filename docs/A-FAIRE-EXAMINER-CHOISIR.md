@@ -253,3 +253,31 @@ laisser en l'état pour le moment** et de consigner ici ce qui reste à surveill
   **À contrôler** : le bonus d'ampleur ne doit pas remonter au fil des jours des fuites déjà
   vues (il s'ajoute au score, pas au volume), et le libellé produit ne doit pas pousser la ligne
   du rapport hors de l'écran sur les plugins WordPress aux noms très longs.
+- [x] **Confronter les revendications au lieu de les recopier (moteur `9b8e500`, 2 janvier).**
+  Demande du propriétaire : « ne faire que copier ce que ce canal Telegram fait ne m'intéresse
+  pas ; il faut d'autres sources pour confirmer ». Deux étages, mesurés sur l'aperçu réel.
+  1. *Registre de vérification.* Have I Been Pwned était **déjà** branché comme source
+     (`collect_hibp`, « 0 new » à chaque passage) : ce qui manquait n'était pas la source mais
+     la confrontation. Le catalogue complet (1 068 fuites, gratuit, sans clé) sert désormais de
+     registre : une revendication qui y figure porte son compte exact (« ✔ HIBP 4,6 M comptes »),
+     une revendication absente reste une annonce. Vérifié : Stanley Black & Decker →
+     4 571 203 comptes ; les revendications du jour (Prada, Cizhen, Zid, AnyDesk, Datadog,
+     Zapier) sont absentes du registre, donc non vérifiées. La correspondance se fait sur le
+     titre seul et exige un nom propre : l'hôte du lien annonçait « Substack » (663 121) et
+     « Malwarebytes » (111 623) pour leurs propres blogs, et le mot `start` de `start_tls()` la
+     fuite « Start » (7 455 386). Coût : un appel de 1,1 Mo par jour, mis en cache borné
+     (`hibp_cache.json`, 2 200 entrées, branche `data`), lu sans réseau en mode alerte.
+  2. *Dossiers d'incident.* `group_articles` ne repliait que le lien identique ou la CVE
+     partagée : le kit d'exploitation d0wnp0ur sortait **cinq fois** (scores 1 à 6) et nuclei
+     trois fois. Désormais entité + type d'événement, voix indépendantes comptées par famille
+     — les trois agrégateurs de fuites (Ransomware.live, Ransomfeed, ThreatCluster) ne font
+     qu'**une** voix, les échos sociaux zéro — et une seule ligne : « [4 rédactions] », les
+     autres repliées en « Also covered by ». Bonus de 2 points dès deux voix, 3 à partir de
+     trois. Mesure du jour : 62 articles repliés, 401 → 337 lignes.
+  **À contrôler** : que le repli des victimes entre agrégateurs ne fasse pas disparaître une
+  rubrique utile (Ransomfeed.it n'apparaît plus comme rubrique propre le 2 janvier, ses
+  victimes étant repliées sous ThreatCluster avec la mention de source), et que le compteur de
+  voix ne fusionne pas deux histoires d'une même entreprise à des mois d'écart — la fenêtre est
+  celle du rapport (27 h), donc rien avant.
+  **Reste ouvert** : l'idée 3 du canal `DWI_CVE_Alerts` (corrélation attaque ↔ CVE du jour)
+  attend toujours une décision du propriétaire.
