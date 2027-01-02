@@ -2,7 +2,8 @@
 
 > **Mise à jour du 2 janvier 2027** : deux sources ajoutées au moteur (Patchstack CNA et
 > CVE List) ; ce qui reste à surveiller est en **section E**. Rien d'autre dans ce document
-> n'a été rouvert.
+> n'a été rouvert, sauf une décision ouverte déposée en **section C** : le devenir du
+> programme desktop (geler, resynchroniser, ou en faire un lecteur d'archive).
 
 Liste de reprise après la clôture SOC-04 à SOC-08 et l’ouverture publique du 29 décembre 2026.
 Version **1.0.2**, publiée le 29 décembre 2026 ; la prochaine release, quand elle sera
@@ -134,6 +135,28 @@ trois Disabled ; ne pas changer leur état sans accord explicite.
   API payante : l'accès commercial reste écarté (aucun scraping, aucune `PSKey`), mais un
   collecteur d'attribution a été ajouté — il lit les avis Patchstack déjà republiés par GitHub
   Advisory et confirme le CNA par l'API CVE. Voir la section E, point à contrôler.
+- [ ] **Devenir du programme desktop — ouvert le 2 janvier 2027, en attente de la décision du
+  propriétaire.** Question posée par le propriétaire lui-même : « je me demande si le programme
+  reste nécessaire… mais si on le garde, il faut le mettre à jour ». Constat mesuré le
+  2 janvier 2027 : le moteur fait **14 108 lignes et 417 fonctions**, la copie embarquée dans
+  l'application (`vendor/veille.py`) **12 253 lignes et 362 fonctions**, soit **55 fonctions
+  manquantes et 15 divergentes** (CVE List, Patchstack, HIBP, fin de support, ThreatFox, ordre
+  par preuve d'exploitation) ; l'écart était de 51 le 1er janvier. En face, l'application a
+  **deux releases, toutes deux du 29 décembre 2026, pour 25 téléchargements cumulés**
+  (`v1.0.2` 12, `v1.0.1` 13), alors que le dépôt du moteur a bougé six fois depuis.
+  Trois issues, aucune tranchée :
+  (a) **geler** et l'annoncer dans le README — 10 minutes, mais les installations existantes
+  gardent une veille périmée ;
+  (b) **resynchroniser** la copie embarquée et ajouter un garde-fou en CI qui échoue dès que
+  le moteur diverge — 20 minutes maintenant, puis quelques minutes par mise à jour ;
+  (c) **transformer l'application en lecteur d'archive** : elle cesse d'embarquer le moteur et
+  lit l'archive publiée du jour, avec cache hors ligne, recherche et export PDF/JPG — une
+  journée de travail, mais la condition « il faut le mettre à jour » disparaît avec les
+  12 253 lignes dupliquées. Réserve : le filtrage de périmètre local pourrait dire autre chose
+  que le moteur, d'où la règle proposée de ne l'utiliser qu'en affichage, jamais pour décider
+  d'une alerte.
+  **Le garde-fou de CI (b) est recommandé quel que soit le choix** : c'est son absence qui a
+  laissé 55 fonctions de retard s'accumuler sans que personne ne le voie.
 - [ ] Retenir ou non d’autres sources candidates après licence claire. Les pistes hors cœur
   déjà notées sont OpenCTI/STIX en aval, Malpedia en enrichissement et Wormsign en sécurité
   supply-chain plus tard. MISP public est écarté pour l’instant — différé (3A).
