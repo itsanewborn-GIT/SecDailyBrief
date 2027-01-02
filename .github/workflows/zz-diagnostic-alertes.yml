@@ -1,0 +1,19 @@
+name: Diagnostic alertes (temporaire)
+on: workflow_dispatch
+permissions:
+  contents: read
+  security-events: read
+jobs:
+  lister:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for etat in open fixed dismissed; do
+            echo "=== $etat"
+            gh api "repos/$GITHUB_REPOSITORY/code-scanning/alerts?state=$etat&per_page=100" --paginate \
+              --jq '.[] | "#\(.number) \(.rule.id) [\(.rule.security_severity_level // .rule.severity)] \(.most_recent_instance.location.path):\(.most_recent_instance.location.start_line) — \(.rule.description)"' \
+              || echo "(lecture impossible)"
+          done
